@@ -24,5 +24,6 @@ User-agent: ClaudeBot
 Allow: /
 
 Sitemap: https://productionnotes.dev/sitemap.xml
+Sitemap: https://productionnotes.dev/3d-prints/sitemap.xml
 
 # LLM / agent site map (not a robots directive): https://productionnotes.dev/llms.txt

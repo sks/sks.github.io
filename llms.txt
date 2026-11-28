@@ -34,6 +34,10 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 - [“Is the agent task done?” checklist]({{ "/checklists/agent-done/" | absolute_url }}): Completion checks that do not self-grade.
 - [SRE as service checklist]({{ "/checklists/sre-as-service/" | absolute_url }}): Ten yes/no questions for service-shaped AI investigation.
 
+## Projects & WebMCP
+
+- [3D Prints Studio](https://productionnotes.dev/3d-prints/): Parametric OpenSCAD 3D models, interactive 3D CAD viewer, DFM guidelines, and 3D printing blog guides (WebMCP-enabled for browser AI agents; catalog index at https://productionnotes.dev/3d-prints/llms.txt).
+
 ## Topics
 
 {% assign hub_pages = site.pages | where_exp: "p", "p.hub" %}
