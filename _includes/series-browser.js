@@ -41,6 +41,8 @@
 
   var chips = toArray(root.querySelectorAll(".series-chip"));
   var activeQuery = "";
+  var zeroResultTimer = null;
+  var lastZeroQuery = "";
 
   function applyQuery(raw) {
     var query = (raw || "").trim().toLowerCase();
@@ -73,6 +75,23 @@
     }
     if (clearBtn) {
       clearBtn.hidden = !active;
+    }
+
+    clearTimeout(zeroResultTimer);
+    if (active && matched === 0 && query !== lastZeroQuery) {
+      zeroResultTimer = setTimeout(function () {
+        if (
+          activeQuery === query &&
+          window.PNAnalytics &&
+          typeof window.PNAnalytics.track === "function"
+        ) {
+          lastZeroQuery = query;
+          window.PNAnalytics.track(window.PNAnalytics.EVENTS.SEARCH_ZERO_RESULTS, {
+            search_query: query,
+            total_series_posts: entries.length
+          });
+        }
+      }, 700);
     }
   }
 

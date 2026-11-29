@@ -68,11 +68,23 @@
         }
         navigator.clipboard.writeText(text).then(function () {
           btn.textContent = "Copied";
+          if (window.PNAnalytics && typeof window.PNAnalytics.track === "function") {
+            window.PNAnalytics.track(window.PNAnalytics.EVENTS.CODE_COPY, {
+              status: "copied",
+              code_length: text.length
+            });
+          }
           window.setTimeout(function () {
             btn.textContent = "Copy";
           }, 1600);
         }).catch(function () {
           btn.textContent = "Failed";
+          if (window.PNAnalytics && typeof window.PNAnalytics.track === "function") {
+            window.PNAnalytics.track(window.PNAnalytics.EVENTS.CODE_COPY, {
+              status: "failed",
+              friction_type: "clipboard_write_failed"
+            });
+          }
           window.setTimeout(function () {
             btn.textContent = "Copy";
           }, 1600);
@@ -468,6 +480,12 @@
       captionEl.textContent = title || "Architecture Diagram";
       modalImg.alt = title || "Expanded architecture diagram";
       rawLink.href = src;
+      if (window.PNAnalytics && typeof window.PNAnalytics.track === "function") {
+        window.PNAnalytics.track(window.PNAnalytics.EVENTS.DIAGRAM_ZOOM_OPEN, {
+          diagram_title: title || "Architecture Diagram",
+          diagram_src: isTempBlob ? "inline_mermaid_svg" : src
+        });
+      }
 
       modalImg.onload = function () {
         natW = modalImg.naturalWidth || wHint || 1200;
