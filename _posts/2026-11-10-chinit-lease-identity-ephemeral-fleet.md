@@ -40,7 +40,7 @@ under a name that will never come back.
 
 This post is the pattern that resolves the contradiction for our
 [self-managed ClickHouse](/blog/clickhouse-ec2-vs-k8s-mermaid-data-flow/)
-fleet — lease-based identity, as [chinit](/blog/chinit-one-binary-node-bootstrap/)
+fleet — lease-based identity, as [chinit](/blog/chinit-one-binary-node-bootstrap/) ([GitHub](https://github.com/stackgenhq/chinit) · [Docs](https://stackgenhq.github.io/chinit/))
 implements it — and the five production findings that shaped each part.
 It is written cloud-neutral on purpose: the primitives are a
 conditional write and a time-to-live (TTL), and every cloud has both.

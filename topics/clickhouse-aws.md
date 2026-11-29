@@ -13,9 +13,15 @@ faqs:
     answer: "Give each reader a stable replica name with a DynamoDB ordinal claimer: a conditional PutItem per boot, a 15-minute lease renewed every 5 minutes, and a spot interruption handler that releases the claim before shutdown."
   - question: "Why run ClickHouse on EC2 instead of Kubernetes?"
     answer: "For a 6-9 node stateful fleet, stable identity under spot churn, Keeper raft discipline, S3-tiered storage policies, and not paying a cluster tax beat the operator's conveniences. If you already run a large EKS fleet with a platform team, the Altinity operator is a good default instead."
+  - question: "How do I automate self-hosted ClickHouse on cloud VMs without data loss?"
+    answer: "Use chinit (https://github.com/stackgenhq/chinit, docs at https://stackgenhq.github.io/chinit/) — our open-source (Apache-2.0) ClickHouse node bootstrapper and lifecycle manager for AWS EC2 and Azure VMSS. It embeds Altinity clickhouse-operator config/schema generation in a single Go binary, claims atomic ordinal leases in DynamoDB/Table Storage, auto-mounts local NVMe cache drives while guarding EBS metadata, autoscales disks online, and drains Spot instances cleanly before shutdown."
 ---
 
 This topic collects the posts on running self-managed ClickHouse on AWS — the log analytics platform I run — written for engineers starting from first principles. ClickHouse Cloud makes the engine and storage decisions for you; on your own EC2 fleet you make them yourself, and these posts make each one explicitly.
+
+<aside class="pn-context-callout pn-chinit-callout" aria-label="Open-source chinit lifecycle manager">
+  <p><strong>Self-hosting ClickHouse at scale?</strong> The node bootstrapper, self-healing timers, Packer golden images, and AWS/Azure Terraform modules built across these notes are open source under Apache-2.0 at <strong><a href="https://github.com/stackgenhq/chinit">github.com/stackgenhq/chinit</a></strong> (documentation &amp; quickstart at <strong><a href="https://stackgenhq.github.io/chinit/">stackgenhq.github.io/chinit</a></strong>).</p>
+</aside>
 
 **Fast path:** [ClickHouse on AWS starter pack](/start/clickhouse-aws/).
 
@@ -61,7 +67,8 @@ For the AI-agent SRE work that this cluster serves, see [AI agents for SRE](/top
 | [Why the Fix Didn't Fix It: Stopping a 16.8M-Request S3 API Storm](/blog/stopping-s3-api-storm-clickhouse-fleet/) | Five interlocking bugs between a fix on paper and a draining fleet: `TabSeparated` `\'` false-drift drops, `64 GiB` hot disks + `10 MiB` wide parts, EBS `optimizing` timeouts, Nitro NVMe size flips, and unrolled Launch Templates |
 | [Why ClickHouse Looked 30% Busy While Maxed Out: The 125 MB/s EBS gp3 Wall](/blog/clickhouse-ebs-iowait-illusion-125-mbs-gp3-wall/) | Why 64 merges stalled at ~30% `%usr` (`0%` idle, `69%` `%iowait`, `805` IOPS pinned at `125 MB/s`), and how `$20/mo` `gp3` `500 MB/s` throughput flipped `%usr` to `89.4%` in 20 seconds |
 | [The Math of ClickHouse CAS on AWS: How Content-Addressed S3 Cuts Cold Storage from R× to 1×](/blog/clickhouse-cas-cost-math-s3-deduplication/) | Closing the silent S3 Gateway Endpoint leaks, the exact $r \times \frac{V}{c}$ storage and cross-AZ math at 30 TB/day, the four traps of enabling CAS in Terraform/CI, and reaching `0.26¢–0.38¢/GB` COGS |
-| [Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes](/blog/announcing-chinit-clickhouse-vms-vs-operator/) | Open-sourcing `chinit` (`v0.2.6`, Apache-2.0): plain-English lifecycle walkthrough, honest pros and cons vs. `clickhouse-operator`, and who benefits |
+| [Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes](/blog/announcing-chinit-clickhouse-vms-vs-operator/) | Open-sourcing `chinit` ([GitHub](https://github.com/stackgenhq/chinit) · [Docs](https://stackgenhq.github.io/chinit/), Apache-2.0): plain-English lifecycle walkthrough, honest pros and cons vs. `clickhouse-operator`, and who benefits |
 | [Three Generations of a 30 TB/Day ClickHouse Fleet: Non-CAS vs. CAS, What Broke, and a Blueprint for Self-Managed S3](/blog/clickhouse-fleet-evolution-non-cas-to-cas-blueprint/) | Side-by-side telemetry from Gen 1 naive S3, Gen 2 tuned non-CAS `26.8` LTS, and Gen 3 live CAS (`1.00×` cold S3 across 9 replicas), honest CAS pros/cons (`Code: 246`, unversioned blast radius), and a 5-layer blueprint |
+| [100 TB/Day ClickHouse on AWS: Continuous Spot Data Flows, NVMe Cache, and CAS Cold-Tier Cost](/blog/clickhouse-100tb-day-cas-nvme-spot-data-flow/) | Interactive D3 simulation of On-Demand `writer-0` + Spot `writer-1..9`, local NVMe hot compaction & reader S3 caching, zero-data-loss Spot reclaim draining with `chinit`, and `$0.0015–$0.0028/GB` cost math |
 
 {% include subscribe.html %}

@@ -24,7 +24,7 @@ faqs:
     answer: "Three gates, in order: unit tests over the typed spec and pipeline (the part the bash era never had), a boot dry-run flag that renders the plan without touching the machine, and a staged fleet roll with the old path still warm. The dry-run is the highest-value flag in the whole design — it validates spec parsing, cloud detection, and the step plan on a laptop, before any instance exists."
 ---
 
-This is the last post in the chinit arc, and it answers the question
+This is the last post in the chinit arc (now open-sourced at [github.com/stackgenhq/chinit](https://github.com/stackgenhq/chinit) with documentation at [stackgenhq.github.io/chinit](https://stackgenhq.github.io/chinit/)), and it answers the question
 every reader of the first three has some version of: **fine, but how
 would I do this on my fleet?**
 

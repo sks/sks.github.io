@@ -25,7 +25,7 @@ faqs:
 ---
 
 Every tool that solves a hard problem grows a second tool to solve the
-first tool's leftovers. [chinit](/blog/chinit-one-binary-node-bootstrap/)
+first tool's leftovers. [chinit](/blog/chinit-one-binary-node-bootstrap/) ([GitHub](https://github.com/stackgenhq/chinit) · [Docs](https://stackgenhq.github.io/chinit/))
 was no exception: alongside the bootstrapper we shipped a companion
 command-line interface (CLI) — built from the database operator's own
 domain packages — that ran the cluster's recurring operations. chinit

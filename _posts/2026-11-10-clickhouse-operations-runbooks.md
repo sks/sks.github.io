@@ -55,7 +55,7 @@ Boot goes from 8-12 minutes to 2-3: attach the data disks, join the cluster, don
 
 Here is a delivery analogy. A shipping label can only be 16 KB. So the label does not carry the whole instruction book. The label only says: "Open locker X." The full instruction book waits inside the locker. The courier carries the locker key on her own keyring. No key is written on the label. In ClickHouse terms, the label is EC2 user-data — the script EC2 runs at first boot, capped at 16KB ([docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)). The locker is an S3 prefix (a folder in Amazon S3).
 
-This stack shipped with the instruction-book version: a ~60KB stage-2 bash script in the S3 prefix — install ClickHouse, tune the OS, write configs, claim the ordinal, register DNS, join the cluster. It worked, and it taught us why it was the wrong shape: the script was templated by Terraform (every cluster variable an interpolated string), untestable without a live machine, and its retry logic was folklore per step. The three-thousand-line stage-2 plus its stage-1 became [chinit](https://github.com/stackgenhq/chinit) — a single Go binary — and the two stages became a wrapper and a pipeline:
+This stack shipped with the instruction-book version: a ~60KB stage-2 bash script in the S3 prefix — install ClickHouse, tune the OS, write configs, claim the ordinal, register DNS, join the cluster. It worked, and it taught us why it was the wrong shape: the script was templated by Terraform (every cluster variable an interpolated string), untestable without a live machine, and its retry logic was folklore per step. The three-thousand-line stage-2 plus its stage-1 became [chinit](https://github.com/stackgenhq/chinit) ([documentation](https://stackgenhq.github.io/chinit/)) — a single Go binary — and the two stages became a wrapper and a pipeline:
 
 ```
 ┌───────────────────────────────────────────────┐
@@ -115,7 +115,7 @@ This cluster deliberately does not run [Altinity's clickhouse-operator](https://
 | Dead-replica cleanup, `SYSTEM DROP REPLICA` (removes ex-employees from the books) | A weekly garbage-collection (GC) timer, plus best-effort drop in the spot drain |
 | Graceful shutdown hooks (locks up properly on eviction) | The STOP statements in the spot handler from the previous post |
 
-`SYSTEM DROP REPLICA` removes a dead replica's bookkeeping from Keeper so a replacement can reuse its name. Without it, dead replica entries pile up forever. The operator does it automatically. Here it is a weekly timer on a writer plus a best-effort drop inside the spot interruption handler. The lesson is not that the operator is wrong. The lesson is that skipping it is not free. Either build the three things in the right-hand column, or write down that you accept the gap.
+`SYSTEM DROP REPLICA` removes a dead replica's bookkeeping from Keeper so a replacement can reuse its name. Without it, dead replica entries pile up forever. The operator does it automatically. Here it is a timer on a writer plus a best-effort drop inside the spot interruption handler — all now packaged and open-sourced inside **[`chinit`](https://github.com/stackgenhq/chinit)** ([docs & quickstart](https://stackgenhq.github.io/chinit/)). The lesson is not that the operator is wrong. The lesson is that skipping it is not free. Either use `chinit` (or build the three things in the right-hand column yourself), or write down that you accept the gap.
 
 ## Alarms that tell you the action
 

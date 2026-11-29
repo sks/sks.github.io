@@ -1,0 +1,14 @@
+{%- if page.series contains "ClickHouse" or page.tags contains "clickhouse" -%}
+<aside class="pn-context-callout pn-chinit-callout" aria-label="Self-host ClickHouse at scale with chinit">
+  <p class="pn-chinit-callout__title"><strong>Self-hosting ClickHouse at scale without data loss? Meet <a href="https://github.com/stackgenhq/chinit"><code>chinit</code></a></strong></p>
+  <p>We open-sourced the operational engine behind this series under Apache-2.0: <strong><a href="https://github.com/stackgenhq/chinit">github.com/stackgenhq/chinit</a></strong> (docs at <strong><a href="https://stackgenhq.github.io/chinit/">stackgenhq.github.io/chinit</a></strong>). <code>chinit</code> is a single static Go binary — paired with Packer golden images and turnkey AWS EC2 &amp; Azure VMSS Terraform modules — that boots a cloud VM into a self-healing ClickHouse cluster member in ~2–3 minutes without Kubernetes.</p>
+  <p class="pn-chinit-callout__bullets">It handles stable lease-based replica identities across Spot &amp; Auto Scaling Group churn, embeds Altinity <code>clickhouse-operator</code> XML &amp; schema rendering in-process, guards persistent EBS metadata disks while auto-striping local NVMe S3 cache drives, autoscales full disks online, drains Spot nodes before termination, and supports both standard <code>ReplicatedMergeTree</code> and <code>1×</code> S3 Content-Addressed Storage (<code>CAS</code>) — battle-tested at 30–100 TB/day with zero data loss.</p>
+  <p class="pn-chinit-callout__links">
+    <a href="https://stackgenhq.github.io/chinit/"><strong>Documentation &amp; 5-Min Quickstart →</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/stackgenhq/chinit"><strong>GitHub (<code>stackgenhq/chinit</code>) →</strong></a>
+    &nbsp;·&nbsp;
+    <a href="{{ '/blog/announcing-chinit-clickhouse-vms-vs-operator/' | relative_url }}">Why <code>chinit</code> vs. <code>clickhouse-operator</code></a>
+  </p>
+</aside>
+{%- endif -%}

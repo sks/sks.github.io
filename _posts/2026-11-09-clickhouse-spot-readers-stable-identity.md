@@ -128,7 +128,7 @@ Prod runs `reader_spot_ratio = 0.5`: half the readers spot, half on-demand. A ca
 
 ## What still fails sometimes (and the Nov 2026 live chaos follow-up)
 
-When I first built the claimer, it worked by hand, while the first cloud-init wiring needed retries and structured logging inside the `chinit` boot binary (`settle_identity`). Once `chinit` moved the claimer, Route 53 private-DNS registration, and `chinit-spot-watch` into a single idempotent boot contract, we stress-tested it for real: **100% Spot writers + 100% NVMe Spot readers (`*gd`) under an `81.86 TB/day` (`281.3M`-row) 10-minute burst**.
+When I first built the claimer, it worked by hand, while the first cloud-init wiring needed retries and structured logging inside the [`chinit`](https://github.com/stackgenhq/chinit) boot binary ([documentation](https://stackgenhq.github.io/chinit/), `settle_identity`). Once `chinit` moved the claimer, Route 53 private-DNS registration, and `chinit-spot-watch` into a single idempotent boot contract, we stress-tested it for real: **100% Spot writers + 100% NVMe Spot readers (`*gd`) under an `81.86 TB/day` (`281.3M`-row) 10-minute burst**.
 
 Across 100 minutes in a single availability zone, AWS reclaimed **6 live Spot instances** (1 writer and **5 `m8gd/m7gd.xlarge` NVMe readers** across 15 total Spot launches):
 

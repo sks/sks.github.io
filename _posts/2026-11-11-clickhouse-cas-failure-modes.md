@@ -257,7 +257,7 @@ Flip the storage weight and CAS wins decisively; flip the risk weight and plain 
 
 ### What I would tell a team adopting this quarter
 
-Budget two weeks of platform work before the first partition moves: AMI build, bucket preconditions, IAM scoping, monitoring, rollback rehearsal, and one page of runbook. The software is ready to try. Your control plane probably is not, and that is where the time goes.
+Budget two weeks of platform work before the first partition moves: AMI build, bucket preconditions, IAM scoping, monitoring, rollback rehearsal, and one page of runbook — or start from **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)), where we open-sourced the Golden AMI Packer definitions, deterministic server-UUID seeding, CAS disk templates, and Terraform modules (`cas_enabled = true`) that automate those preconditions out of the box. The software is ready to try. Your control plane probably is not, and that is where the time goes.
 
 ## References
 

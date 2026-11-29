@@ -62,7 +62,7 @@ a non-event.
 
 ![Graviton NVMe device enumeration order shuffle across instance types and the three boot disk guards in chinit](/assets/images/diagrams/clickhouse/graviton-nvme-boot-disk-guard.svg)
 
-*NVMe device names (`/dev/nvme0n1`, `/dev/nvme1n1`) depend on controller discovery timing rather than volume role; `chinit` guards root by resolving superblock labels first, rejecting partitioned or root-backing devices, and waiting up to five minutes for async EBS attachment.*
+*NVMe device names (`/dev/nvme0n1`, `/dev/nvme1n1`) depend on controller discovery timing rather than volume role; [`chinit`](https://github.com/stackgenhq/chinit) ([docs](https://stackgenhq.github.io/chinit/)) guards root by resolving superblock labels first, rejecting partitioned or root-backing devices, and waiting up to five minutes for async EBS attachment.*
 
 On modern EC2, every EBS volume shows up as an NVMe device. The Linux NVMe
 driver names them in the order it discovers them — `nvme0n1`, `nvme1n1`,

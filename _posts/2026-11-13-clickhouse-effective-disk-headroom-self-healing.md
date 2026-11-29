@@ -100,7 +100,7 @@ Threshold:   16 GiB (bytes), breaching below
 
 `ClickHouseAsyncMetrics_DiskAvailable` comes off the node's `:9363` metrics endpoint and already accounts for `keep_free_space` — it *is* `system.disks` free space, exported. Keying on `disk=default` scopes the alarm to the data disk, keeping the S3-backed disks (which report enormous free space) out of the evaluation.
 
-The alarm's description carries the runbook hook: at this threshold the chinit disk-autoscale timer should already have acted; if the alarm fires, the healer is failing or absent — `systemctl status chinit-disk-autoscale.timer` on the flagged node is the next step. Two-tier thresholds turn a single alarm into a story: the healer acts at the lower floor, and the alarm at the higher floor means the healer didn't.
+The alarm's description carries the runbook hook: at this threshold the [`chinit`](https://github.com/stackgenhq/chinit) ([docs](https://stackgenhq.github.io/chinit/)) `disk-autoscale` timer should already have acted; if the alarm fires, the healer is failing or absent — `systemctl status chinit-disk-autoscale.timer` on the flagged node is the next step. Two-tier thresholds turn a single alarm into a story: the healer acts at the lower floor, and the alarm at the higher floor means the healer didn't.
 
 ## The sizing lesson underneath it all
 

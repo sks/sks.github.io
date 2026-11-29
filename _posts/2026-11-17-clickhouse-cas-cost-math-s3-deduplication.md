@@ -118,7 +118,7 @@ pl-xxxxxxxx (S3)     vpce-xxxxxxxxxxxxxxxxx   $0.00/hr, $0.00/GB (Gateway Endpoi
 If an S3 request targets **any IP outside the regional S3 prefix list**, or
 originates from **any subnet whose route table lacks that entry**, it falls
 through to `0.0.0.0/0` and bills `$0.045/GB` on the NAT Gateway with zero
-errors. When we audited our bootstrapper ([chinit](https://github.com/stackgenhq/chinit)),
+errors. When we audited our bootstrapper ([chinit](https://github.com/stackgenhq/chinit), [docs](https://stackgenhq.github.io/chinit/)),
 our Terraform modules, and our live VPC route tables, we found three subtle
 leaks:
 

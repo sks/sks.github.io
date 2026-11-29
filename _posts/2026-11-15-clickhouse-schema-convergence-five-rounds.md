@@ -136,7 +136,8 @@ This is my favorite ClickHouse error, because it is the system
 Replicated tables register themselves in Keeper under a path that
 includes the replica's name. An autoscaling fleet reuses names — that's
 the point of stable identity, and we've written before about
-[how a node claims its name](/blog/chinit-lease-identity-ephemeral-fleet/).
+[how a node claims its name](/blog/chinit-lease-identity-ephemeral-fleet/)
+with [`chinit`](https://github.com/stackgenhq/chinit) ([docs](https://stackgenhq.github.io/chinit/)).
 When a replacement node boots as `reader-0` and runs `CREATE
 REPLICATED MERGE TREE ... ('...', 'reader-0')`, Keeper sees a
 registration for `reader-0` already sitting there — left behind by the

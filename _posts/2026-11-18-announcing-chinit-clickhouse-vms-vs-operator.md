@@ -17,7 +17,8 @@ faqs:
   - question: "What is chinit in plain English?"
     answer: >-
       chinit (short for ClickHouse init) is a free, open-source (Apache-2.0) Go
-      binary at github.com/stackgenhq/chinit that turns a fresh AWS EC2 or Azure
+      binary at github.com/stackgenhq/chinit (with full documentation at
+      stackgenhq.github.io/chinit/) that turns a fresh AWS EC2 or Azure
       virtual machine into a working, self-healing ClickHouse cluster member in
       about 2 to 3 minutes. It replaces fragile cloud-init bash scripts and
       gives you safe scaling, Spot reader draining, disk auto-expansion, and
@@ -66,7 +67,7 @@ If you want to run open-source ClickHouse in production today, you usually end u
 
 While building the log analytics platform behind [this series](/series/clickhouse-on-aws/), we wanted a third option: **keep the smarts of a Kubernetes operator, but run directly on plain cloud VMs.**
 
-Today, we are open-sourcing that tool under the Apache-2.0 license: **[`stackgenhq/chinit`](https://github.com/stackgenhq/chinit)** (with **[`v0.2.7`](https://github.com/stackgenhq/chinit/releases/tag/v0.2.7)** out now).
+Today, we are open-sourcing that tool under the Apache-2.0 license: **[`stackgenhq/chinit`](https://github.com/stackgenhq/chinit)** (with **[`v0.2.7`](https://github.com/stackgenhq/chinit/releases/tag/v0.2.7)** out now and full documentation at **[stackgenhq.github.io/chinit](https://stackgenhq.github.io/chinit/)**).
 
 `chinit` (pronounced *"c-h-init"*, short for **ClickHouse init**) is a single Go binary, shipped alongside ready-to-run AWS and Azure Terraform modules and Packer machine-image templates. You launch a VM, `chinit` boots it into a healthy ClickHouse cluster member in **2–3 minutes**, and built-in background timers keep the cluster clean when machines scale out, scale in, or die abruptly.
 
@@ -205,8 +206,9 @@ To make the decision easy, here is who gets the biggest win from `chinit`:
 
 ## Try It Out in 5 Minutes
 
-Everything is open source under Apache-2.0 at **[github.com/stackgenhq/chinit](https://github.com/stackgenhq/chinit)**:
+Everything is open source under Apache-2.0 at **[github.com/stackgenhq/chinit](https://github.com/stackgenhq/chinit)** with step-by-step guides at **[stackgenhq.github.io/chinit](https://stackgenhq.github.io/chinit/)**:
 
+- **[5-Minute Quickstart & Docs (`stackgenhq.github.io/chinit`)](https://stackgenhq.github.io/chinit/):** Full reference for the 26-step convergent boot pipeline, `chinit.yaml` role spec, Day-2 maintenance timers, and operator runbooks.
 - **Single Go binary (`v0.2.7`):** Prebuilt static binaries for Linux and macOS (`arm64` and `amd64`) with `SHA256SUMS`, plus a local multi-node Docker Compose cluster (`deploy/compose/`) for testing on your laptop.
 - **Packer Golden Images:** Ready-to-build templates in [`images/aws`](https://github.com/stackgenhq/chinit/tree/main/images/aws) and [`images/azure`](https://github.com/stackgenhq/chinit/tree/main/images/azure) (for both upstream ClickHouse LTS and Altinity Antalya `CAS`).
 - **Turnkey Terraform Modules:** Drop [`terraform/aws`](https://github.com/stackgenhq/chinit/tree/main/terraform/aws) or [`terraform/azure`](https://github.com/stackgenhq/chinit/tree/main/terraform/azure) into a VPC and `apply`:

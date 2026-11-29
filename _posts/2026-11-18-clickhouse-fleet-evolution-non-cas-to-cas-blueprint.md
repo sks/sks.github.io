@@ -87,7 +87,7 @@ through **three distinct fleet generations**:
    had to diagnose directly in the C++ source.
 
 <aside class="pn-context-callout" aria-label="Context on chinit">
-  <p><strong>New to this series?</strong> Throughout this post you will see references to <a href="https://github.com/stackgenhq/chinit"><code>chinit</code></a> — our open-source single-binary VM bootstrapper and config reconciler that gives ephemeral Auto Scaling Group (<code>ASG</code>) instances stable numbered identities (<code>writer-0..N</code>, <code>reader-0..M</code>), renders ClickHouse XML/DDL, and manages graceful scale-in drains without Kubernetes. Read <a href="/blog/announcing-chinit-clickhouse-vms-vs-operator/">Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes</a> for the background.</p>
+  <p><strong>New to this series?</strong> Throughout this post you will see references to <a href="https://github.com/stackgenhq/chinit"><code>chinit</code></a> (<a href="https://stackgenhq.github.io/chinit/">docs &amp; quickstart</a>) — our open-source single-binary VM bootstrapper and lifecycle manager that gives ephemeral Auto Scaling Group (<code>ASG</code>) instances stable numbered identities (<code>writer-0..N</code>, <code>reader-0..M</code>), renders ClickHouse XML/DDL, and manages graceful scale-in drains without Kubernetes or data loss. Read <a href="/blog/announcing-chinit-clickhouse-vms-vs-operator/">Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes</a> for the background.</p>
 </aside>
 
 This post compares the non-CAS and CAS fleets side by side without vendor spin:

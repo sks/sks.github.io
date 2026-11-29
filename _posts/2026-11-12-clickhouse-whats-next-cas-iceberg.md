@@ -116,7 +116,7 @@ The decision checklist, in order:
 
 I self-manage. The workload is log analytics: predictable in shape, bursty in arrival, spot-tolerant on the reader side. Spot economics are available. Per-tenant isolation and chargeback are requirements, and per-tenant S3 prefixes deliver both without extra infrastructure. The team is small but has SRE skills — site reliability engineering, the practice of running systems with automation and monitoring — and the platform already runs Amazon Elastic Compute Cloud (EC2), S3, and Terraform.
 
-If any of those changed — team under 10 with no SRE skill, no spot availability, or a hard requirement for ClickPipes next quarter — the checklist above says Cloud, and I would buy it. Self-managed is not an identity. It is an answer for a specific shape of workload, and it must keep being the cheaper answer every month.
+If any of those changed — team under 10 with no SRE skill, no spot availability, or a hard requirement for ClickPipes next quarter — the checklist above says Cloud, and I would buy it. Self-managed is not an identity. It is an answer for a specific shape of workload, and it must keep being the cheaper answer every month. And to make self-hosting at scale accessible without building 3,600 lines of custom boot and recovery scripts, we open-sourced the entire VM lifecycle manager — supporting both standard `ReplicatedMergeTree` and `1×` S3 `CAS` — as **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)).
 
 Next in the series: Mermaid data-flow diagrams and why EC2 over Kubernetes — [/blog/clickhouse-ec2-vs-k8s-mermaid-data-flow/](/blog/clickhouse-ec2-vs-k8s-mermaid-data-flow/).
 

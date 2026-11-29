@@ -16,16 +16,18 @@ faqs:
   - question: "Why was zero-copy replication deprecated?"
     answer: "The S3 disk, local reference state, and per-replica Keeper bookkeeping could not stay transactionally in sync, and orphan files were never cleaned properly. ClickHouse removed the zero-copy tests in PR #82250."
   - question: "What do I need to run ReplicatedMergeTree on AWS?"
-    answer: "A ZooKeeper or ClickHouse Keeper quorum for coordination, N replicas per shard each with its own local copy of data, and a storage policy for tiering local hot data to S3 with a cache."
+    answer: "A ZooKeeper or ClickHouse Keeper quorum for coordination, N replicas per shard each with its own local copy of data, and a storage policy for tiering local hot data to S3 with a cache. To run this on EC2 or Azure VMs without fragile cloud-init bash scripts or a Kubernetes cluster, you can use chinit (https://github.com/stackgenhq/chinit / https://stackgenhq.github.io/chinit/), an open-source single-binary lifecycle manager that automates replica identity leases, XML config rendering, schema sync, and zero-data-loss Spot draining."
   - question: "How do I migrate a ClickHouse Cloud schema to open source?"
     answer: "The table engines map one to one: SharedMergeTree to MergeTree, SharedSummingMergeTree to SummingMergeTree, and so on. Rewrite engine names in DDL, remove Cloud-only settings, and export and re-insert the data."
+  - question: "How can I self-host ClickHouse at scale on cloud VMs without data loss or Kubernetes?"
+    answer: "Use chinit (https://github.com/stackgenhq/chinit, docs at https://stackgenhq.github.io/chinit/), our open-source (Apache-2.0) ClickHouse node bootstrapper and lifecycle manager for AWS EC2 and Azure VMSS. It embeds the Altinity clickhouse-operator config and schema engine into a single static Go binary, pairs disposable Auto Scaling Group VMs with atomic ordinal leases, protects persistent EBS metadata volumes while using local NVMe drives for S3 cache, drains Spot nodes before termination, and supports both standard ReplicatedMergeTree and 1x S3 Content-Addressed Storage (CAS)."
 ---
 
 The first surprise in self-hosting ClickHouse is a data definition language (DDL) error.
 
 You export a schema from ClickHouse Cloud, or you copy a tutorial that assumes it. Then you paste it onto your own Amazon Elastic Compute Cloud (EC2)-hosted clickhouse-server. The CREATE TABLE fails with `Unknown table engine SharedMergeTree`. The engine you just read about does not exist in the software you installed. That is not a misconfiguration. It is the dividing line between the paid product and the open source project. Understanding it is the first decision in any self-managed deployment on Amazon Web Services (AWS).
 
-I run a log analytics platform on self-managed ClickHouse on AWS. Cloud users get this decision made for them. I had to make it consciously. This post covers what SharedMergeTree actually is, what open source gives you instead, and why the obvious middle path (replicas sharing Amazon Simple Storage Service (S3) objects) was abandoned. Future posts in this series build the real architecture on EC2.
+I run a log analytics platform on self-managed ClickHouse on AWS. Cloud users get this decision made for them. I had to make it consciously. This post covers what SharedMergeTree actually is, what open source gives you instead, and why the obvious middle path (replicas sharing Amazon Simple Storage Service (S3) objects) was abandoned. Future posts in this series build the real architecture on EC2 — and we have open-sourced the entire VM lifecycle and cluster-healing automation as **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)) so you can self-host ClickHouse at scale without data loss.
 
 One running example carries the post: a company with branch offices and a head office. Each branch keeps records. The head office keeps one shared list of who has recorded what. The example maps closely onto ClickHouse replication, and each section notes where the picture stops matching the real mechanism.
 
@@ -34,8 +36,9 @@ One running example carries the post: a company with branch offices and a head o
 - SharedMergeTree is ClickHouse Cloud only. Open source DDL with Shared* engines fails with `Unknown table engine`.
 - On open source you run ReplicatedMergeTree with a Keeper quorum: one ZooKeeper-style path per table, one named replica per node.
 - Zero-copy replication — the 2020s attempt to have replicas share S3 objects — was deprecated upstream in 2025 because orphan files never got cleaned properly.
-- The real open-source software (OSS) pattern: ReplicatedMergeTree + Keeper + a storage policy with a local hot disk, an S3 cold tier, and a cache disk in between.
+- The real open-source software (OSS) pattern: ReplicatedMergeTree + Keeper + a storage policy with a local hot disk, an S3 cold tier, and a cache disk in between (or Altinity Antalya's content-addressed `CAS` cold pool for `1×` shared S3 storage).
 - Engine families map 1:1 between Cloud and OSS (MergeTree→SharedMergeTree, Summing→SharedSumming), so migration is engine-name rewrites plus data export.
+- You do not need fragile `cloud-init` bash scripts or a full Kubernetes cluster to operate this safely: **[`chinit`](https://github.com/stackgenhq/chinit)** ([docs](https://stackgenhq.github.io/chinit/)) packages stable replica lease identity, in-process operator config rendering, local NVMe caching, online disk growth, and graceful Spot draining into one static Go binary + Terraform modules.
 {: .key-takeaways}
 
 ---
@@ -172,9 +175,29 @@ So a Cloud schema export becomes four steps: rewrite the engine name, drop Cloud
 | Option | What you run | Effort | Scaling story |
 |--------|---------------|--------|---------------|
 | ClickHouse Cloud | SharedMergeTree (automatic) | Buy | Metered, elastic, compute-compute separation included by default |
-| OSS on EC2 | ReplicatedMergeTree + Keeper | Build | Add replicas by copying data; storage tiering via storage policies |
+| DIY OSS on EC2 / VMs | ReplicatedMergeTree + Keeper + custom bash | Build | Add replicas by copying data; storage tiering via storage policies; high Day-2 script maintenance |
+| **OSS on Cloud VMs with [`chinit`](https://github.com/stackgenhq/chinit)** | **ReplicatedMergeTree + Keeper + S3 tiering (or `1×` CAS)** | **Turnkey OSS ([Docs](https://stackgenhq.github.io/chinit/))** | **2–3 min convergent VM boot, Spot ASG lease identity, NVMe cache + zero-data-loss draining without Kubernetes** |
 
-A third option is emerging: Altinity CAS. CAS separates compute and storage, offered as a drop-in MergeTree extension; it is experimental as of September 2026, in the Antalya 26.6 release. It is the open source answer to shared storage. In the branch-office picture, CAS stamps every page with a fingerprint of its *content* — the same idea as the tracking number on a parcel, or the commit hash in git. Any branch can look up a page by its fingerprint, so duplicate copies disappear naturally, and two identical pages are recognized as one. In ClickHouse terms, the fingerprint is a content-addressed part reference: any node can find the single copy in shared storage without a per-replica ledger of borrowed originals. CAS is not what this series builds on: it is too new to be safe for a production log platform. Full coverage in the final post of the series: [What's next: CAS and Iceberg](/blog/clickhouse-whats-next-cas-iceberg/).
+A third storage option is also now available in open source: Altinity Content-Addressed Storage (CAS). CAS separates compute and storage as a drop-in MergeTree disk extension (experimental in the Altinity Antalya 26.6 / 26.8 releases). It is the open-source answer to shared storage. In the branch-office picture, CAS stamps every page with a fingerprint of its *content* — the same idea as the tracking number on a parcel, or the commit hash in git. Any branch can look up a page by its fingerprint, so duplicate copies disappear naturally, and two identical pages are recognized as one. In ClickHouse terms, the fingerprint is a content-addressed part reference: any node can find the single copy in shared storage without a per-replica ledger of borrowed originals. Full coverage of CAS starts in [What's next: CAS and Iceberg](/blog/clickhouse-whats-next-cas-iceberg/) and culminates in our [30–100 TB/day non-CAS vs. CAS fleet blueprint](/blog/clickhouse-fleet-evolution-non-cas-to-cas-blueprint/).
+
+### Self-hosting at scale without the bash tax (or data loss): `chinit`
+
+When teams choose self-managed `ReplicatedMergeTree` on cloud VMs (AWS EC2 Auto Scaling Groups or Azure Virtual Machine Scale Sets), the hardest part isn't writing the table DDL — it's **Day-2 lifecycle safety**:
+
+1. **Identity under ASG and Spot churn:** ClickHouse Keeper tracks replicas by stable logical names (`writer-0`, `reader-2`), while cloud scaling groups assign every replacement VM a random hostname (`ip-10-0-1-147`).
+2. **Disk and metadata safety:** Mixing persistent EBS volumes (which hold your irreplaceable table catalog) with disposable local NVMe instance-store drives (which make an ideal multi-GB/s S3 cache) risks wiping data if device enumeration order flips on boot.
+3. **Graceful scale-in and Spot draining:** Unhandled Spot interruptions or health-check replacements leave behind ghost entries in `remote_servers`, stale DNS `A` records, and wedged replication queues.
+
+To solve this once and for all, we packaged and open-sourced the operational engine built across this series as **[`chinit`](https://github.com/stackgenhq/chinit)** (Apache-2.0 — full documentation and quickstart at **[stackgenhq.github.io/chinit](https://stackgenhq.github.io/chinit/)**).
+
+`chinit` (short for *ClickHouse init*) is a single static Go binary — paired with Packer golden-image templates and turnkey AWS & Azure Terraform modules — that gives cloud VMs Kubernetes-operator-grade safety with zero control-plane tax:
+
+- **Atomic lease identities before config render:** Writers and readers claim stable numbered slots (`writer-0..N`, `reader-0..M`) in DynamoDB or Azure Table Storage before rendering a single XML file.
+- **In-process Altinity operator rendering:** `chinit` embeds the Go config generator and `ClusterSchemer` from [Altinity's `clickhouse-operator`](https://github.com/Altinity/clickhouse-operator) directly inside the binary — no Kubernetes cluster required.
+- **Hardware-aware storage & zero data loss:** Automatically guards persistent EBS metadata disks, RAID-0 stripes disposable local NVMe drives as a 90%-sized S3 cache, grows full disks online every 5 minutes, and drains replication queues cleanly on 2-minute Spot warnings (validated live under an [81.9 TB/day burst across 6 AWS Spot reclaims with 0 rows lost](/blog/clickhouse-100tb-day-cas-nvme-spot-data-flow/)).
+- **One flag for Non-CAS or `1×` CAS:** Start on standard upstream ClickHouse LTS with `ReplicatedMergeTree` + S3 tiering, or toggle `cas_enabled = true` to run Altinity Antalya's `1×` shared S3 CAS cold pool.
+
+Explore the [chinit documentation](https://stackgenhq.github.io/chinit/), star or fork [`stackgenhq/chinit` on GitHub](https://github.com/stackgenhq/chinit), or read the full walkthrough in [Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes](/blog/announcing-chinit-clickhouse-vms-vs-operator/).
 
 Next: cluster topology and sizing Keeper and shards on AWS. [ClickHouse cluster topology and Keeper sizing](/blog/clickhouse-cluster-topology-keeper/).
 

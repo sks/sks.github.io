@@ -24,7 +24,7 @@ faqs:
     answer: "The capability set the conformance suite exercises per cloud now includes the lease table's listing half and the volume grower, not just claims and DNS. A cloud without a capability degrades loudly (the disk-autoscale job reports pressure and fails with a named error) instead of silently missing a remedy. And the spec template renders the claim ceilings and table name for every role — so the identity wiring is data, not a per-cloud code fork."
 ---
 
-We wrote about [chinit](/blog/chinit-one-binary-node-bootstrap/) as
+We wrote about [chinit](/blog/chinit-one-binary-node-bootstrap/) (now open source at [github.com/stackgenhq/chinit](https://github.com/stackgenhq/chinit) with docs at [stackgenhq.github.io/chinit](https://stackgenhq.github.io/chinit/)) as
 the one-binary answer to a 3,600-line bash boot script, and about the
 [provider factory](/blog/chinit-dissolve-second-binary/) that was
 supposed to make a second cloud "one constructor plus one

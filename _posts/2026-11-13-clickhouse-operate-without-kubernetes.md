@@ -233,4 +233,8 @@ the version of this audit that would have saved me a week:
 
 The series continues with the keeper quorum gate wired into an actual
 autoscaling lifecycle hook — the last piece that turns "exit codes a
-machine can read" into automation the cluster can trust.
+machine can read" into automation the cluster can trust — and ultimately
+evolves `chctl` into **[`chinit`](https://github.com/stackgenhq/chinit)**
+([documentation](https://stackgenhq.github.io/chinit/)), our open-source
+single-binary ClickHouse node bootstrapper and lifecycle manager for AWS EC2
+and Azure VMSS.

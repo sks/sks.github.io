@@ -67,7 +67,7 @@ Earlier that day, we had shipped what looked like a complete fix for our
 S3 API request storm: a shared S3Queue `keeper_path`,
 `enable_hash_ring_filtering = 1` to stop writers from racing each other
 for every file, a 15-minute `persistent_processing_node_ttl_seconds`, and
-an automated `disk-autoscale` timer in [chinit](https://github.com/stackgenhq/chinit).
+an automated `disk-autoscale` timer in [chinit](https://github.com/stackgenhq/chinit) ([docs](https://stackgenhq.github.io/chinit/)).
 On paper, Tier-1 S3 requests (`PUT`/`COPY`/`LIST` at `$0.005` per 1,000)
 should have fallen from `$45/day` toward `$6–$7/day` (`~$180–$220/month`).
 
