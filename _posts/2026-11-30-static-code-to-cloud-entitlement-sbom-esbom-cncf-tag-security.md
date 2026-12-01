@@ -84,11 +84,12 @@ Because application repositories and infrastructure-as-code (IaC) repositories a
 
 A Static Code-to-Cloud E-SBOM is generated directly from the abstract syntax tree (AST) of the source repository (using [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars across Go, Python, Java, and JavaScript) without executing application code, requiring cloud credentials, or sending proprietary source files to a large language model (LLM).
 
-In [`cce`](https://appcd-dev.github.io/cce/) (`>= 0.0.38`) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan), a single scan produces three complementary machine-readable evidence artifacts:
+In [`cce`](https://appcd-dev.github.io/cce/) (`>= 0.0.58`) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan), a single scan produces four complementary machine-readable evidence artifacts:
 
-1. **Primary Call-Site Report (`scan.json`):** Every AST-resolved call site with its file, line, column, method, call signature, and import path.
-2. **Cloud-Neutral E-SBOM (`esbom.json`):** Derived via `cce policy export scan.json --format esbom -o esbom.json`, normalizing multi-cloud and custom-lens entitlements into a portable bill of materials.
+1. **Primary Call-Site Report (`scan.json`):** Every AST-resolved call site with its file, line, column, method, call signature, import path, and self-contained provenance (`mapping_source`, `commit`, `lens_file_sha256`).
+2. **Cloud-Neutral E-SBOM (`esbom.json` & `esbom.intoto.json`):** Derived via `cce policy export scan.json --format esbom -o esbom.json`, normalizing multi-cloud (AWS, GCP, Azure, Kubernetes, OCI) and custom-lens entitlements into a 100% self-contained bill of materials (with per-row `mapping_source`, `commit`, and `lens_file_sha256` so OPA and Kyverno policies never need to join against a second file).
 3. **Versioned IAM Access Request (`cce-access-request/v1`):** Derived via `cce access-request`, grouping deduplicated operations by `(provider, resource, operation)` with call-site counts, commit SHA, service identity, and mapper provenance.
+4. **OpenSSF Gemara Layer 4 Evaluation Log (`gemara-log.json`):** Derived via `cce policy export scan.json --format gemara-log -o gemara-log.json` (powered by [`github.com/gemaraproj/go-gemara`](https://github.com/gemaraproj/go-gemara)), emitting machine-readable Layer 4 `EvaluationLog` assessments for `CNSC-ESBOM-01.1` through `CNSC-ESBOM-05.1`.
 
 ### Verified Call-Site Evidence Row (`scan.json`)
 
@@ -188,12 +189,14 @@ Therefore, `stackgenhq/cce-action` executes `cce policy export` in **strict cata
 
 ```bash
 # Inside stackgenhq/cce-action scripts/run-scan.sh:
-# Strict mode: if ANY entitlement for GCP or Azure requires an sdk_inferred
-# permission, the role export for that provider fails closed and removes
-# any partial output file, while preserving scan.json and esbom.json.
+# Strict mode: unverified sdk_inferred permissions are never published into
+# GCP IAM, Azure RBAC, or Kubernetes RBAC roles, while scan.json, esbom.json,
+# and gemara-log.json preserve the full evidence inventory.
 cce policy export "$report_path" --format gcp-iam --provider GCP -o "${output_dir}/gcp-iam.yaml"
 cce policy export "$report_path" --format azure-rbac --provider AZURE -o "${output_dir}/azure-rbac.json"
+cce policy export "$report_path" --format k8s-rbac --provider KUBERNETES -o "${output_dir}/k8s-rbac.yaml"
 cce policy export "$report_path" --format esbom -o "${output_dir}/esbom.json"
+cce policy export "$report_path" --format gemara-log -o "${output_dir}/gemara-log.json"
 ```
 
 We verify this invariant in CI (`tests/strict-policy-export.sh`) across five deterministic cases:
@@ -312,7 +315,7 @@ To prevent E-SBOMs from being oversold as magic, our [standalone whitepaper spec
 
 You can inspect all five capabilities running live in GitHub Actions:
 - **[Code Context Engine E-SBOM Portal (`code-context-engine.github.io`)](https://code-context-engine.github.io/)**: Interactive E-SBOM artifact explorer, CNCF Three-Plane Triad matrix, and NIST SSDF v1.1 mapping.
-- **[Reference Demo Repository (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo)**: Complete runnable repository exercising `scan.json`, `esbom.json`, strict `aws-iam.json`, SHA-256-pinned `.cce/platform-lens.yaml`, Gate 0 lens regression verification (`cce lens verify`), `cce-access-request/v1`, and automated Three-Plane reconciliation (`scripts/reconcile-three-planes.py`).
+- **[Reference Demo Repository (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo)**: Complete runnable repository exercising `scan.json`, self-contained `esbom.json`, strict `aws-iam.json` / `k8s-rbac.yaml`, OpenSSF Gemara Layer 4 evaluation logs (`gemara-log.json` via `github.com/gemaraproj/go-gemara`), SHA-256-pinned `.cce/platform-lens.yaml`, Gate 0 lens regression verification (`cce lens verify`), `cce-access-request/v1`, and native Three-Plane reconciliation (`cce reconcile --esbom esbom.json --granted granted-iam.json --runtime cloudtrail.json -o triad-verdict.json`).
 - **[Live PR #1 Cloud API Diff (`Code-Context-Engine/esbom-reference-demo#1`)](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**: Open pull request demonstrating a feature branch adding `secretsmanager.get_secret_value()` and `sts.assume_role()` with **zero lines changed in `requirements.txt`** (0 SPDX/CycloneDX diff), caught automatically in 18 seconds by the sticky Cloud API diff comment (`+4 / -0`) and SARIF upload.
 
 [`StackGen CCE Scan`](https://github.com/marketplace/actions/stackgen-cce-scan) is published on the GitHub Marketplace (`stackgenhq/cce-action@v1`, pinned release `@v0.3.1`) and runs on standard Linux runners with zero account setup and field diagnostics disabled by default.

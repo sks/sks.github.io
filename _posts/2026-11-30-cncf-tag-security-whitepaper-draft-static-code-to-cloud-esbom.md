@@ -77,9 +77,9 @@ A static scanner or runtime audit tool working as configured is not, by itself, 
 | **Extract cloud API call sites & `(provider, resource, operation)` tuples** | Deterministic code (`cce` AST + SHA-256 lens) | Syntax-tree extraction with `file:line:column` receipts (`scan.json`, `esbom.json`) |
 | **Verify whether a PR expands the workload's capability baseline** | Deterministic code (`cce diff` / `pr-review.yml`) | Base-vs-head E-SBOM diff (`+added / -removed` tuples), SARIF alerts, and `cce-access-request/v1` receipt |
 | **Verify that custom wrapper lens changes do not regress existing rules** | Deterministic code (`cce lens verify` / Gate 0) | Golden-fixture regression gate (`regressed_count == 0`) |
-| **Synthesize candidate cloud IAM/RBAC role drafts** | Deterministic code (`cce policy export` strict mode) | Strict catalog-only derivation (disallowing `--allow-inferred`; aborts on unverified operations) |
+| **Synthesize candidate cloud IAM/RBAC role drafts** | Deterministic code (`cce policy export` strict mode) | Strict catalog-only derivation across AWS IAM, GCP IAM, Azure RBAC, and Kubernetes RBAC (`--format k8s-rbac`, disallowing `--allow-inferred`) |
 | **Scope target resource ARNs, conditions, and approve capability expansion** | Human reviewer (Platform / Security via `CODEOWNERS`) | Pull-request review and Terraform/OpenTofu resource constraint binding |
-| **Accept residual risk or prune dead privilege vs. cold failover paths** | Human risk owner + deterministic 3-plane check | Three-plane reconciliation ($$\text{Plane B} \setminus \text{Plane A}$$ vs. $$\text{Plane A} \setminus \text{Plane C}$$) |
+| **Accept residual risk or prune dead privilege vs. cold failover paths** | Human risk owner + deterministic 3-plane check (`cce reconcile`) | Three-plane reconciliation (`cce reconcile --esbom ... --granted ... --runtime ...`: $$\text{Plane B} \setminus \text{Plane A}$$ vs. $$\text{Plane A} \setminus \text{Plane C}$$) and OpenSSF Gemara Layer 4 evaluation logs (`--format gemara-log`) |
 
 ### Projects and Products
 
