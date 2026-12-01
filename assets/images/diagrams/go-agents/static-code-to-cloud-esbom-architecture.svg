@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
   <title id="title">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Package SBOM Cloud Blast-Radius Gap</title>
-  <desc id="desc">Four-part architecture for Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): (1) Why Package SBOMs (SPDX/CycloneDX) report zero diff when AI coding agents add new cloud API calls inside existing SDKs; (2) Static AST + SHA-256-pinned lens extraction via cce and stackgenhq/cce-action; (3) Strict fail-closed policy derivation vs cloud-neutral E-SBOM receipts; and (4) The Three-Plane Cloud Entitlement Verification Triad comparing Static E-SBOM, Granted IaC/IAM Policy, and Runtime CloudTrail/Audit Logs.</desc>
+  <desc id="desc">Four-part architecture for Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): (1) Why Package SBOMs (SPDX/CycloneDX) report zero diff when pull requests add new cloud API calls inside existing SDKs; (2) Static AST + SHA-256-pinned lens extraction via cce and stackgenhq/cce-action; (3) Strict fail-closed policy derivation vs cloud-neutral E-SBOM receipts; and (4) The Three-Plane Cloud Entitlement Verification Triad comparing Static E-SBOM, Granted IaC/IAM Policy, and Runtime CloudTrail/Audit Logs.</desc>
   <defs>
     <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
@@ -25,9 +25,9 @@
     <text x="253" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1. DEVELOP / SOURCE CODE &amp; MATERIALS: THE SBOM BLIND SPOT</text>
 
     <rect x="48" y="132" width="484" height="114" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
-    <text x="62" y="152" font-size="11.5" font-weight="700" fill="#7c2323">✗ What Happens When an AI Coding Agent Adds a Cloud Call:</text>
+    <text x="62" y="152" font-size="11.5" font-weight="700" fill="#7c2323">✗ What Happens When a Pull Request Adds a Cloud SDK Call:</text>
     <text x="62" y="172" font-size="10.5" fill="#17283c">• Service already imports <tspan font-family="monospace">boto3</tspan> or <tspan font-family="monospace">aws-sdk-go-v2</tspan> for <tspan font-family="monospace">s3:GetObject</tspan>.</text>
-    <text x="62" y="190" font-size="10.5" fill="#17283c">• Agent PR adds <tspan font-family="monospace" fill="#b43c3c" font-weight="700">secretsmanager.get_secret_value()</tspan> + <tspan font-family="monospace" fill="#b43c3c" font-weight="700">sts.assume_role()</tspan>.</text>
+    <text x="62" y="190" font-size="10.5" fill="#17283c">• Feature PR adds <tspan font-family="monospace" fill="#b43c3c" font-weight="700">secretsmanager.get_secret_value()</tspan> + <tspan font-family="monospace" fill="#b43c3c" font-weight="700">sts.assume_role()</tspan>.</text>
     <text x="62" y="208" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">go.mod</tspan> / <tspan font-family="monospace">requirements.txt</tspan> / <tspan font-family="monospace">package.json</tspan> did not change.</text>
     <text x="62" y="228" font-size="10.5" font-weight="700" fill="#b43c3c">→ Package SBOM Diff = 0 changes! Silent privilege expansion slips past CI.</text>
 

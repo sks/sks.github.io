@@ -5,13 +5,13 @@ date: 2026-11-30 20:30:00 -0800
 math: true
 description: "Technical whitepaper specification defining Static Code-to-Cloud Entitlement SBOMs (E-SBOMs), deterministic AST call-site receipts, SHA-256-pinned wrapper lenses, fail-closed IAM/RBAC role synthesis, the Three-Plane Verification Triad, OpenSSF Gemara controls, and NIST SSDF v1.1 (SP 800-218) mappings."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
-tags: [cncf, security, sbom, supply-chain, iam, ai-agents, whitepaper, nist-ssdf, gemara]
+tags: [cncf, security, sbom, supply-chain, iam, whitepaper, nist-ssdf, gemara]
 permalink: /blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/
 faqs:
   - question: "What is the normative definition of a Static Code-to-Cloud Entitlement SBOM (E-SBOM)?"
     answer: "A Static Code-to-Cloud E-SBOM is a commit-bound supply chain metadata artifact that inventories the external Cloud API operations statically referenced in a workload's source-code abstract syntax tree (AST), recording normalized (provider, resource, operation) tuples, exact source file and line coordinates, call signatures, and mapping provenance (catalog_mapped, custom_lens with SHA-256 digest, or sdk_inferred)."
-  - question: "How does the E-SBOM workflow divide decisions between AI coding agents, deterministic code, and human reviewers?"
-    answer: "The developer or AI coding agent proposes application code; deterministic AST and policy tooling (tree-sitter parsing, SHA-256-pinned lenses, Gate 0 regression tests, and strict fail-closed role derivation) verifies the capability diff without LLM guessing; and a human reviewer scopes target resource ARNs and approves any expansion of the cloud privilege boundary in Git."
+  - question: "How does the E-SBOM workflow divide decisions between application developers, deterministic code, and human platform/security reviewers?"
+    answer: "The application developer authors code; deterministic AST and policy tooling (tree-sitter parsing, SHA-256-pinned lenses, Gate 0 regression tests, and strict fail-closed role derivation) verifies the capability diff; and a human platform or security reviewer scopes target resource ARNs and approves any expansion of the cloud privilege boundary in Git."
   - question: "How does this whitepaper map E-SBOM controls to OpenSSF Gemara and NIST SSDF v1.1 (SP 800-218)?"
     answer: "Appendix A provides an OpenSSF Gemara-compatible (gemara.openssf.org) Threat, Control Objective, and Automated Assessment Requirement catalog (CNSC-ESBOM-01 through CNSC-ESBOM-05), and Appendix B (Table 6) maps each control across the four Cloud Native Security Whitepaper v2 lifecycle phases (Develop, Distribute, Deploy, Runtime) to NIST SP 800-218 tasks."
 ---
@@ -27,11 +27,11 @@ faqs:
 
 ### Purpose
 
-This document defines **Static Code-to-Cloud Entitlement Software Bills of Materials (E-SBOMs)** as a cloud-native software supply chain metadata artifact that inventories the cloud application programming interface (API) operations an application or artificial intelligence (AI) agent workload references in source code, binds those operations to verifiable source-code coordinates and commit digests, and enables continuous least-privilege verification across build, deployment, and runtime environments[^1][^2].
+This document defines **Static Code-to-Cloud Entitlement Software Bills of Materials (E-SBOMs)** as a cloud-native software supply chain metadata artifact that inventories the cloud application programming interface (API) operations a cloud-native application workload references in source code, binds those operations to verifiable source-code coordinates and commit digests, and enables continuous least-privilege verification across build, deployment, and runtime environments[^1][^2].
 
 ### Problem Analysis
 
-Current cloud-native supply chain controls validate **artifact provenance** (Supply-chain Levels for Software Artifacts / SLSA, in-toto)[^3][^6] and **package composition** (Software Package Data Exchange / SPDX, CycloneDX), yet remain blind to **declared cloud capability intent** (**Table 1**). Because multi-service cloud software development kits (SDKs)—such as `aws-sdk-go-v2`, `boto3`, `@azure/storage-blob`, and `google-cloud-storage`—are typically present in a workload's baseline dependency graph, human developers and AI coding agents can introduce high-privilege cloud API invocations (for example, secret retrieval, cryptographic key decryption, or cross-account role assumption) without modifying package manifests (`go.mod`, `requirements.txt`, `package.json`). Consequently, package SBOM diffs report zero change while the workload's required cloud privilege boundary expands.
+Current cloud-native supply chain controls validate **artifact provenance** (Supply-chain Levels for Software Artifacts / SLSA, in-toto)[^3][^5] and **package composition** (Software Package Data Exchange / SPDX, CycloneDX), yet remain blind to **declared cloud capability intent** (**Table 1**). Because multi-service cloud software development kits (SDKs)—such as `aws-sdk-go-v2`, `boto3`, `@azure/storage-blob`, and `google-cloud-storage`—are typically present in a workload's baseline dependency graph, application commits can introduce high-privilege cloud API invocations (for example, secret retrieval, cryptographic key decryption, or cross-account role assumption) without modifying package manifests (`go.mod`, `requirements.txt`, `package.json`). Consequently, package SBOM diffs report zero change while the workload's required cloud privilege boundary expands.
 
 *Table 1: Comparison of Cloud-Native Supply Chain Metadata Artifacts and Cloud Capability Drift Detection.*
 
@@ -59,22 +59,21 @@ In alignment with *Software Supply Chain Best Practices v2 (SSCBPv2)*[^2], the f
 - **Runtime syscall tracing and dynamic binary instrumentation:** Static E-SBOMs inventory source-level API intent, not runtime kernel or network execution.
 - **Runtime resource ARN resolution from external environment variables:** When target resource identifiers (such as Amazon Resource Names / ARNs, bucket names, or queue URLs) are injected at runtime via environment variables or external configuration stores, static AST analysis identifies the required *operations* while infrastructure-as-code (IaC) and human reviewers scope the target *resources*.
 - **Implicit downstream cloud service calls:** A single client SDK call (for example, writing an object to an encrypted storage bucket) may trigger downstream service checks on the cloud provider wire (such as Key Management Service / KMS operations) that do not appear as explicit AST nodes in application source code.
-- **Effective cloud permission calculation:** Static E-SBOMs do not evaluate cloud provider Service Control Policies (SCPs), permission boundaries, session policies, or cross-account resource policies.
-- **Sandboxing of the AI coding agent's own host or Model Context Protocol (MCP) tool calls:** Agent runtime tool authorization is a distinct privilege plane from the cloud permissions required by the application code the agent modifies[^4][^5].
+- **Effective cloud permission calculation:** Static E-SBOMs do not evaluate cloud provider Service Control Policies (SCPs), permission boundaries, session policies, or cross-account resource policies[^4].
 
 ### Assumptions, Decision Ownership, and Shared Responsibility
 
 A static scanner or runtime audit tool working as configured is not, by itself, a security control. The tool provides the extraction mechanism; the organization provides the baseline intent in Git.
 
-- **The Developer or AI Coding Agent Proposes Code, Deterministic Code Verifies, and a Human Decides:** Because AI coding agents and developers can introduce new cloud SDK calls at near-zero marginal cost, least-privilege governance MUST separate code authoring from entitlement verification and approval (**Table 2**).
-- **Deterministic AST Extraction Over Probabilistic LLM Guessing:** Cloud capability extraction MUST rely on deterministic syntax parsing (`tree-sitter` AST + SHA-256-pinned mapping lenses) rather than prompting an LLM to guess permissions from source text.
+- **The Developer Proposes Code, Deterministic Code Verifies, and a Human Decides:** Because application commits can introduce new cloud SDK calls inside already-installed libraries without modifying package manifests, least-privilege governance MUST separate code authoring from entitlement verification and approval (**Table 2**).
+- **Deterministic AST Extraction:** Cloud capability extraction MUST rely on deterministic syntax parsing (`tree-sitter` AST + SHA-256-pinned mapping lenses) rather than heuristic text matching.
 - **Fail-Closed Role Synthesis vs. Comprehensive Evidence Inventory:** Evidence artifacts (`scan.json`, `esbom.json`) record every detected call site (including `sdk_inferred` matches) for human inspection, whereas automated provider role derivation (`gcp-iam.yaml`, `azure-rbac.json`) MUST fail closed if any operation lacks an exact catalog mapping.
 
 *Table 2: Decision Ownership Boundary Across the Static Code-to-Cloud E-SBOM Lifecycle.*
 
 | Decision in the Cloud Capability Loop | Owner | Verification Mechanism |
 |---|---|---|
-| **Author or refactor cloud SDK / wrapper calls** | Developer or AI coding agent | Pull request modifying application source files |
+| **Author or refactor cloud SDK / wrapper calls** | Application developer | Pull request modifying application source files |
 | **Extract cloud API call sites & `(provider, resource, operation)` tuples** | Deterministic code (`cce` AST + SHA-256 lens) | Syntax-tree extraction with `file:line:column` receipts (`scan.json`, `esbom.json`) |
 | **Verify whether a PR expands the workload's capability baseline** | Deterministic code (`cce diff` / `pr-review.yml`) | Base-vs-head E-SBOM diff (`+added / -removed` tuples), SARIF alerts, and `cce-access-request/v1` receipt |
 | **Verify that custom wrapper lens changes do not regress existing rules** | Deterministic code (`cce lens verify` / Gate 0) | Golden-fixture regression gate (`regressed_count == 0`) |
@@ -84,7 +83,7 @@ A static scanner or runtime audit tool working as configured is not, by itself, 
 
 ### Projects and Products
 
-Where possible, this document references CNCF open-source projects—including [in-toto](https://in-toto.io/)[^6], [Open Policy Agent (OPA)](https://www.openpolicyagent.org/), [Kyverno](https://kyverno.io/), and [Argo CD](https://argo-cd.readthedocs.io/)—alongside open-source community tools such as [Sigstore](https://www.sigstore.dev/), [Syft](https://github.com/anchore/syft), [tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Code Context Engine (`cce`)](https://appcd-dev.github.io/cce/), [StackGen CCE Scan (`stackgenhq/cce-action`)](https://github.com/stackgenhq/cce-action), and [OpenTofu](https://opentofu.org/). All references to projects or products are provided strictly as real-world implementation examples and do not constitute an endorsement.
+Where possible, this document references CNCF open-source projects—including [in-toto](https://in-toto.io/)[^5], [Open Policy Agent (OPA)](https://www.openpolicyagent.org/), [Kyverno](https://kyverno.io/), and [Argo CD](https://argo-cd.readthedocs.io/)—alongside open-source community tools such as [Sigstore](https://www.sigstore.dev/), [Syft](https://github.com/anchore/syft), [tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Code Context Engine (`cce`)](https://appcd-dev.github.io/cce/), [StackGen CCE Scan (`stackgenhq/cce-action`)](https://github.com/stackgenhq/cce-action), and [OpenTofu](https://opentofu.org/). All references to projects or products are provided strictly as real-world implementation examples and do not constitute an endorsement.
 
 ![Figure 1: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) in the CNCF Security Structural Model (Develop, Distribute, Deploy, Runtime) and SSCBPv2 Stages](/assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg)
 *Figure 1: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) mapped across the Cloud Native Security Whitepaper v2 lifecycle phases (`Develop` → `Distribute` → `Deploy` → `Runtime`) and Software Supply Chain Best Practices v2 (`Source Code`, `Materials`, `Build Pipelines`, `Artifacts`, `Deployments`).*
@@ -99,10 +98,10 @@ Following the persona structure of *Software Supply Chain Best Practices v2*[^2]
 
 | Persona (SSCBPv2) | Primary E-SBOM Question | Where to Start (Low / Moderate Risk) | Advanced Practice (High Risk / Regulated) |
 |---|---|---|---|
-| **Developer & AI Coding Agent Operator** | *Did my commit or agent session add new cloud API dependencies?* | Run local static entitlement checks or inspect the pull-request Cloud API diff before requesting merge. | Attach a commit-pinned `cce-access-request/v1` receipt to every pull request that introduces a new `(provider, resource, operation)` tuple. |
+| **Application Developer** | *Did my commit or pull request add new cloud API dependencies?* | Run local static entitlement checks or inspect the pull-request Cloud API diff before requesting merge. | Attach a commit-pinned `cce-access-request/v1` receipt to every pull request that introduces a new `(provider, resource, operation)` tuple. |
 | **Producer's Security Team** | *Are newly introduced cloud operations reviewed, and are internal SDK wrappers mapped accurately?* | Enable Static Analysis Results Interchange Format (SARIF) code-scanning alerts for newly added cloud entitlements on pull requests. | Maintain SHA-256-pinned organization lenses (`--mapper-sha256`) gated by deterministic **Gate 0** fixture regression tests (`cce lens verify`). |
 | **Ops & Platform Teams Building Supply Chain Infrastructure** | *Can we automate least-privilege IAM/RBAC role drafts without publishing guessed permissions?* | Archive `esbom.json` in CI alongside SPDX/CycloneDX SBOMs on every default-branch build. | Enforce strict fail-closed role derivation (disallowing `--allow-inferred`) and require OPA pre-flight verification before applying Terraform/OpenTofu IAM changes. |
-| **Security Team of Consumer (Verifier)** | *What cloud capabilities does this upstream workload or agent plugin require before deployment?* | Inspect the published `esbom.json` before granting Kubernetes `ServiceAccount` or cloud workload identity bindings. | Verify signed in-toto E-SBOM attestations against organizational admission policy prior to cluster deployment. |
+| **Security Team of Consumer (Verifier)** | *What cloud capabilities does this upstream workload or service require before deployment?* | Inspect the published `esbom.json` before granting Kubernetes `ServiceAccount` or cloud workload identity bindings. | Verify signed in-toto E-SBOM attestations against organizational admission policy prior to cluster deployment. |
 | **Compliance-Focused / CISO** | *Can we demonstrate to auditors that granted cloud roles align with source-code intent and NIST SSDF controls?* | Track repository E-SBOM coverage and pull-request entitlement drift metrics. | Continuously reconcile Static E-SBOMs (Plane A), Granted IAM Policies (Plane B), and Runtime Audit Logs (Plane C) to eliminate unused privilege (**Table 4**). |
 
 ---
@@ -252,7 +251,7 @@ Never pass heuristic inference flags (`--allow-inferred`) when synthesizing depl
 ### Stage 4: Artifacts (`CNSWP v2: Distribute`)
 
 #### Verification: Bind E-SBOMs to build artifacts via signed in-toto attestations `[High Risk]`
-Package the cloud-neutral `esbom.json` and `cce-access-request/v1` metadata alongside SPDX/CycloneDX package SBOMs and attach them to the immutable container image digest using signed [in-toto](https://in-toto.io/)[^6] attestations (for example, via Sigstore Cosign or GitHub Artifact Attestations), recording the exact `commit` and `lens_sha256` used during extraction.
+Package the cloud-neutral `esbom.json` and `cce-access-request/v1` metadata alongside SPDX/CycloneDX package SBOMs and attach them to the immutable container image digest using signed [in-toto](https://in-toto.io/)[^5] attestations (for example, via Sigstore Cosign or GitHub Artifact Attestations), recording the exact `commit` and `lens_sha256` used during extraction.
 
 ### Stage 5: Deployments and Distribution (`CNSWP v2: Deploy & Runtime`)
 
@@ -285,7 +284,7 @@ catalog:
     - id: THREAT-ESBOM-01
       title: Silent Cloud Privilege Expansion Inside Existing SDK Dependencies
       description: >-
-        A commit or AI coding agent introduces new privileged Cloud API calls
+        A source commit introduces new privileged Cloud API calls
         (e.g., secretsmanager:GetSecretValue, sts:AssumeRole) using an already
         installed SDK without modifying package manifests (go.mod, requirements.txt).
     - id: THREAT-ESBOM-02
@@ -352,7 +351,7 @@ catalog:
 
 ## Appendix B: NIST SSDF v1.1 (SP 800-218) Mapping
 
-To align directly with the *Cloud Native Security Whitepaper v2* Appendix (*SSDF v1.1 Mapping*)[^1][^7], **Table 6** maps each Static Code-to-Cloud E-SBOM lifecycle control to the National Institute of Standards and Technology (NIST) Secure Software Development Framework (SSDF) v1.1 (SP 800-218) practices and tasks.
+To align directly with the *Cloud Native Security Whitepaper v2* Appendix (*SSDF v1.1 Mapping*)[^1][^6], **Table 6** maps each Static Code-to-Cloud E-SBOM lifecycle control to the National Institute of Standards and Technology (NIST) Secure Software Development Framework (SSDF) v1.1 (SP 800-218) practices and tasks.
 
 *Table 6: Mapping of Static Code-to-Cloud E-SBOM Controls to NIST SSDF v1.1 (SP 800-218) across the CNSWP v2 Lifecycle.*
 
@@ -371,7 +370,6 @@ To align directly with the *Cloud Native Security Whitepaper v2* Appendix (*SSDF
 [^1]: CNCF Cloud Native Security Whitepaper v2, *Lifecycle Phases: Develop, Distribute, Deploy, and Runtime*. [https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md](https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md)
 [^2]: CNCF Software Supply Chain Best Practices v2 (SSCBPv2) and OpenSSF Gemara ([`gemara.openssf.org`](https://gemara.openssf.org/)).
 [^3]: OpenSSF / Linux Foundation, *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.0*. [https://slsa.dev/spec/v1.0/](https://slsa.dev/spec/v1.0/)
-[^4]: OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications (LLM06: Excessive Agency)*. [https://genai.owasp.org/llmrisk/llm062025-excessive-agency/](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
-[^5]: Jerome H. Saltzer and Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, Vol. 63, No. 9, 1975. [https://web.mit.edu/Saltzer/www/publications/protection/Basic.html](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)
-[^6]: CNCF in-toto Project, *in-toto Attestation Framework Specification*. [https://github.com/in-toto/attestation](https://github.com/in-toto/attestation)
-[^7]: National Institute of Standards and Technology (NIST), *Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (NIST SP 800-218)*, February 2022. [https://csrc.nist.gov/publications/detail/sp/800-218/final](https://csrc.nist.gov/publications/detail/sp/800-218/final)
+[^4]: Jerome H. Saltzer and Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, Vol. 63, No. 9, 1975. [https://web.mit.edu/Saltzer/www/publications/protection/Basic.html](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)
+[^5]: CNCF in-toto Project, *in-toto Attestation Framework Specification*. [https://github.com/in-toto/attestation](https://github.com/in-toto/attestation)
+[^6]: National Institute of Standards and Technology (NIST), *Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (NIST SP 800-218)*, February 2022. [https://csrc.nist.gov/publications/detail/sp/800-218/final](https://csrc.nist.gov/publications/detail/sp/800-218/final)

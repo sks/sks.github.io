@@ -3,15 +3,15 @@ layout: post
 title: "Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss"
 date: 2026-11-30 21:00:00 -0800
 math: true
-description: "Why SPDX and CycloneDX package SBOMs show zero diff when an AI coding agent adds sts:AssumeRole or secretsmanager:GetSecretValue, why CloudTrail-only CIEM tools delete cold failover code paths, where static AST analysis stops, and how a Three-Plane Entitlement SBOM (E-SBOM) baseline closes the gap."
+description: "Why SPDX and CycloneDX package SBOMs show zero diff when a pull request adds sts:AssumeRole or secretsmanager:GetSecretValue, why CloudTrail-only CIEM tools delete cold failover code paths, where static AST analysis stops, and how a Three-Plane Entitlement SBOM (E-SBOM) baseline closes the gap."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
-tags: [security, cncf, sbom, iam, ai-agents, github-actions, cce, supply-chain, devsecops, platform-engineering]
+tags: [security, cncf, sbom, iam, github-actions, cce, supply-chain, devsecops, platform-engineering]
 permalink: /blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/
 faqs:
   - question: "Is an Entitlement SBOM (E-SBOM) just another compliance acronym, or does it solve a real engineering gap?"
     answer: "If you pitch E-SBOM as another static JSON file to archive in an S3 compliance bucket alongside SPDX and CycloneDX, it is pure acronym fatigue. Where it solves a real engineering problem is at two junctions: (1) catching new cloud SDK calls (like secretsmanager.get_secret_value or sts.assume_role) on a pull request before deploy fails with AccessDenied, and (2) preventing 30-day CloudTrail-only IAM pruning tools from deleting disaster-recovery and failover code paths that haven't executed recently."
-  - question: "Why do package SBOMs (SPDX / CycloneDX) miss privilege escalation introduced by AI coding agents?"
-    answer: "Most cloud microservices already import a multi-service cloud SDK (for example boto3 in Python or aws-sdk-go-v2 in Go). When an AI coding agent or developer adds a new call like secretsmanager.get_secret_value() or sts.assume_role() using an already-installed SDK, go.mod, requirements.txt, and package.json do not change. A package SBOM diff reports zero changes while the workload's required cloud privilege boundary expands."
+  - question: "Why do package SBOMs (SPDX / CycloneDX) miss cloud privilege expansion on pull requests?"
+    answer: "Most cloud microservices already import a multi-service cloud SDK (for example boto3 in Python or aws-sdk-go-v2 in Go). When a pull request adds a new call like secretsmanager.get_secret_value() or sts.assume_role() using an already-installed SDK, go.mod, requirements.txt, and package.json do not change. A package SBOM diff reports zero changes while the workload's required cloud privilege boundary expands."
   - question: "What can static AST analysis NOT do for IAM least privilege?"
     answer: "Static AST analysis cannot produce a finished, deploy-ready IAM policy on its own for two reasons: (1) runtime resource ARNs (bucket names, KMS keys, queue URLs) almost always come from environment variables or Terraform outputs rather than hardcoded string literals, and (2) a single SDK call in source code (e.g., writing to an encrypted S3 bucket) can trigger implicit downstream IAM checks on the wire (like kms:GenerateDataKey) that do not appear as method calls in the AST."
   - question: "Why should GCP IAM and Azure RBAC policy derivation fail closed on sdk_inferred permissions while the E-SBOM still records them?"
@@ -26,7 +26,7 @@ Security and platform teams are already swimming in Software Package Data Exchan
 
 The real problem isn't a shortage of compliance artifacts—it is a blind spot between **what application code intends to call** and **what cloud infrastructure grants**:
 
-1. **At pull-request time, cloud capability drift is invisible to package SBOMs.** Because a microservice already imports `boto3` or `aws-sdk-go-v2`, an AI coding agent or developer can wire in `secretsmanager.get_secret_value()`, `kms.decrypt()`, or `sts.assume_role()` without changing a single line in `requirements.txt` or `go.mod`. Your SPDX/CycloneDX diff is `0`, mocked unit tests pass, and the surprise arrives in staging as an `AccessDenied` crash—often "fixed" under deadline pressure by widening the Terraform IAM role to `s3:*` or `secretsmanager:*`.
+1. **At pull-request time, cloud capability drift is invisible to package SBOMs.** Because a microservice already imports `boto3` or `aws-sdk-go-v2`, a feature branch can wire in `secretsmanager.get_secret_value()`, `kms.decrypt()`, or `sts.assume_role()` without changing a single line in `requirements.txt` or `go.mod`. Your SPDX/CycloneDX diff is `0`, mocked unit tests pass, and the surprise arrives in staging as an `AccessDenied` crash—often "fixed" under deadline pressure by widening the Terraform IAM role to `s3:*` or `secretsmanager:*`.
 2. **At runtime, CloudTrail-only pruning deletes cold disaster-recovery code paths.** Commercial Cloud Infrastructure Entitlement Management (CIEM) tools watch 30 to 90 days of runtime audit logs and flag any unused permission for deletion. If a permission only fires inside `verify_failover_buckets()` during a regional outage, a 60-day runtime window sees zero calls and strips the permission—guaranteeing that failover crashes when the real outage hits.
 
 An **Entitlement SBOM (E-SBOM)** fixes both ends of that loop by extracting a deterministic, commit-bound inventory of `(provider, resource, operation)` cloud API call sites directly from the source-code abstract syntax tree (AST)—turning every pull request into a reviewable **Cloud API diff** and giving runtime IAM pruning a source-code ground truth:
@@ -36,12 +36,12 @@ An **Entitlement SBOM (E-SBOM)** fixes both ends of that loop by extracting a de
 > - **Live Demo Repository & Pull Request #1 Diff (`+4 / −0` with `0` Package SBOM diff):** [`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo) · **[Pull Request #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**
 > - **GitHub Marketplace Action (`stackgenhq/cce-action@v1`):** [`https://github.com/marketplace/actions/stackgen-cce-scan`](https://github.com/marketplace/actions/stackgen-cce-scan)
 
-This post breaks down the engineering trade-offs behind [`cce`](https://appcd-dev.github.io/cce/) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan): how deterministic AST extraction works, which decisions belong to AI, deterministic code, and human reviewers, where static analysis hits a hard wall (and should never be oversold), and how to reconcile source code, granted Identity and Access Management (IAM) roles, and runtime CloudTrail logs.
+This post breaks down the engineering trade-offs behind [`cce`](https://appcd-dev.github.io/cce/) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan): how deterministic AST extraction works, which decisions belong to application code, deterministic CI verification, and human platform reviewers, where static analysis hits a hard wall (and should never be oversold), and how to reconcile source code, granted Identity and Access Management (IAM) roles, and runtime CloudTrail logs.
 
 **Key takeaways**
 
 - **For day-to-day engineers, think "`git diff` for Cloud API calls"—not "compliance SBOM."** Because services already have `boto3` or `aws-sdk-go-v2` installed, adding `secretsmanager.get_secret_value()` or `sts.assume_role()` changes `0` lines in `requirements.txt` / `go.mod` and passes mocked unit tests—only to fail with `AccessDenied` in staging.
-- **The AI writes the code, deterministic AST tooling verifies the capability diff, and a human approves the blast radius.** Never use an LLM to guess what IAM permissions a repo needs, and never let an agent silently widen its own workload role.
+- **Application developers write the code, deterministic AST tooling verifies the capability diff, and platform/security owners approve the blast radius.** Treat the cloud entitlement baseline as a cross-team contract in Git rather than a late deployment surprise.
 - **Static AST inventory protects cold failover paths from blind CloudTrail pruning.** Runtime-only CIEM tools recommend deleting permissions that haven't executed in 30–90 days, breaking disaster-recovery failover functions during the next real outage.
 - **Be honest about where static analysis stops.** A tree-sitter syntax parse cannot see runtime resource Amazon Resource Names (ARNs) injected from environment variables, nor implicit downstream wire checks (like Key Management Service / KMS calls behind an encrypted Amazon Simple Storage Service / S3 bucket). It gives you deterministic `file:line` *operation receipts*; your team still scopes the *resources*.
 - **Separate evidence inventory from strict role generation.** Emit `scan.json` and `esbom.json` unconditionally for review, but **fail closed** (no `--allow-inferred`) when exporting Google Cloud Platform (GCP) IAM (`gcp-iam.yaml`) or Microsoft Azure role-based access control (`azure-rbac.json`) roles if any operation lacks an exact catalog match.
@@ -54,7 +54,7 @@ This post breaks down the engineering trade-offs behind [`cce`](https://appcd-de
 
 ---
 
-## 1. The Package SBOM Blind Spot in Cloud Native and AI-Assisted Repos
+## 1. The Package SBOM Blind Spot in Cloud Native Repositories
 
 Modern cloud-native supply chain frameworks—including Supply-chain Levels for Software Artifacts (SLSA)[^3], SPDX, CycloneDX, and Vulnerability Exploitability eXchange (VEX)—excel at answering three questions:
 
@@ -76,7 +76,7 @@ None of those three artifacts answers the authorization question that every plat
 | **IaC Policy Scan** | OPA / Checkov / tfsec | Terraform / OpenTofu | `aws_iam_role_policy` allows `s3:*` | **No** (scans granted policy, not application code) |
 | **Entitlement SBOM (E-SBOM)** | Proposed (`esbom.json` / `cce-access-request/v1`) | Cloud API Call Site | `("AWS", "sts", "assume_role")` at `auth/federation.py:42` | **Yes** (fails PR diff gate on newly added tuple) |
 
-This gap becomes acute when teams adopt AI coding assistants and autonomous repo agents[^4][^5]. As detailed in [The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/), coding agents reduce the marginal cost of wiring a new cloud SDK call to near zero. When a deployment subsequently fails with `AccessDenied`, engineers under delivery pressure frequently widen the workload's role to `s3:*` or `secretsmanager:*` because there is no machine-readable contract linking the commit to the exact operations its source tree references.
+Because application repositories and infrastructure-as-code (IaC) repositories are often maintained on different cadences—and unit tests mock cloud SDK clients—a pull request introducing new cloud API calls merges with green CI[^4]. When the deployment subsequently fails in staging or production with `AccessDenied`, engineers under delivery pressure frequently widen the workload's role to `s3:*` or `secretsmanager:*` because there is no machine-readable contract linking the commit to the exact operations its source tree references.
 
 ---
 
@@ -254,20 +254,20 @@ A credible specification must state clearly what static code analysis **cannot**
 
 ## 4. The Decision Loop & The Three-Plane Cloud Entitlement Triad
 
-Deploying a scanner in CI or turning on a runtime CloudTrail dashboard is not, by itself, a security control. A tool provides a mechanism; your engineering organization still has to define the **baseline**—and decide which step of the loop belongs to the developer or AI coding agent, which belongs to deterministic code, and which belongs to a human reviewer.
+Deploying a scanner in CI or turning on a runtime CloudTrail dashboard is not, by itself, a security control. A tool provides a mechanism; your engineering organization still has to define the **baseline**—and decide which step of the loop belongs to the application developer, which belongs to deterministic verification code, and which belongs to a platform or security reviewer.
 
-### Who Owns Which Decision? (AI/Developer vs. Deterministic Code vs. Human Reviewer)
+### Who Owns Which Decision? (Application Developer vs. Deterministic Code vs. Platform/Security Reviewer)
 
-When an AI coding agent helps write a feature that touches cloud infrastructure, full autonomy—letting the agent both write the SDK calls and widen its own Terraform IAM role—is a recipe for silent privilege creep. Conversely, throwing every pull request into a three-week manual security review queue guarantees that teams will work around the process.
+Letting application repositories silently alter their own production IAM permissions is a recipe for privilege creep; conversely, throwing every pull request into a three-week manual security approval queue guarantees that teams will work around the process.
 
-The solution is a strict division of labor where **the developer or AI proposes application code, deterministic AST code extracts and verifies the capability diff, and a human approves any expansion of the privilege boundary** (**Table 2**):
+The solution is a strict division of labor where **the developer writes the application code, deterministic AST code extracts and verifies the capability diff, and a human platform or security reviewer approves any expansion of the privilege boundary** (**Table 2**):
 
 *Table 2: Decision ownership across the Static Code-to-Cloud E-SBOM loop.*
 
 | Decision in the Delivery Loop | Owner | How It Is Executed and Verified |
 |---|---|---|
-| **1. Write or refactor application logic** | Developer / AI coding agent | Writes SDK or internal wrapper calls (e.g., `boto3`, `aws-sdk-go-v2`, `PlatformVault.fetch_secret`) to implement the feature. |
-| **2. Extract cloud API capability intent** | Deterministic code (`cce` AST + SHA-256 lens) | Parses the source AST with tree-sitter and resolves `(provider, resource, operation)` tuples with exact `file:line` receipts—never an LLM prompt. |
+| **1. Write or refactor application logic** | Application developer | Writes SDK or internal wrapper calls (e.g., `boto3`, `aws-sdk-go-v2`, `PlatformVault.fetch_secret`) to implement the feature. |
+| **2. Extract cloud API capability intent** | Deterministic code (`cce` AST + SHA-256 lens) | Parses the source AST with tree-sitter and resolves `(provider, resource, operation)` tuples with exact `file:line` receipts. |
 | **3. Detect capability expansion on a PR** | Deterministic code (`pr-review.yml` / `cce diff`) | Diffs the PR head E-SBOM against the base branch E-SBOM (`+added / -removed` operations) and emits SARIF + a commit-pinned `cce-access-request/v1` receipt. |
 | **4. Synthesize candidate IAM/RBAC role drafts** | Deterministic code (`cce policy export` strict mode) | Emits candidate `aws-iam.json`, `gcp-iam.yaml`, or `azure-rbac.json` **only** when every operation is `catalog_mapped`; fails closed on `sdk_inferred` guesses. |
 | **5. Scope target resource ARNs & approve new capabilities** | Human reviewer (Platform / Security via `CODEOWNERS`) | Reviews the PR diff and `cce-access-request/v1` receipt, binds operations to specific resource ARNs/conditions in Terraform/OpenTofu, and approves the merge. |
@@ -313,7 +313,7 @@ To prevent E-SBOMs from being oversold as magic, our [standalone whitepaper spec
 You can inspect all five capabilities running live in GitHub Actions:
 - **[Code Context Engine E-SBOM Portal (`code-context-engine.github.io`)](https://code-context-engine.github.io/)**: Interactive E-SBOM artifact explorer, CNCF Three-Plane Triad matrix, and NIST SSDF v1.1 mapping.
 - **[Reference Demo Repository (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo)**: Complete runnable repository exercising `scan.json`, `esbom.json`, strict `aws-iam.json`, SHA-256-pinned `.cce/platform-lens.yaml`, Gate 0 lens regression verification (`cce lens verify`), `cce-access-request/v1`, and automated Three-Plane reconciliation (`scripts/reconcile-three-planes.py`).
-- **[Live PR #1 Cloud API Diff (`Code-Context-Engine/esbom-reference-demo#1`)](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**: Open pull request demonstrating an AI coding agent adding `secretsmanager.get_secret_value()` and `sts.assume_role()` with **zero lines changed in `requirements.txt`** (0 SPDX/CycloneDX diff), caught automatically in 18 seconds by the sticky Cloud API diff comment (`+4 / -0`) and SARIF upload.
+- **[Live PR #1 Cloud API Diff (`Code-Context-Engine/esbom-reference-demo#1`)](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**: Open pull request demonstrating a feature branch adding `secretsmanager.get_secret_value()` and `sts.assume_role()` with **zero lines changed in `requirements.txt`** (0 SPDX/CycloneDX diff), caught automatically in 18 seconds by the sticky Cloud API diff comment (`+4 / -0`) and SARIF upload.
 
 [`StackGen CCE Scan`](https://github.com/marketplace/actions/stackgen-cce-scan) is published on the GitHub Marketplace (`stackgenhq/cce-action@v1`, pinned release `@v0.3.1`) and runs on standard Linux runners with zero account setup and field diagnostics disabled by default.
 
@@ -404,9 +404,7 @@ jobs:
 - **[Live E-SBOM Reference Demo (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo)** and **[Live PR #1 Cloud API Diff](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**
 - **[StackGen CCE Scan on GitHub Marketplace (`stackgenhq/cce-action@v1`)](https://github.com/marketplace/actions/stackgen-cce-scan)** — Composite actions and reusable workflows for E-SBOMs, PR diffs, access requests, quickstart bundles, and Lens Gate 0
 - **[CCE Action Developer Guide](https://stackgenhq.github.io/cce-action/)** and **[CCE CLI Documentation](https://appcd-dev.github.io/cce/)**
-- **[The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/)** — Why AI coding agents accelerate privilege drift and why dumping whole repositories into an LLM is not an authorization strategy
 - **[You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/blog/cce-cloud-entitlements/)** — CLI walkthrough of `cce` on `kubernetes-sigs/external-dns`
-- **[Authorize AI Agent Tool Calls with Open Policy Agent (OPA)](/blog/authorize-ai-agent-tool-calls-opa/)** — Governing the runtime agent tool-execution plane alongside application cloud entitlements
 
 ---
 
@@ -415,8 +413,7 @@ jobs:
 [^1]: CNCF Cloud Native Security Whitepaper v2, *Lifecycle Phases: Develop, Distribute, Deploy, and Runtime*. [https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md](https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md)
 [^2]: CNCF Software Supply Chain Best Practices v2 (SSCBPv2) and OpenSSF Gemara ([`gemara.openssf.org`](https://gemara.openssf.org/)).
 [^3]: OpenSSF / Linux Foundation, *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.0*. [https://slsa.dev/spec/v1.0/](https://slsa.dev/spec/v1.0/)
-[^4]: OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications (LLM06: Excessive Agency)*. [https://genai.owasp.org/llmrisk/llm062025-excessive-agency/](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
-[^5]: Jerome H. Saltzer and Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, Vol. 63, No. 9, 1975. [https://web.mit.edu/Saltzer/www/publications/protection/Basic.html](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)
-[^6]: CNCF in-toto Project, *in-toto Attestation Framework Specification*. [https://github.com/in-toto/attestation](https://github.com/in-toto/attestation)
-[^7]: National Institute of Standards and Technology (NIST), *Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (NIST SP 800-218)*, February 2022. [https://csrc.nist.gov/publications/detail/sp/800-218/final](https://csrc.nist.gov/publications/detail/sp/800-218/final)
+[^4]: Jerome H. Saltzer and Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, Vol. 63, No. 9, 1975. [https://web.mit.edu/Saltzer/www/publications/protection/Basic.html](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)
+[^5]: CNCF in-toto Project, *in-toto Attestation Framework Specification*. [https://github.com/in-toto/attestation](https://github.com/in-toto/attestation)
+[^6]: National Institute of Standards and Technology (NIST), *Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (NIST SP 800-218)*, February 2022. [https://csrc.nist.gov/publications/detail/sp/800-218/final](https://csrc.nist.gov/publications/detail/sp/800-218/final)
 
