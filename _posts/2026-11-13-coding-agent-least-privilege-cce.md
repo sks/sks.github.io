@@ -13,6 +13,8 @@ The agent did its job: it wrote plausible code, wired the software development k
 
 That is the problem [Code Context Engine (CCE)](https://appcd-dev.github.io/cce/) helps with. CCE statically analyzes source code and turns cloud SDK calls into structured, reviewable evidence: provider, resource, operation, file, line, and enclosing function. It gives me a concrete starting point for least-privilege review without asking a large language model (LLM) to read the entire repository and guess.
 
+> **New to cloud permissions or CCE?** Start with our interactive collapsible primer: **[From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs](/blog/cce-primer-cloud-permissions-from-code-step-by-step/)**.
+
 **Key takeaways**
 
 - The principle of least privilege (POLP) limits damage from mistakes as well as attacks; coding agents make both easier to scale.
@@ -130,7 +132,7 @@ That is where CCE fits.
 
 ## CCE: source calls in, reviewable evidence out
 
-CCE is a Go command-line interface (CLI) that uses tree-sitter to parse source, resolve SDK call names, and map them through YAML Ain't Markup Language (YAML) rules into `(provider, resource, operation)` tuples. The built-in mapper covers AWS, Azure, Google Cloud Platform (GCP), Oracle Cloud Infrastructure (OCI), IBM, and Alibaba. It supports Go, Java, Python, and JavaScript; polyglot repositories need one scan per language.
+CCE is a Go command-line interface (CLI) that uses tree-sitter to parse source, resolve SDK call names, and map them through YAML Ain't Markup Language (YAML) rules into `(provider, resource, operation)` tuples. The built-in mapper covers AWS, Azure, Google Cloud Platform (GCP), Kubernetes (`client-go`, `controller-runtime`, Python `kubernetes`, Java OpenAPI/Fabric8, and JavaScript `@kubernetes/client-node`), Oracle Cloud Infrastructure (OCI), IBM, and Alibaba across Go, Java, Python, and JavaScript. In `cce >= 0.0.59`, it also exports self-contained E-SBOMs (`--format esbom` with per-row `mapping_source`, `commit`, and `lens_file_sha256`), strict Kubernetes RBAC roles (`--format k8s-rbac`), OpenSSF Gemara Layer 4 evaluation logs (`--format gemara-log` via `github.com/gemaraproj/go-gemara`), and native three-plane entitlement reconciliation (`cce reconcile --esbom ... --granted ... --runtime ...`).
 
 For a local folder scan, parsing happens locally and produces a local report. No LLM is required to extract the inventory:
 

@@ -17,6 +17,7 @@ faqs:
 ---
 
 > **Companion Resources:** This document is the standalone technical whitepaper specification for **Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)**.
+> - **Interactive Beginner Primer (Collapsible Step-by-Step Guide):** **[From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs](/blog/cce-primer-cloud-permissions-from-code-step-by-step/)**
 > - **Practitioner Engineering Walkthrough:** **[Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)**
 > - **Standalone Specification Markdown:** [`WHITEPAPER-CNCF-TAG-SECURITY-ESBOM.md`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/WHITEPAPER-CNCF-TAG-SECURITY-ESBOM.md)
 > - **Runnable Reference Repository & Live PR #1 Diff:** [`github.com/Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo) · **[Pull Request #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**

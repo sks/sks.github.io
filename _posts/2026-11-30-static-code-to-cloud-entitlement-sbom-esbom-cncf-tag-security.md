@@ -31,6 +31,7 @@ The real problem isn't a shortage of compliance artifacts—it is a blind spot b
 
 An **Entitlement SBOM (E-SBOM)** fixes both ends of that loop by extracting a deterministic, commit-bound inventory of `(provider, resource, operation)` cloud API call sites directly from the source-code abstract syntax tree (AST)—turning every pull request into a reviewable **Cloud API diff** and giving runtime IAM pruning a source-code ground truth:
 
+> - **Interactive Beginner Primer (Collapsible Step-by-Step Guide):** **[From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs](/blog/cce-primer-cloud-permissions-from-code-step-by-step/)**
 > - **Standalone Whitepaper Specification:** **[Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Whitepaper Specification](/blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/)** ([raw Markdown in `Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/WHITEPAPER-CNCF-TAG-SECURITY-ESBOM.md))
 > - **Interactive Portal & Live Artifacts:** [`https://code-context-engine.github.io/`](https://code-context-engine.github.io/)
 > - **Live Demo Repository & Pull Request #1 Diff (`+4 / −0` with `0` Package SBOM diff):** [`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo) · **[Pull Request #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**
@@ -84,7 +85,7 @@ Because application repositories and infrastructure-as-code (IaC) repositories a
 
 A Static Code-to-Cloud E-SBOM is generated directly from the abstract syntax tree (AST) of the source repository (using [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars across Go, Python, Java, and JavaScript) without executing application code, requiring cloud credentials, or sending proprietary source files to a large language model (LLM).
 
-In [`cce`](https://appcd-dev.github.io/cce/) (`>= 0.0.58`) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan), a single scan produces four complementary machine-readable evidence artifacts:
+In [`cce`](https://appcd-dev.github.io/cce/) (`>= 0.0.59`, installed in CI via SHA-256-pinned and SLSA build-provenance-attested release archives) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan), a single scan produces four complementary machine-readable evidence artifacts:
 
 1. **Primary Call-Site Report (`scan.json`):** Every AST-resolved call site with its file, line, column, method, call signature, import path, and self-contained provenance (`mapping_source`, `commit`, `lens_file_sha256`).
 2. **Cloud-Neutral E-SBOM (`esbom.json` & `esbom.intoto.json`):** Derived via `cce policy export scan.json --format esbom -o esbom.json`, normalizing multi-cloud (AWS, GCP, Azure, Kubernetes, OCI) and custom-lens entitlements into a 100% self-contained bill of materials (with per-row `mapping_source`, `commit`, and `lens_file_sha256` so OPA and Kyverno policies never need to join against a second file).

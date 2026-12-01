@@ -17,6 +17,8 @@ Then the deploy hits staging and crashes with `AccessDenied`. Under deadline pre
 
 This guide covers what CCE genuinely solves, what static analysis **cannot** do (and shouldn't pretend to do), how to run it locally and in GitHub Actions, and a worked walkthrough on [`kubernetes-sigs/external-dns`](https://github.com/kubernetes-sigs/external-dns).
 
+> **New to IAM, Kubernetes RBAC, or SBOMs?** Start with our interactive collapsible primer: **[From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs](/blog/cce-primer-cloud-permissions-from-code-step-by-step/)**.
+
 **On this page:** [The two real problems CCE solves](#what-cce-solves) · [Honest boundaries: what CCE is not](#what-cce-is-not) · [Concepts](#core-concepts) · [Install](#install) · [CLI cheat sheet](#cli-cheat-sheet) · [Worked example: external-dns](#worked-example-external-dns) · [Custom lenses & SHA-256 pinning](#enterprise-lenses-and-catalogs) · [GitHub Actions (`stackgenhq/cce-action@v1`)](#github-actions) · [Reading the output](#reading-the-output) · [Resources](#resources)
 
 ---
@@ -89,8 +91,8 @@ Full list: [Known limitations](https://appcd-dev.github.io/cce/reference/known-l
 | Where | How |
 |-------|-----|
 | **macOS / Linux (Homebrew)** | `brew install stackgenhq/homebrew-stackgen/cce` ([formula](https://github.com/stackgenhq/homebrew-stackgen/blob/main/cce.rb)) |
-| **GitHub Actions (Marketplace)** | [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan) (pinned release `@v0.3.1`, tested with `ghcr.io/stackgenhq/cce:0.0.38`) |
-| **Container** | `docker pull ghcr.io/stackgenhq/cce:0.0.38` |
+| **GitHub Actions (Marketplace)** | [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan) (installs `cce 0.0.59` via SHA-256-pinned & SLSA-attested release tarball across Linux and macOS) |
+| **Container** | `docker pull ghcr.io/stackgenhq/cce:0.0.59` |
 
 ```bash
 # Local CLI via Homebrew
@@ -101,8 +103,8 @@ cce --version
 # First-run evaluation bundle (HTML report + Cloud API BOM + SARIF + suggested CI workflow)
 cce quickstart .
 
-# Docker (same image used by stackgenhq/cce-action@v1)
-docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/stackgenhq/cce:0.0.38 \
+# Docker
+docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/stackgenhq/cce:0.0.59 \
   --folder . --language GO --filter cloud --format json --output report.json
 ```
 
@@ -119,8 +121,11 @@ Run from your project root. CCE honors **`.gitignore`** by default (skips `vendo
 | Cloud API call-site scan (JSON) | `cce --folder . --language AUTO --filter cloud --format json --output scan.json` |
 | SARIF for GitHub Code Scanning | `cce --folder . --filter cloud --format sarif --output findings.sarif` |
 | Scan with a SHA-256-pinned custom lens | `cce --folder . --filter all --mapper-file .cce/lens.yaml --mapper-sha256 <sha256> --format json --output scan.json` |
-| Export starter AWS IAM or strict GCP / Azure role | `cce policy export scan.json --format aws-iam --provider AWS -o aws-iam.json` |
-| Export cloud-neutral E-SBOM | `cce policy export scan.json --format esbom -o esbom.json` |
+| Export starter AWS IAM or strict GCP / Azure / Kubernetes role | `cce policy export scan.json --format aws-iam --provider AWS -o aws-iam.json` |
+| Export strict Kubernetes `rbac.authorization.k8s.io/v1` `Role` | `cce policy export scan.json --format k8s-rbac --provider KUBERNETES -o k8s-rbac.yaml` |
+| Export self-contained cloud-neutral E-SBOM (`esbom-v1`) | `cce policy export scan.json --format esbom -o esbom.json` |
+| Export OpenSSF Gemara Layer 4 evaluation log (`go-gemara`) | `cce policy export scan.json --format gemara-log -o gemara-log.json` |
+| Three-plane entitlement reconciliation (Code vs. IAM vs. Runtime) | `cce reconcile --esbom esbom.json --granted granted-iam.json --runtime cloudtrail.json -o triad-verdict.json` |
 | Commit-pinned IAM access request (`cce-access-request/v1`) | `cce access-request . --service payments-api --output cce-access-request.json` |
 | Verify custom lens changes against regression (Gate 0) | `cce lens verify --fixture testdata/lens-fixture --current current.yaml --candidate candidate.yaml` |
 | PR diff gate | `cce diff baseline.json current.json --fail-new` |
