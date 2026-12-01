@@ -2,63 +2,67 @@
 layout: post
 title: "You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?"
 date: 2026-07-05 11:00:00 -0700
-description: "Vibe-coded AWS calls hide IAM sprawl. How to discover the cloud entitlements your agent tools actually need — least privilege without guessing."
+description: "Why adding new AWS, GCP, or Azure SDK calls produces zero go.mod or requirements.txt diff and passes mocked tests—only to fail with AccessDenied in staging. How to use Code Context Engine (CCE) as git diff for Cloud API calls and a cold-path safety check before pruning IAM roles."
 image: /assets/images/og-governance.png
 tags: [cce, aws, iam, security, devops, ai-coding, go, github-actions]
 ---
 
-You asked the integrated development environment (IDE) for "sync Kubernetes services to Route 53." It wrote the Go code. Tests pass. The pull request (PR) looks fine.
+You asked the editor or coding agent to "sync Kubernetes services to Route 53" or "fetch the partner signing key before uploading the batch." It wrote the Go or Python code. Unit tests mock the cloud client and pass. `go.mod` and `requirements.txt` didn't change because the AWS SDK was already installed. The pull request (PR) looks clean.
 
-The pull request still needs a review of Identity and Access Management (IAM) permissions: which Amazon Web Services (AWS) actions the code needs, on which resources.
+Then the deploy hits staging and crashes with `AccessDenied`. Under deadline pressure, someone slaps `route53:*` or `secretsmanager:*` onto the workload's Identity and Access Management (IAM) role just to unblock the release.
 
-**CCE (Code Context Engine)** is a static-analysis command-line interface (CLI) that reads your source tree and answers:
+**CCE ([Code Context Engine](https://appcd-dev.github.io/cce/))** is an open-source static-analysis command-line interface (CLI) and [GitHub Action (`stackgenhq/cce-action@v1`)](https://github.com/marketplace/actions/stackgen-cce-scan) that parses Go, Python, Java, and JavaScript with [tree-sitter](https://tree-sitter.github.io/) and answers one question in a few seconds:
 
-> *Which cloud application programming interface (API) operations does this code actually call?*
+> *Which cloud application programming interface (API) operations does this code actually call, at which `file:line`, and what did this pull request add or remove?*
 
-This guide covers what CCE can infer from source, how to run it locally and in continuous integration (CI), and how to read its output. Deeper reference lives at [appcd-dev.github.io/cce](https://appcd-dev.github.io/cce/).
+This guide covers what CCE genuinely solves, what static analysis **cannot** do (and shouldn't pretend to do), how to run it locally and in GitHub Actions, and a worked walkthrough on [`kubernetes-sigs/external-dns`](https://github.com/kubernetes-sigs/external-dns).
 
-**On this page:** [What it solves](#what-cce-solves) · [What it is not](#what-cce-is-not) · [Concepts](#core-concepts) · [Install](#install) · [CLI cheat sheet](#cli-cheat-sheet) · [Personas](#who-its-for) · [Worked example](#worked-example-external-dns) · [Recipes & packs](#recipes-and-packs) · [Enterprise lenses](#enterprise-lenses-and-catalogs) · [GitHub Actions](#github-actions) · [Reading output](#reading-the-output) · [Resources](#resources)
+**On this page:** [The two real problems CCE solves](#what-cce-solves) · [Honest boundaries: what CCE is not](#what-cce-is-not) · [Concepts](#core-concepts) · [Install](#install) · [CLI cheat sheet](#cli-cheat-sheet) · [Worked example: external-dns](#worked-example-external-dns) · [Custom lenses & SHA-256 pinning](#enterprise-lenses-and-catalogs) · [GitHub Actions (`stackgenhq/cce-action@v1`)](#github-actions) · [Reading the output](#reading-the-output) · [Resources](#resources)
 
 ---
 
 ## What CCE solves
 
-CCE is **read-only inventory**: it maps software development kit (SDK) and library call sites to structured tuples `(provider, resource, operation)` using tree-sitter, a parser for source-code syntax. It does not rewrite code, execute your app, or parse Terraform.
+Strip away compliance buzzwords. Between **package scanners** (Dependabot, Syft, Trivy) and **runtime logs** (AWS CloudTrail, Cloud Infrastructure Entitlement Management / CIEM), there are two practical blind spots that cause real outages and real privilege creep:
 
-| Problem | How CCE helps |
+### 1. `git diff` for Cloud API calls on Pull Requests (before `AccessDenied` hits staging)
+
+Almost every cloud service already has `aws-sdk-go-v2`, `boto3`, `@azure/storage-blob`, or `google-cloud-storage` in its dependency manifest.
+- When a developer or artificial intelligence (AI) coding agent adds `secretsmanager.get_secret_value()` or `sts.assume_role()`, **dependency scanners and package Software Bills of Materials (SBOMs) report zero diff**.
+- **Unit tests mock the SDK client and pass.**
+- CCE diffs the abstract syntax tree (AST) between the PR base and head revisions and posts a sticky PR comment (`Cloud API surface changed: +2 / −0` with exact `file:line` receipts) so you update your Terraform or OpenTofu IAM role *with* the code change—not after a failed deploy. ([See a live example on PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1).)
+
+### 2. A cold-path safety check before CloudTrail-only tools delete your failover permissions
+
+Runtime IAM right-sizing tools look at 30 to 90 days of CloudTrail logs and tell you: *"Your role has `s3:ListAllMyBuckets` and `route53:ChangeResourceRecordSets`, but they haven't fired in 60 days—delete them!"*
+- Then an outage hits, your disaster-recovery failover or quarterly reconciliation function executes for the first time in six months, and it crashes with `AccessDenied` because the CIEM tool pruned a cold code path.
+- Diffing your granted IAM role and CloudTrail logs against CCE's static call-site inventory separates **truly dead permissions** (granted in IAM, zero call sites anywhere in source—safe to delete) from **cold failover paths** (cold at runtime, but wired to a real function in `src/`—do not blindly prune).
+
+| Use case | How CCE helps in practice |
 |---------|----------------|
-| **IAM / least privilege** | Produce candidate `Action` names for review before opening a platform ticket |
-| **Artificial intelligence (AI)-assisted cloud code** | Ground permission reviews in static facts, not guesswork or `route53:*` templates |
-| **PR drift** | `cce diff --fail-new` fails CI when a branch adds mapped cloud API calls |
-| **SDK modernization** | `sdk-uplift` recipe labels legacy vs v2 SDK usage in one parse |
-| **Tech debt / forbidden libs** | Custom lenses flag deprecated packages (`TECH_DEBT`, `FORBIDDEN`) |
-| **CVE reachability** | Lenses tie packages associated with Common Vulnerabilities and Exposures (CVE) identifiers to **call sites** in your repo (a function-level software bill of materials, or f-SBOM, style of inventory; not proof that a vulnerable path executes) |
-| **Platform golden path** | Detect raw `boto3` / AWS SDK calls bypassing your internal platform SDK |
-| **Audit evidence** | JavaScript Object Notation (JSON) or Static Analysis Results Interchange Format (SARIF) reports with file, line, and method for each mapped call |
-| **Pre-deploy review** | Attach entitlement reports to change tickets the way you attach test coverage |
-
-CCE does **not** replace security sign-off. It gives reviewers and platform teams a **machine-readable baseline** — the same facts you'd reconstruct with `grep`, code review, and spreadsheets.
-
-An AI-assisted editor can produce compilable cloud calls without settling their permission scope. CCE gives reviewers a source-based inventory to compare with IAM policy and to diff when new SDK calls appear. Dynamic dispatch and unmapped wrappers still require manual or runtime review.
+| **Pre-merge Cloud API review** | Flag newly added AWS, Google Cloud Platform (GCP), or Microsoft Azure SDK calls on the PR before merge |
+| **Cold failover protection** | Prove a permission is still referenced by a disaster-recovery function before stripping it based on 30-day CloudTrail logs |
+| **Starting an IAM review** | Give reviewers deterministic `file:line` call sites and candidate action names in seconds without dumping a 100k-line repo into a large language model (LLM) |
+| **Internal SDK wrappers & tech debt** | Map internal platform libraries or deprecated packages (`TECH_DEBT`) via declarative YAML lenses (`--mapper-file` + `--mapper-sha256`) |
+| **Strict policy drafts** | Export starter `aws-iam.json` and strict catalog-mapped `gcp-iam.yaml` / `azure-rbac.json` drafts (failing closed whenever an operation isn't catalog-verified) |
 
 ![Static CCE path from SDK source call sites through parsing and lenses to candidate entitlements for human and CI review](/assets/images/diagrams/july-workflows/cce-source-to-entitlement.svg)
 
-*Mapped operations are review candidates, not a calculation of effective IAM permissions.*
+*Mapped operations are deterministic call-site receipts, not a finished IAM policy.*
 
 ---
 
 ## What CCE is not
 
-Keep expectations aligned:
+A security tool earns trust by being upfront about where static AST analysis stops:
 
-| Limitation | Detail |
+| Limitation | Why it matters in the real world |
 |------------|--------|
-| **Static only** | No runtime tracing, reflection, or dynamic plugin dispatch |
-| **Source, not infrastructure as code (IaC)** | Does not parse Terraform, CloudFormation, or IAM JSON — diff app code vs IaC externally |
-| **Languages** | Go, Java, Python, JavaScript (`.go`, `.java`, `.py`, `.js`/`.jsx`/`.mjs`/`.cjs`) |
-| **Polyglot folders** | One language per scan; use `AUTO` or run per language |
-| **Facades** | Internal wrappers may hide underlying SDK calls unless you scan the SDK or add lens rules |
-| **Effective permissions** | Reports mapped call sites, not effective AWS permissions after service control policies (SCPs), permission boundaries, resource policies, and conditions |
+| **Not a finished, deploy-ready IAM policy generator** | Real least privilege requires resource Amazon Resource Names (ARNs)—bucket names, Key Management Service (KMS) keys, queue URLs—and `Condition` blocks. Those almost always come from runtime environment variables or Terraform outputs, not string literals in source code. CCE gives you the candidate *actions*; you still scope the *resources*. |
+| **Does not see implicit downstream wire calls** | A single SDK call in your code (e.g., writing to an encrypted Amazon Simple Storage Service (S3) bucket or DynamoDB table) can trigger multiple IAM checks on the wire (`kms:GenerateDataKey`, `kms:Decrypt`) that do not appear as method calls in your AST. Combine static call-site diffs with deployment tests or runtime audit logs. |
+| **Internal wrappers need a lens** | If your microservice calls `platform.Storage.Save()` from an internal Go module or Python package instead of raw `boto3`, scanning only the microservice repo won't see inside the wrapper unless you either scan the wrapper repo or add a custom YAML lens rule. |
+| **Never guesses permissions into strict roles** | For GCP IAM (`gcp-iam.yaml`) and Azure RBAC (`azure-rbac.json`), `stackgenhq/cce-action` runs in strict catalog mode (never passing `--allow-inferred`). If even one operation lacks an exact catalog match, role generation fails closed instead of publishing a partial or guessed role. |
+| **An empty scan is not a security proof** | Dynamic reflection, runtime plugin loading, or shelling out to external CLI binaries won't show up in a static syntax tree. |
 
 Full list: [Known limitations](https://appcd-dev.github.io/cce/reference/known-limitations/).
 
@@ -68,15 +72,15 @@ Full list: [Known limitations](https://appcd-dev.github.io/cce/reference/known-l
 
 | Term | What it is |
 |------|------------|
-| **Entitlement** | One mapped call row: `(provider, resource, operation)` plus file/line/method; here an entitlement is a candidate operation, not a granted permission |
-| **Lens** | YAML Ain’t Markup Language (YAML) mapper (`*_lenses.yaml`) — rules that turn call sites into entitlements; passed via `-mapper-file` |
-| **Recipe** | Catalog entry (id, languages, `filter`) pointing at a lens — discover with `cce catalog` |
-| **Pack** | Named bundle of recipe ids (e.g. `modernization-pack`) — one parse, merged JSON |
-| **Diff** | Compare two JSON reports; `--fail-new` for CI gates |
+| **Entitlement row** | One mapped call site: `(provider, resource, operation)` plus `file`, `line`, `column`, `method`, and `signature`—a candidate operation receipt, not a granted permission |
+| **Lens** | YAML Ain’t Markup Language (YAML) mapper (`--mapper-file`) that turns internal SDK wrappers or custom library patterns into `(provider, resource, operation)` tuples, pinned by SHA-256 (`--mapper-sha256`) |
+| **Gate 0 (`cce lens verify`)** | Deterministic fixture test comparing a candidate lens against the current lens so mapper edits never silently drop cloud detections |
+| **Access Request (`cce-access-request/v1`)** | Commit-pinned JSON receipt grouping deduplicated operations, call-site counts, and `lens_sha256` for IAM / Terraform review |
+| **Diff (`cce diff`)** | Compares two JSON scan reports (`--fail-new` gates CI when a PR adds unreviewed cloud operations) |
 
-**Mapper precedence:** With `-mapper-file`, your lens runs **first**; built-in cloud rules fill gaps when the lens does not match. Review custom rules for coverage and false matches.
+**Mapper precedence:** With `--mapper-file`, your lens runs **first**; built-in cloud rules fill gaps when the lens does not match.
 
-**Filters:** `-filter cloud` keeps cloud-style rows only. Use `-filter all` for custom providers (`PLATFORM`, `TECH_DEBT`, `CVE`, …).
+**Filters:** `--filter cloud` keeps built-in cloud providers only. Use `--filter all` when your custom lens emits non-cloud labels (`PLATFORM`, `TECH_DEBT`, …).
 
 ---
 
@@ -84,19 +88,22 @@ Full list: [Known limitations](https://appcd-dev.github.io/cce/reference/known-l
 
 | Where | How |
 |-------|-----|
-| **macOS / Linux** | `brew install stackgenhq/homebrew-stackgen/cce` ([formula](https://github.com/stackgenhq/homebrew-stackgen/blob/main/cce.rb), `v0.0.5`) |
-| **CI** | [`sks/cce-action@v1.2.1`](https://github.com/sks/cce-action) → pulls [`ghcr.io/stackgenhq/cce`](https://github.com/stackgenhq/homebrew-stackgen/pkgs/container/cce) |
-| **Container** | `docker pull ghcr.io/stackgenhq/cce:0.0.5` |
+| **macOS / Linux (Homebrew)** | `brew install stackgenhq/homebrew-stackgen/cce` ([formula](https://github.com/stackgenhq/homebrew-stackgen/blob/main/cce.rb)) |
+| **GitHub Actions (Marketplace)** | [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan) (pinned release `@v0.3.1`, tested with `ghcr.io/stackgenhq/cce:0.0.38`) |
+| **Container** | `docker pull ghcr.io/stackgenhq/cce:0.0.38` |
 
 ```bash
-# Local
+# Local CLI via Homebrew
 brew tap stackgenhq/homebrew-stackgen
 brew install stackgenhq/homebrew-stackgen/cce
-cce -version
+cce --version
 
-# Docker (same image as the GitHub Action)
-docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/stackgenhq/cce:0.0.5 \
-  -folder . -language GO -filter cloud -format json -output report.json
+# First-run evaluation bundle (HTML report + Cloud API BOM + SARIF + suggested CI workflow)
+cce quickstart .
+
+# Docker (same image used by stackgenhq/cce-action@v1)
+docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/stackgenhq/cce:0.0.38 \
+  --folder . --language GO --filter cloud --format json --output report.json
 ```
 
 ---
@@ -107,40 +114,16 @@ Run from your project root. CCE honors **`.gitignore`** by default (skips `vendo
 
 | Goal | Command |
 |------|---------|
-| Preview files (no parse) | `cce plan -folder . -language AUTO` |
-| Cloud entitlements (IAM) | `cce -folder . -language AUTO -filter cloud -format json -output cloud.json` |
-| Human-readable scan | `cce -folder . -filter cloud -format text` |
-| SARIF for security tools | `cce -folder . -filter cloud -format sarif -output findings.sarif` |
-| List recipes / packs | `cce catalog` · `cce catalog --remote` |
-| Modernization pack | `cce run -folder . -language AUTO -pack modernization-pack -remote -output pack.json` |
-| Pick recipes | `cce run -recipes cloud-entitlements,sdk-uplift -remote -output subset.json` |
-| Custom lens | `cce -folder . -filter all -mapper-file ./my-lens.yaml -format json -output out.json` |
-| CI gate | `cce diff baseline.json current.json --fail-new` |
-| Policy-aware diff | `cce diff baseline.json current.json -policy policy.yaml` |
-
-**Performance:** Prefer `cce run -pack …` over multiple `cce` invocations on the same folder — parse once, map many. Tune `CCE_MAX_PARALLELISM` on large CI runners.
-
-**Which command when:**
-
-| You need | Use | Not |
-|----------|-----|-----|
-| One cloud report | `cce -filter cloud …` | Three separate scans |
-| Cloud + SDK + tech-debt | `cce run -pack modernization-pack` | Shell loop of `cce` commands |
-| Custom org rules | `-mapper-file` + `-filter all` | `-filter cloud` alone |
-
-Browse the full [use case catalog](https://appcd-dev.github.io/cce/use-cases/catalog/) (modernization, security, governance, site reliability engineering (SRE), AI).
-
----
-
-## Who it's for
-
-| Role | Typical workflow |
-|------|------------------|
-| **Developers** | Scan before the "fix my IAM" ticket; paste JSON into the PR |
-| **Development and operations (DevOps) / platform** | Diff app entitlements vs Terraform/IAM Roles for Service Accounts (IRSA); add `sks/cce-action` to pipelines |
-| **SREs** | Scan before/after deploys; catch new cloud APIs in change review |
-| **Security** | SARIF + diff gates; CVE reachability and audit-evidence recipes |
-| **Engineering managers** | Entitlement count and top services in release artifacts — like test coverage |
+| First-run evaluation bundle (HTML, BOM, SARIF, lens lock) | `cce quickstart .` |
+| Preview candidate files (no parse) | `cce plan --folder . --language AUTO` |
+| Cloud API call-site scan (JSON) | `cce --folder . --language AUTO --filter cloud --format json --output scan.json` |
+| SARIF for GitHub Code Scanning | `cce --folder . --filter cloud --format sarif --output findings.sarif` |
+| Scan with a SHA-256-pinned custom lens | `cce --folder . --filter all --mapper-file .cce/lens.yaml --mapper-sha256 <sha256> --format json --output scan.json` |
+| Export starter AWS IAM or strict GCP / Azure role | `cce policy export scan.json --format aws-iam --provider AWS -o aws-iam.json` |
+| Export cloud-neutral E-SBOM | `cce policy export scan.json --format esbom -o esbom.json` |
+| Commit-pinned IAM access request (`cce-access-request/v1`) | `cce access-request . --service payments-api --output cce-access-request.json` |
+| Verify custom lens changes against regression (Gate 0) | `cce lens verify --fixture testdata/lens-fixture --current current.yaml --candidate candidate.yaml` |
+| PR diff gate | `cce diff baseline.json current.json --fail-new` |
 
 ---
 
@@ -232,129 +215,121 @@ Details: [Analysis recipes & packs](https://appcd-dev.github.io/cce/reference/an
 
 ## Enterprise lenses and catalogs
 
-Platform teams can ship **org-specific** rules without waiting on upstream releases.
+Real enterprise services rarely call raw `boto3` or `aws-sdk-go-v2` everywhere; platform teams wrap cloud clients inside internal packages. You can teach CCE your organization's wrappers with a YAML lens—and pin its SHA-256 digest so a modified remote file cannot silently alter scan results.
 
-**Path A — lens only (fastest):** Host `idp_lenses.yaml` on internal Hypertext Transfer Protocol Secure (HTTPS), pin version in CI:
-
-```bash
-cce -folder . -language AUTO -filter all \
-  -mapper-file https://artifacts.corp.example/cce/lenses/idp/v1.2.0/idp_lenses.yaml \
-  -format json -output idp-inventory.json
-```
-
-**Path B — catalog + pack:** Register recipes in your `catalog.json` / `packs.json`, host on HTTPS, run:
+**Path A — repo-local lens (hashed automatically in CI):**
 
 ```bash
-cce catalog --remote \
-  -catalog-url https://artifacts.corp.example/cce/recipes/latest/catalog.json \
-  -packs-url https://artifacts.corp.example/cce/recipes/latest/packs.json
-
-cce run -folder . -language AUTO -pack corp-platform-pack -remote \
-  -catalog-url https://artifacts.corp.example/cce/recipes/latest/catalog.json \
-  -packs-url https://artifacts.corp.example/cce/recipes/latest/packs.json \
-  -output platform.json
+cce --folder . --language AUTO --filter all \
+  --mapper-file .cce/platform-lens.yaml \
+  --mapper-sha256 "$(shasum -a 256 .cce/platform-lens.yaml | awk '{print $1}')" \
+  --format json --output idp-inventory.json
 ```
 
-Full guide: [Enterprise lenses and catalogs](https://appcd-dev.github.io/cce/guides/enterprise-lenses-and-catalogs/) (templates, pitfalls, CI policies).
+**Path B — verify lens changes with Gate 0 (`cce lens verify`):**
+
+Before merging a change to an organization lens, test it against a fixture corpus so a rule edit doesn't regress existing detections:
+
+```bash
+cce lens verify \
+  --fixture testdata/lens-fixture \
+  --current current.yaml \
+  --candidate candidate.yaml \
+  --language PYTHON
+```
+
+Full guide: [Custom lenses](https://appcd-dev.github.io/cce/guides/lenses/) and [Enterprise lenses and catalogs](https://appcd-dev.github.io/cce/guides/enterprise-lenses-and-catalogs/).
 
 ---
 
 ## GitHub Actions
 
-Add CCE to any workflow with [`sks/cce-action`](https://github.com/sks/cce-action) (`@v1.2.1`). Pulls `ghcr.io/stackgenhq/cce` — no Homebrew on the runner.
+Add CCE to any repository using **[`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan)** on the GitHub Marketplace. It pulls the tested `ghcr.io/stackgenhq/cce:0.0.38` binary onto the runner with zero account setup and telemetry/diagnostics off by default.
 
-### Basic scan on every PR
+### 1. Pull-Request Cloud API diff (catch new SDK calls before merge)
 
-`.github/workflows/cce-scan.yml`:
+`.github/workflows/cloud-api-pr-review.yml`:
 
+{% raw %}
 ```yaml
-name: Cloud entitlements
+name: Cloud API PR Review
 
 on:
   pull_request:
-  push:
-    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+  pull-requests: write
+  security-events: write
 
 jobs:
-  cce:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: sks/cce-action@v1.2.1
-        with:
-          folder: provider/aws
-          language: GO
-          filter: cloud
-          output: cce-report.json
+  cloud-api-review:
+    uses: stackgenhq/cce-action/.github/workflows/pr-review.yml@v1
+    with:
+      language: AUTO
+      filter: cloud
+      fail-new: false # set true to block PRs that add unreviewed cloud APIs
 ```
+{% endraw %}
 
-### PR gate: fail on new cloud APIs
+See a live sticky PR diff comment on **[`Code-Context-Engine/esbom-reference-demo#1`](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**, where an AI coding agent added `secretsmanager.get_secret_value()` and `sts.assume_role()` with zero `requirements.txt` changes.
 
+### 2. Scan inside an existing job + export strict policy drafts
+
+{% raw %}
 ```yaml
-name: CCE PR gate
+- uses: actions/checkout@v4
 
-on:
-  pull_request:
-    branches: [main]
-
-jobs:
-  entitlements:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          path: baseline-tree
-
-      - uses: sks/cce-action@v1.2.1
-        with:
-          folder: baseline-tree/provider/aws
-          language: GO
-          output: baseline.json
-          upload-artifact: false
-
-      - uses: actions/checkout@v4
-
-      - uses: sks/cce-action@v1.2.1
-        with:
-          folder: provider/aws
-          language: GO
-          output: pr.json
-          baseline: baseline.json
-          fail-on-new: true
-```
-
-### Enterprise lens in CI
-
-```yaml
-- uses: sks/cce-action@v1.2.1
+- name: Scan repository for Cloud API call sites
+  id: cce
+  uses: stackgenhq/cce-action@v1
   with:
-    folder: .
-    language: AUTO
+    path: provider/aws
+    language: GO
+    filter: cloud
+    export-policies: true
+    scan-timeout: "300"
+```
+{% endraw %}
+
+### 3. Pinned custom lens + `cce-access-request/v1` receipt + Gate 0
+
+{% raw %}
+```yaml
+# Scan with a repo-local lens (SHA-256 hashed automatically) and fail if the lens adds 0 operations
+- uses: stackgenhq/cce-action@v1
+  with:
+    path: src
+    language: PYTHON
     filter: all
-    mapper-file: https://artifacts.corp.example/cce/lenses/idp/v1.2.0/idp_lenses.yaml
-    output: idp-inventory.json
-```
+    lens: .cce/platform-lens.yaml
+    lens-required: true
 
-### Recipe pack in CI
-
-```yaml
-- uses: sks/cce-action@v1.2.1
+# Generate a commit-bound cce-access-request/v1 JSON artifact for IAM review
+- uses: stackgenhq/cce-action/access-request@v1
   with:
-    mode: run
-    pack: modernization-pack
-    remote: true
-    output: modernization.json
-```
+    path: src
+    service: payments-api
+    lens: .cce/platform-lens.yaml
 
-More examples: [github.com/sks/cce-action](https://github.com/sks/cce-action/tree/main/examples).
+# Gate 0: verify a candidate lens against a fixture corpus with zero regressions
+- uses: stackgenhq/cce-action/lens-verify@v1
+  with:
+    fixture: testdata/lens-fixture
+    current: testdata/lens-fixture/current.yaml
+    candidate: testdata/lens-fixture/candidate.yaml
+    language: PYTHON
+```
+{% endraw %}
+
+More copy-pasteable workflows: [`stackgenhq/cce-action/examples`](https://github.com/stackgenhq/cce-action/tree/main/examples) and the **[Developer guide](https://stackgenhq.github.io/cce-action/)**.
 
 ---
 
 ## Reading the output
 
-### Scan JSON
+### Scan JSON (`scan.json`)
 
 ```json
 {
@@ -369,40 +344,22 @@ More examples: [github.com/sks/cce-action](https://github.com/sks/cce-action/tre
 
 | Field | Meaning |
 |-------|---------|
-| `provider` | `AWS`, `AWS_V2`, `PLATFORM`, `TECH_DEBT`, … |
-| `resource` | Service id (`route53`, `sts`, `s3`, …) |
-| `operation` | API operation (`ListHostedZones`, `AssumeRole`, …) |
-| `file`, `line`, `column` | Call site location |
-| `method`, `signature` | Fully qualified name (FQN) and call shape for reviewers |
+| `provider` | `AWS`, `GCP`, `AZURE`, `TECH_DEBT`, … |
+| `resource` | Service identifier (`route53`, `sts`, `s3`, `secretsmanager`, …) |
+| `operation` | SDK operation (`ListHostedZones`, `AssumeRole`, `get_secret_value`, …) |
+| `file`, `line`, `column` | Exact call-site location in your repository |
+| `method`, `signature` | Resolved SDK method and call expression for reviewers |
 
 ```bash
-jq '.summary' report.json
-jq -r '.entitlements[] | "\(.file):\(.line) \(.resource):\(.operation)"' report.json | sort -u
+jq '.summary' external-dns-aws.json
+jq -r '.entitlements[] | "\(.file):\(.line) \(.resource):\(.operation)"' external-dns-aws.json | sort -u
 ```
 
-IAM action string: `"${resource}:${operation}"` → `route53:ListHostedZones`.
-
-### GitHub Actions log
-
-After `Pulling CCE container ghcr.io/stackgenhq/cce:0.0.5`:
-
-```text
-Entitlements found: 11
-```
-
-| Job (cce-action CI) | Mode | Typical count |
-|---------------------|------|----------------|
-| `external-dns` | `scan` + diff smoke | **11** |
-| `modernization-pack` | `run` + `modernization-pack` | **33** (AWS + AWS_V2 from SDK uplift) |
-| `custom-lens-url` | `scan` + remote lens | **≥ 11** |
-
-Use **`mode: scan`** + **`filter: cloud`** for IAM gates. Pack mode counts are higher by design.
-
-**Step outputs:** `report-path`, `entitlement-count`, `diff-path` (when `baseline` is set). Artifact: **`cce-entitlements`** (download from Actions → Artifacts).
+**Step outputs from `stackgenhq/cce-action@v1`:** `report-path`, `entitlement-count`, `aws-iam-path`, `gcp-iam-path` (strict catalog-only), `azure-rbac-path` (strict catalog-only), `esbom-path`, `lens-file-sha256`, and `lens-new-operation-count`.
 
 ### Diff JSON (PR gate)
 
-No drift:
+When no new cloud operations are introduced:
 
 ```json
 {
@@ -414,7 +371,7 @@ No drift:
 }
 ```
 
-Mapped new SDK usage appears in **`added`** — that is what `--fail-new` enforces. Review each added `resource`/`operation` as a potential new IAM surface; absence of added rows does not prove permissions have not changed elsewhere.
+Mapped new SDK usage appears in **`added`** — that is what `--fail-new` (or `fail-new: true` in `pr-review.yml@v1`) enforces. Review each added `resource`/`operation` as a new cloud dependency; remember that an empty diff only means no new *mapped* static call sites were added.
 
 ---
 
@@ -422,12 +379,10 @@ Mapped new SDK usage appears in **`added`** — that is what `--fail-new` enforc
 
 | Step | What happens |
 |------|----------------|
-| **1. Code** | IDE or agent writes SDK calls |
-| **2. Scan** | `cce` or `sks/cce-action` → entitlements JSON |
-| **3. Actions** | Derive IAM action strings; scope ARNs in Terraform / IRSA |
-| **4. Gate** | `baseline` + `fail-on-new` blocks unreviewed cloud surface |
-
-The workflow is code → candidate operations → policy review. Static inventory helps start the conversation; it does not establish effective least privilege alone.
+| **1. Code** | Developer or AI coding agent adds or modifies cloud SDK calls |
+| **2. PR Diff** | `stackgenhq/cce-action/.github/workflows/pr-review.yml@v1` flags `+Added / −Removed` Cloud API call sites on the PR |
+| **3. Scope IAM** | Use the candidate actions and `file:line` receipts to update your Terraform / OpenTofu IAM role with specific resource ARNs |
+| **4. Prune Safely** | Before deleting an "unused" permission flagged by 30-day CloudTrail logs, check CCE's AST inventory to make sure it isn't wired to a cold disaster-recovery function |
 
 ---
 
@@ -435,30 +390,24 @@ The workflow is code → candidate operations → policy review. Static inventor
 
 | Resource | Link |
 |----------|------|
-| **User docs** | [appcd-dev.github.io/cce](https://appcd-dev.github.io/cce/) |
-| **Get started** | [Get started with CCE](https://appcd-dev.github.io/cce/get-started/) |
-| **Use case catalog** | [All workflows by goal](https://appcd-dev.github.io/cce/use-cases/catalog/) |
-| **GitHub Action** | [github.com/sks/cce-action](https://github.com/sks/cce-action) |
-| **Container image** | [ghcr.io/stackgenhq/cce](https://github.com/stackgenhq/homebrew-stackgen/pkgs/container/cce) |
-| **Homebrew** | [stackgenhq/homebrew-stackgen](https://github.com/stackgenhq/homebrew-stackgen) |
-| **Custom lens YAML** | [Grok rules & prefixes](https://appcd-dev.github.io/cce/reference/custom-lens-yaml/) |
-| **CCE vs OpenRewrite** | [When to use which](https://appcd-dev.github.io/cce/reference/cce-vs-openrewrite/) |
-| **Enterprise lenses** | [Internal developer platform (IDP) catalogs & packs](https://appcd-dev.github.io/cce/guides/enterprise-lenses-and-catalogs/) |
-| **Limitations** | [Known limitations](https://appcd-dev.github.io/cce/reference/known-limitations/) |
-| **Action CI example** | [Run #28751246690](https://github.com/sks/cce-action/actions/runs/28751246690) |
+| **GitHub Marketplace Action** | [`stackgenhq/cce-action@v1` (StackGen CCE Scan)](https://github.com/marketplace/actions/stackgen-cce-scan) |
+| **Action Developer Guide** | [stackgenhq.github.io/cce-action](https://stackgenhq.github.io/cce-action/) |
+| **Live Demo Repo & PR #1 Diff** | [Code-Context-Engine/esbom-reference-demo](https://github.com/Code-Context-Engine/esbom-reference-demo) · [PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1) |
+| **Code Context Engine Portal** | [code-context-engine.github.io](https://code-context-engine.github.io/) |
+| **CLI Documentation** | [appcd-dev.github.io/cce](https://appcd-dev.github.io/cce/) |
+| **Container Image** | [`ghcr.io/stackgenhq/cce:0.0.38`](https://github.com/stackgenhq/homebrew-stackgen/pkgs/container/cce) |
+| **Homebrew Tap** | [stackgenhq/homebrew-stackgen](https://github.com/stackgenhq/homebrew-stackgen) |
+| **Custom Lens Guide** | [Plain-language lens guide](https://appcd-dev.github.io/cce/guides/lenses/) |
+| **Known Limitations** | [Static-analysis boundaries](https://appcd-dev.github.io/cce/reference/known-limitations/) |
 
 ---
 
 ## Where the scan ends
 
-AI-assisted development lowered the cost of **adding** cloud integrations. It did not lower the cost of **proving** you only requested the permissions you need. A CCE scan before merge may catch a new mapped call early, but it is not a substitute for security review or testing the role in its deployment environment.
+AI-assisted development lowered the cost of **adding** cloud SDK calls to almost zero. It did not lower the cost of **getting authorization wrong**—or the cost of a failed deploy when a new `secretsmanager` or `sts` call hits staging without the matching IAM update.
 
-The public CLI handles local source-based entitlement extraction. [StackGen](https://cloud.stackgen.com) extends this with multi-cloud lens packs in corporate continuous integration and continuous delivery/deployment (CI/CD), centralized governance, and runtime alignment. Enterprise questions: **sales@stackgen.com**.
+A static AST scan won't write your resource ARN conditions or replace runtime testing. What it does is remove the guesswork: **show me the cloud calls in this source tree, show me where they live, and show me what this pull request changed.**
 
 ---
 
 *Sabith builds production AI and cloud governance systems in Go. Related on this blog: [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for CNCF TAG Security](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/) · [Live E-SBOM Reference Demo (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo) · [Code Context Engine Portal](https://code-context-engine.github.io/) · [The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/) · [defense-in-depth for agents](/blog/defense-in-depth/) · [Terraform for agent governance](/blog/terraform-config/).*
-
----
-
-> We build incident-triage agents at StackGen; the SRE offering is at [ai.stackgen.com](https://ai.stackgen.com).
