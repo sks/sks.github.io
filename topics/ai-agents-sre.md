@@ -56,5 +56,7 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [Canary First: Consistency Evals for Live SRE Investigate](/blog/canary-first-sre-investigate-consistency-evals/) | Nightly black-box investigate — canary before tokens, draft ≠ done, concurrence |
 | [Service Rendered Efficiently](/blog/service-rendered-efficiently/) | Culture frame — AI investigation as a service product, not engineering cred |
 | [Stop Re-Investigating the Same Alert](/blog/stop-re-investigating-the-same-alert/) | Reuse-first policy; investigations per alert as a service metric |
+| [Why HTTP 200 Lies About AI Agents: Three Production SLOs and Two PromQL Traps](/blog/three-slos-ai-agent-platform-mcp-schema-world-model-triage/) | Measuring MCP Tool Schema Availability, World-Model Catch-Up, and 7-day Triage Wedges — plus `or vector(0)` and `otel_scope_name` PromQL fixes |
+| [Why Cloud Audit Logs Mislead Automated Triage](/blog/zero-config-multicloud-forensic-attribution-audit-cli/) | Normalizing silent CLI query-window truncation, opaque federated/deleted principal IDs, and `AccessDenied` guardrail verdicts |
 
 {% include subscribe.html %}

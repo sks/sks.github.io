@@ -50,7 +50,7 @@
 
     <rect x="48" y="586" width="284" height="112" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
     <text x="190" y="608" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">Deterministic CI Stub Mode</text>
-    <text x="62" y="628" font-size="10.5" fill="#2d6a56">aiden-harness ahp --stub-expert</text>
+    <text x="62" y="628" font-size="10.5" fill="#2d6a56">agent-harness ahp --stub-expert</text>
     <text x="62" y="646" text-anchor="middle" font-size="10.5" fill="#2d6a56"></text>
     <text x="62" y="646" font-size="10.5" fill="#2d6a56">Tests full JSON-RPC handshake,</text>
     <text x="62" y="662" font-size="10.5" fill="#2d6a56">reconnect replay, and HITL confirm</text>
@@ -64,7 +64,7 @@
     <!-- RIGHT BOX: GO AGENT HARNESS RUNTIME -->
     <rect x="396" y="80" width="694" height="638" rx="14" fill="#ffffff" stroke="#1e4e68" stroke-width="2"/>
     <rect x="414" y="96" width="270" height="26" rx="6" fill="#1f6f50"/>
-    <text x="549" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">GO HARNESS RUNTIME (pkg/ahp + pkg/reactree)</text>
+    <text x="549" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">GO HARNESS RUNTIME (AHP + ReAcTree)</text>
 
     <!-- Hybrid Orchestrator & Session SQLite -->
     <rect x="414" y="136" width="658" height="126" rx="10" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.6"/>

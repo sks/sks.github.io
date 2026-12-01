@@ -39,7 +39,7 @@ Sample README: [samples/aiden-opa-policies](https://github.com/sks/sks.github.io
 
 ## Related
 
-- Foundations: [Defense in depth](/blog/defense-in-depth/) · [Terraform for agent config](/blog/terraform-config/) · [Aiden platform](/blog/aiden-platform/) · [AST-Based Shell Severity (mvdan/sh) & 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/) · [GitHub OIDC job_workflow_ref & Terraform State Guardrails](/blog/github-actions-oidc-job-workflow-ref-terraform-state-blast-radius/)
+- Foundations: [Defense in depth](/blog/defense-in-depth/) · [Terraform for agent config](/blog/terraform-config/) · [Aiden platform](/blog/aiden-platform/) · [AST-Based Shell Severity (mvdan/sh) & 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/) · [GitHub OIDC job_workflow_ref & Terraform State Guardrails](/blog/github-actions-oidc-job-workflow-ref-terraform-state-blast-radius/) · [GitHub Organization Rulesets & zizmor Workflow Gates](/blog/github-organization-rulesets-opentofu-zizmor-workflow-gate/) · [Hardening AWS Bastions & EKS Trust Boundaries](/blog/hardening-aws-bastion-externalid-rotation-eks-pod-identity/) · [Multi-Cloud Zero-Trust Access in OpenTofu](/blog/zero-trust-cloud-access-per-rg-org-policies-opentofu/)
 - Full agents: [Hard Way](/blog/from-vague-github-issue-to-pr-with-aiden/) · [Easy Way](/blog/aiden-the-easy-way/)
 - Series hub: [Building an Enterprise AI Agent Platform in Go](/series/enterprise-ai-agents-go/)
 - Provider docs: [sg_policy](https://appcd-dev.github.io/terraform-provider-stackgen/resources/policy.html)

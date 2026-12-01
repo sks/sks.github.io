@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 750" role="img" aria-labelledby="title desc">
+  <title id="title">Why Read-Only Is Not Zero Trust: Designing Workload-Scoped Cloud Access in OpenTofu</title>
+  <desc id="desc">Zero-trust access and preventive guardrail blueprint codified in OpenTofu. Shows workload-scoped RBAC (root admins=[], readers=[], per-workload scoping, and directory role separation); organization-level preventive policies (no static keys, storage public-access prevention, control-plane allowlists); and all-region account security baselines (default disk encryption, snapshot sharing blocks, IMDSv2 required).</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="750" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">Why "Demoting to Read-Only" Is Not Zero Trust: An OpenTofu Blueprint</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Eliminating root-level Reader, enforcing organization preventive policies, and locking all enabled regions via Protected OIDC</text>
+
+    <!-- TOP: THE FALSE COMFORT OF BROAD READ-ONLY -->
+    <rect x="30" y="76" width="1060" height="114" rx="12" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.8"/>
+    <rect x="48" y="90" width="295" height="24" rx="5" fill="#b43c3c"/>
+    <text x="195" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">THE FALSE COMFORT OF BROAD "READ-ONLY"</text>
+    <text x="358" y="106" font-size="12.5" font-weight="700" fill="#7c2323">Why Root-Scope Reader / Viewer / ReadOnlyAccess Violates Need-to-Know</text>
+    <text x="48" y="132" font-size="11" fill="#17283c">• <tspan font-weight="700" fill="#7c2323">Root-Level Reader:</tspan> Enumerates every workload container, cluster, secret inventory, and storage metadata across unrelated teams.</text>
+    <text x="48" y="152" font-size="11" fill="#17283c">• <tspan font-weight="700" fill="#7c2323">Managed ReadOnly Object Reads:</tspan> Often includes object-storage read permissions that expose plaintext Terraform state files.</text>
+    <text x="48" y="172" font-size="11" fill="#17283c">• <tspan font-weight="700" fill="#7c2323">Unhardened Secondary Regions:</tspan> Hardening one primary region while leaving unused default regions with IMDSv1 and public snapshot sharing open.</text>
+
+    <!-- THREE PILLARS -->
+    <!-- PILLAR 1: WORKLOAD-SCOPED RBAC -->
+    <rect x="30" y="208" width="340" height="390" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="224" width="250" height="26" rx="6" fill="#1e4e68"/>
+    <text x="173" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1. WORKLOAD-SCOPED RBAC</text>
+
+    <rect x="48" y="262" width="304" height="86" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="62" y="282" font-size="11.5" font-weight="700" fill="#164231">Root Scope: Zero Human Principals</text>
+    <text x="62" y="302" font-size="11" font-family="monospace" fill="#164231">root_human_admins  = []</text>
+    <text x="62" y="318" font-size="11" font-family="monospace" fill="#164231">root_human_readers = []</text>
+    <text x="62" y="336" font-size="10" fill="#2d6a56">No human holds root-wide Owner or Reader!</text>
+
+    <rect x="48" y="360" width="304" height="114" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="62" y="380" font-size="11.5" font-weight="700" fill="#1e4e68">Usage-Scoped Workload Boundaries</text>
+    <text x="62" y="400" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">payments-prod</tspan>: only designated owners</text>
+    <text x="62" y="416" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">iac-state</tspan>: scoped state contributors</text>
+    <text x="62" y="432" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">directory-roles</tspan>: separates identity user</text>
+    <text x="62" y="448" font-size="10.5" fill="#17283c">  admin from cloud resource data plane</text>
+    <text x="62" y="464" font-size="10" font-weight="700" fill="#1f6f50">• Workload service identities untouched</text>
+
+    <rect x="48" y="486" width="304" height="96" rx="8" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.4"/>
+    <text x="62" y="506" font-size="11.5" font-weight="700" fill="#7a510c">Automated RBAC Reconciler Guardrails:</text>
+    <text x="62" y="524" font-size="10.5" fill="#17283c">1. Purges unmanaged root-scope user drift</text>
+    <text x="62" y="542" font-size="10.5" fill="#17283c">2. Detects <tspan font-family="monospace">ReadOnly</tspan> Management Locks</text>
+    <text x="62" y="558" font-size="10.5" fill="#17283c">   and skips mutation instead of failing CI</text>
+
+    <!-- PILLAR 2: PREVENTIVE ORG POLICIES -->
+    <rect x="390" y="208" width="340" height="390" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="408" y="224" width="250" height="26" rx="6" fill="#1e4e68"/>
+    <text x="533" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2. PREVENTIVE ORG POLICIES</text>
+
+    <rect x="408" y="262" width="304" height="122" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="422" y="282" font-size="11.5" font-weight="700" fill="#164231">Root Organization Policy Guardrails:</text>
+    <text x="422" y="300" font-size="10" font-family="monospace" fill="#164231">• Disable static workload key creation</text>
+    <text x="422" y="315" font-size="10" font-family="monospace" fill="#164231">• Disable external key upload</text>
+    <text x="422" y="330" font-size="10" font-family="monospace" fill="#164231">• Storage publicAccessPrevention = enforced</text>
+    <text x="422" y="345" font-size="10" font-family="monospace" fill="#164231">• Uniform bucket-level IAM evaluation</text>
+    <text x="422" y="360" font-size="10" font-family="monospace" fill="#164231">• Require IAM-backed SSH / OS Login</text>
+    <text x="422" y="375" font-size="10" font-family="monospace" fill="#164231">• Restrict public DB IPs &amp; cross-project SAs</text>
+
+    <rect x="408" y="396" width="304" height="92" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="422" y="416" font-size="11.5" font-weight="700" fill="#1e4e68">Control-Plane &amp; Bastion Ingress:</text>
+    <text x="422" y="434" font-size="10.5" fill="#17283c">• Blocks <tspan font-family="monospace">0.0.0.0/0</tspan> on Kubernetes API</text>
+    <text x="422" y="450" font-size="10.5" fill="#17283c">  endpoints; pins verified caller CIDRs</text>
+    <text x="422" y="468" font-size="10.5" fill="#17283c">• Denies <tspan font-family="monospace">0.0.0.0/0</tspan> SSH/RDP; uses identity proxy</text>
+
+    <rect x="408" y="500" width="304" height="82" rx="8" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.4"/>
+    <text x="422" y="520" font-size="11.5" font-weight="700" fill="#7a510c">Zero-Restart Static Cloud NAT:</text>
+    <text x="422" y="538" font-size="10.5" fill="#17283c">Provisions <tspan font-family="monospace">MANUAL_ONLY</tspan> deterministic NAT IPs</text>
+    <text x="422" y="554" font-size="10.5" fill="#17283c">across regions with <tspan font-weight="700" fill="#1f6f50">0 running pod restarts</tspan></text>
+
+    <!-- PILLAR 3: ALL-REGION ACCOUNT BASELINE -->
+    <rect x="750" y="208" width="340" height="390" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="768" y="224" width="265" height="26" rx="6" fill="#1e4e68"/>
+    <text x="900" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3. ALL-REGION ACCOUNT BASELINE</text>
+
+    <rect x="768" y="262" width="304" height="122" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="782" y="282" font-size="11.5" font-weight="700" fill="#164231">Regional Default Hardening (Per Region):</text>
+    <text x="782" y="302" font-size="10" font-family="monospace" fill="#164231">• aws_ebs_encryption_by_default = true</text>
+    <text x="782" y="318" font-size="10" font-family="monospace" fill="#164231">• aws_ebs_snapshot_block_public_access</text>
+    <text x="782" y="332" font-size="10" font-family="monospace" fill="#2d6a56">  (state = "block-all-sharing")</text>
+    <text x="782" y="348" font-size="10" font-family="monospace" fill="#164231">• aws_ec2_image_block_public_access</text>
+    <text x="782" y="364" font-size="10" font-family="monospace" fill="#164231">• aws_ec2_instance_metadata_defaults</text>
+    <text x="782" y="378" font-size="10" font-family="monospace" fill="#2d6a56">  (http_tokens = "required" → IMDSv2)</text>
+
+    <rect x="768" y="396" width="304" height="92" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="782" y="416" font-size="11.5" font-weight="700" fill="#1e4e68">Account-Level Guardrails:</text>
+    <text x="782" y="434" font-size="10.5" fill="#17283c">• Centralized Root Credentials Management</text>
+    <text x="782" y="450" font-size="10.5" fill="#17283c">• Account-wide S3 Block Public Access</text>
+    <text x="782" y="468" font-size="10.5" fill="#17283c">• Replace broad ReadOnly with <tspan font-family="monospace">SecurityAudit</tspan></text>
+
+    <rect x="768" y="500" width="304" height="82" rx="8" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.4"/>
+    <text x="782" y="520" font-size="11.5" font-weight="700" fill="#7a510c">Continuous Posture &amp; Audit Streams:</text>
+    <text x="782" y="538" font-size="10.5" fill="#17283c">Enables posture scanning, control-plane</text>
+    <text x="782" y="554" font-size="10.5" fill="#17283c">audit logs, and VPC flow logs by default</text>
+
+    <!-- BOTTOM: UNIFIED PROTECTED OIDC RECONCILIATION PIPELINE -->
+    <rect x="30" y="616" width="1060" height="106" rx="12" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <text x="560" y="642" text-anchor="middle" font-size="14" font-weight="700" fill="#164231">GitOps Convergence: Split Read-Only Plan Roles &amp; Protected Environment Apply Roles</text>
+    <text x="560" y="664" text-anchor="middle" font-size="11.5" fill="#2d6a56">Pull requests run lock-free read-only plans (tofu plan -lock=false) via dedicated Plan OIDC identities;</text>
+    <text x="560" y="684" text-anchor="middle" font-size="11.5" fill="#2d6a56">merges to main converge RBAC and organization guardrails via protected environment Apply identities.</text>
+    <text x="560" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#1f6f50">→ Zero manual ClickOps role grants · Zero root-level human Readers · All enabled regions hardened</text>
+  </g>
+</svg>

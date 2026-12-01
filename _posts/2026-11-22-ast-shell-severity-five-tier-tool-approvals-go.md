@@ -184,7 +184,7 @@ Shell commands are only one tool surface. Production agents also invoke MCP tool
 | **1. Static Tool Metadata & MCP Annotations** | `tool.ToolMetadata` + MCP `annotations` (`readOnlyHint`, `destructiveHint`, `openWorldHint`) | An MCP tool with `destructiveHint: true` starts at `SeverityHigh` or `SeverityCritical`; `openWorldHint: true` starts at `SeverityMedium`. |
 | **2. AST & Argument Inspection** | `mvdan.cc/sh/v3/syntax` (shell), SQL verb lexer, HTTP method, canonical file path | SQL `SELECT`/`EXPLAIN` → `SeverityRead`; `INSERT`/`UPDATE` → `SeverityMedium`; `DROP`/`TRUNCATE` or `DELETE` without `WHERE` → `SeverityCritical`. |
 | **3. 3-Layer Declarative `ToolRules`** | `github.com/bmatcuk/doublestar/v4` + `github.com/expr-lang/expr` (`v1.17.8`) | `when = 'args.environment == "production" && severity >= 2'` → escalate to `SeverityCritical` (`require_approval`). |
-| **4. Caller `TurnOrigin` Trust** | `pkg/toolwrap/toolcontext/origin.go` (`OriginInteractiveUser`, `OriginLocalSchedule`, `OriginExternalTrigger`) | If `origin == OriginExternalTrigger` (webhook/alert ingress), escalate computed severity by **`+1` tier**. |
+| **4. Caller `TurnOrigin` Trust** | Context origin metadata (`OriginInteractiveUser`, `OriginLocalSchedule`, `OriginExternalTrigger`) | If `origin == OriginExternalTrigger` (webhook/alert ingress), escalate computed severity by **`+1` tier**. |
 
 ### Why 3-Layer `ToolRules` Need Subagent Inheritance Adjustments
 
@@ -222,7 +222,7 @@ During an active incident, an SRE agent is often triggered automatically by a Pa
 1. **The payload can contain untrusted external text** (stack traces, HTTP User-Agent headers, or customer log lines crafted to prompt-inject the triage agent).
 2. **Nobody is sitting at a keyboard watching the first 30 seconds of tool calls.**
 
-Our enforcement gate (`pkg/toolwrap/hitl_gate.go`) combines four containment mechanisms specifically for this boundary:
+The enforcement gate combines four containment mechanisms specifically for this boundary:
 
 ### 1. Reflex Trigger Triage Gate (`drop | acknowledge | react | escalate`)
 Before an external webhook or monitor event even spins up the full multi-step reasoning loop, a lightweight `TriggerTriageEvaluator` inspects the `TriggerEnvelope` (backed by a short-TTL decision cache in `pkg/ttlcache` so alert storms don't spawn 50 duplicate sessions) and emits one of four dispositions: `drop` (noise/duplicate), `acknowledge` (log receipt only), `react` (run read-only investigation), or `escalate` (page human immediately).

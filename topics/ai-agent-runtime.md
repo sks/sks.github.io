@@ -51,6 +51,7 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [Cache-Aware Context Compaction: Keeping KV-Cache Prefixes Byte-Stable with CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) | Why dynamic tool shrinking busts KV caches, and how content-addressed `⟦ccr:sha256⟧` handles + `tidwall/gjson` shapers cut tokens `2.6×` |
 | [Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) & 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/) | Walking POSIX/Bash syntax trees in Go, `TurnOrigin` webhook escalation, rolling action budgets, and forced one-time HITL |
 | [Building a Native VS Code Agent Harness in Go: Agent Host Protocol (AHP) & Stateful Subagents](/blog/vscode-agent-harness-protocol-go-subagents/) | Microsoft's JSON-RPC 2.0 AHP wire protocol, typed subagent archetypes (`explore`, `task`), `running → idle` follow-ups, and Git worktree isolation |
+| [Why HTTP 200 Lies About AI Agents: Three Production SLOs and Two PromQL Traps](/blog/three-slos-ai-agent-platform-mcp-schema-world-model-triage/) | Sloth SLOs for MCP Tool Schema Availability, World-Model Sync, and Triage Completion — plus `or vector(0)` wedge backfills and `otel_scope_name` isolation |
 
 ## Related on this site
 

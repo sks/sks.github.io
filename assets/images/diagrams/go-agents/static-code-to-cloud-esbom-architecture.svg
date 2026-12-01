@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+  <title id="title">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Package SBOM Cloud Blast-Radius Gap</title>
+  <desc id="desc">Four-part architecture for Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) proposed for CNCF TAG Security: (1) Why Package SBOMs (SPDX/CycloneDX) report zero diff when AI coding agents add new cloud API calls inside existing SDKs; (2) Static AST + SHA-256-pinned lens extraction via cce and stackgenhq/cce-action; (3) Strict fail-closed policy derivation vs cloud-neutral E-SBOM receipts; and (4) The CNCF Cloud Native Entitlement Verification Triad comparing Static E-SBOM, Granted IaC/IAM Policy, and Runtime CloudTrail/Audit Logs.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="760" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21.5" font-weight="700">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for Cloud Native &amp; AI Agent Supply Chains</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Extending SPDX / CycloneDX package inventories with source-linked Cloud API evidence, SHA-256 lens pins, and strict IAM derivation</text>
+
+    <!-- QUADRANT 1: PACKAGE SBOM BLIND SPOT -->
+    <rect x="30" y="78" width="520" height="310" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="94" width="335" height="26" rx="6" fill="#b43c3c"/>
+    <text x="215" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. THE PACKAGE SBOM BLIND SPOT (SPDX / CycloneDX)</text>
+
+    <rect x="48" y="132" width="484" height="114" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="152" font-size="11.5" font-weight="700" fill="#7c2323">✗ What Happens When an AI Coding Agent Adds a Cloud Call:</text>
+    <text x="62" y="172" font-size="10.5" fill="#17283c">• Service already imports <tspan font-family="monospace">boto3</tspan> or <tspan font-family="monospace">aws-sdk-go-v2</tspan> for <tspan font-family="monospace">s3:GetObject</tspan>.</text>
+    <text x="62" y="190" font-size="10.5" fill="#17283c">• Agent PR adds <tspan font-family="monospace" fill="#b43c3c" font-weight="700">secretsmanager.get_secret_value()</tspan> + <tspan font-family="monospace" fill="#b43c3c" font-weight="700">sts.assume_role()</tspan>.</text>
+    <text x="62" y="208" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">go.mod</tspan> / <tspan font-family="monospace">requirements.txt</tspan> / <tspan font-family="monospace">package.json</tspan> did not change.</text>
+    <text x="62" y="228" font-size="10.5" font-weight="700" fill="#b43c3c">→ Package SBOM Diff = 0 changes! Silent privilege expansion slips past CI.</text>
+
+    <rect x="48" y="258" width="484" height="114" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="62" y="278" font-size="11.5" font-weight="700" fill="#164231">✓ What an Entitlement SBOM (E-SBOM) Records Instead:</text>
+    <text x="62" y="298" font-size="10.5" font-family="monospace" fill="#164231">(provider="AWS", resource="secretsmanager", operation="get_secret_value")</text>
+    <text x="62" y="316" font-size="10.5" font-family="monospace" fill="#17283c">file: "telemetry_dispatcher.py:19:19" | provenance: "catalog_mapped"</text>
+    <text x="62" y="334" font-size="10.5" fill="#17283c">• Inventories exact Cloud API operations, call-site coordinates, and SDK</text>
+    <text x="62" y="350" font-size="10.5" fill="#17283c">  signatures across Go, Python, Java, and JavaScript without running code.</text>
+
+    <!-- QUADRANT 2: STATIC AST + CONTENT-ADDRESSED LENS PIPELINE -->
+    <rect x="570" y="78" width="520" height="310" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="588" y="94" width="365" height="26" rx="6" fill="#1e4e68"/>
+    <text x="770" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. DETERMINISTIC E-SBOM EXTRACTION &amp; LENS PINNING</text>
+
+    <rect x="588" y="132" width="484" height="240" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="604" y="154" font-size="11.5" font-weight="700" fill="#1e4e68">Tree-Sitter AST Parse + Pinned Organization Lenses (CCE &gt;= 0.0.38)</text>
+    <text x="604" y="176" font-size="10.5" fill="#17283c">1. <tspan font-weight="700">Deterministic Syntax Parse:</tspan> Resolves imports, receiver types, and SDK</text>
+    <text x="604" y="192" font-size="10.5" fill="#17283c">   call sites locally (no LLM context rot, no repository data exfiltration).</text>
+    <text x="604" y="214" font-size="10.5" fill="#17283c">2. <tspan font-weight="700">Custom Wrapper Lenses (</tspan><tspan font-family="monospace">--mapper-file</tspan><tspan font-weight="700">):</tspan> Maps internal platform</text>
+    <text x="604" y="230" font-size="10.5" fill="#17283c">   SDK facades (e.g., <tspan font-family="monospace">platform.SecretStore.Read</tspan>) to cloud operations.</text>
+    <text x="604" y="252" font-size="10.5" fill="#17283c">3. <tspan font-weight="700">Tamper-Evident Lens Pinning (</tspan><tspan font-family="monospace">--mapper-sha256</tspan><tspan font-weight="700">):</tspan></text>
+    <text x="604" y="268" font-size="10.5" fill="#17283c">   • Local lens files hashed automatically and recorded in <tspan font-family="monospace">lens-file-sha256</tspan>.</text>
+    <text x="604" y="284" font-size="10.5" fill="#17283c">   • Remote HTTPS lenses fail closed without an explicit SHA-256 digest pin.</text>
+    <line x1="604" y1="298" x2="1054" y2="298" stroke="#1e4e68" stroke-width="1"/>
+    <text x="604" y="318" font-size="10.5" font-weight="700" fill="#164231">✓ Lens Gate 0 (cce lens verify):</text>
+    <text x="604" y="336" font-size="10" fill="#465a6e">Every PR to an organization lens runs against a golden fixture corpus and fails</text>
+    <text x="604" y="352" font-size="10" fill="#465a6e">closed if regressed_count &gt; 0, preserving verdict evidence artifacts on failure.</text>
+
+    <!-- QUADRANT 3: STRICT POLICY DERIVATION VS E-SBOM RECEIPTS -->
+    <rect x="30" y="408" width="520" height="322" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="424" width="370" height="26" rx="6" fill="#1e4e68"/>
+    <text x="233" y="442" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. STRICT POLICY DERIVATION (NEVER GUESS PERMISSIONS)</text>
+
+    <rect x="48" y="462" width="484" height="122" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="62" y="482" font-size="11.5" font-weight="700" fill="#1e4e68">Separating Evidence Inventory from Role Generation:</text>
+    <text x="62" y="502" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">esbom.json</tspan> &amp; <tspan font-family="monospace" font-weight="700">cce-access-request/v1</tspan>: Always emitted so reviewers see</text>
+    <text x="62" y="518" font-size="10.5" fill="#17283c">  every detected call site, including <tspan font-family="monospace">sdk_inferred</tspan> or custom-provider rows.</text>
+    <text x="62" y="538" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">gcp-iam.yaml</tspan> &amp; <tspan font-family="monospace" font-weight="700">azure-rbac.json</tspan>: Exported in <tspan font-weight="700">strict catalog mode</tspan></text>
+    <text x="62" y="554" font-size="10.5" fill="#17283c">  (never passes <tspan font-family="monospace">--allow-inferred</tspan>).</text>
+    <text x="62" y="572" font-size="10.5" font-weight="700" fill="#b43c3c">→ If even 1 operation needs an unverified guess, role export fails closed!</text>
+
+    <rect x="48" y="596" width="484" height="118" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="62" y="616" font-size="11.5" font-weight="700" fill="#164231">✓ Why Fail-Closed Role Derivation Matters in Supply Chains:</text>
+    <text x="62" y="636" font-size="10.5" fill="#17283c">• A partial role breaks production deploys; a guessed permission grants</text>
+    <text x="62" y="652" font-size="10.5" fill="#17283c">  unverified privilege or masks a mapper gap.</text>
+    <text x="62" y="670" font-size="10.5" fill="#17283c">• Empty <tspan font-family="monospace">gcp-iam-path</tspan> / <tspan font-family="monospace">azure-rbac-path</tspan> signals downstream IaC pipelines</text>
+    <text x="62" y="686" font-size="10.5" fill="#17283c">  to route the <tspan font-family="monospace">cce-access-request/v1</tspan> artifact to human security review.</text>
+
+    <!-- QUADRANT 4: CNCF TAG SECURITY ENTITLEMENT TRIAD -->
+    <rect x="570" y="408" width="520" height="322" rx="14" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <rect x="588" y="424" width="380" height="26" rx="6" fill="#1f6f50"/>
+    <text x="778" y="442" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. CNCF TAG SECURITY: THE THREE-PLANE ENTITLEMENT TRIAD</text>
+
+    <rect x="588" y="462" width="484" height="252" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="604" y="484" font-size="11.5" font-weight="700" fill="#164231">Reconciling Code Intent, Granted Policy, and Runtime Execution:</text>
+    <text x="604" y="506" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Plane A — Static E-SBOM (Code Intent):</tspan> Operations present in source AST</text>
+    <text x="604" y="522" font-size="10.5" fill="#17283c">  at commit <tspan font-family="monospace">SHA</tspan>, gated on every PR via <tspan font-family="monospace">stackgenhq/cce-action@v1</tspan>.</text>
+    <text x="604" y="544" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Plane B — Granted Policy (IaC / IAM / RBAC):</tspan> Permissions attached to the</text>
+    <text x="604" y="560" font-size="10.5" fill="#17283c">  workload identity (IRSA, Pod Identity, Workload Identity, Azure Managed ID).</text>
+    <text x="604" y="582" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Plane C — Runtime Audit (CloudTrail / GCP Audit / Azure Activity):</tspan></text>
+    <text x="604" y="598" font-size="10.5" fill="#17283c">  Operations actually invoked in production over an observation window.</text>
+    <line x1="604" y1="612" x2="1054" y2="612" stroke="#1f6f50" stroke-width="1"/>
+    <text x="604" y="632" font-size="10.5" font-weight="700" fill="#1e4e68">Continuous Drift Equations:</text>
+    <text x="604" y="652" font-size="10" font-family="monospace" fill="#7c2323">1. Granted Policy − Static E-SBOM &gt; 0  ⇒ Over-privileged IAM role (prune!)</text>
+    <text x="604" y="670" font-size="10" font-family="monospace" fill="#1e4e68">2. Static E-SBOM  − Runtime Audit &gt; 0  ⇒ Cold/failover paths or dead SDK code</text>
+    <text x="604" y="688" font-size="10" font-family="monospace" fill="#b43c3c">3. Runtime Audit  − Static E-SBOM &gt; 0  ⇒ Unmapped wrapper, dynamic call, or compromise!</text>
+  </g>
+</svg>

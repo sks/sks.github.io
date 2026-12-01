@@ -45,7 +45,7 @@
     <rect x="560" y="78" width="530" height="310" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
     <rect x="578" y="94" width="265" height="24" rx="6" fill="#1e4e68"/>
     <text x="710" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">MULTI-SIGNAL GO SEVERITY CLASSIFIER</text>
-    <text x="854" y="110" font-size="12" font-weight="700" fill="#1e4e68">tool/severity.go + pkg/toolwrap</text>
+    <text x="854" y="110" font-size="12" font-weight="700" fill="#1e4e68">In-Process Go Policy Enforcement Point</text>
 
     <rect x="578" y="130" width="236" height="72" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
     <text x="696" y="150" text-anchor="middle" font-size="12" font-weight="700">Signal A: Static + MCP Hints</text>

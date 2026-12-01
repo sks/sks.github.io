@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 750" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Organization Rulesets as Code in OpenTofu, the refs/heads/main* Wildcard Bug, and Automated Workflow Gates with zizmor</title>
+  <desc id="desc">Four-part GitHub organization security architecture codified in OpenTofu: (1) The refs/heads/main* OIDC branch-prefix wildcard bug that lets a branch named main-exploit assume production roles; (2) Organization-wide github_organization_ruleset enforcing squash-only, require_last_push_approval, CODEOWNERS, and required_workflows; (3) Replacing third-party owner/* action wildcards with explicit owner/action@* allowlists and default read GITHUB_TOKEN; and (4) Gating every .github/workflows/*.yml PR with zizmor static analysis.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="750" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">GitHub Organization Rulesets as Code, Action Allowlists &amp; zizmor Workflow Gates</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Codifying multi-org GitHub governance in OpenTofu — and fixing the refs/heads/main* OIDC wildcard bug that bypasses branch protection</text>
+
+    <!-- QUADRANT 1: THE REFS/HEADS/MAIN* WILDCARD BUG -->
+    <rect x="30" y="78" width="520" height="295" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="94" width="295" height="26" rx="6" fill="#b43c3c"/>
+    <text x="195" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. THE refs/heads/main* WILDCARD TRAP</text>
+
+    <rect x="48" y="132" width="484" height="106" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="152" font-size="11.5" font-weight="700" fill="#7c2323">✗ Why Trailing * on a Branch Name Breaks Branch Protection:</text>
+    <text x="62" y="172" font-size="10.5" font-family="monospace" fill="#7c2323">"StringLike": {</text>
+    <text x="62" y="188" font-size="10.5" font-family="monospace" fill="#b43c3c">  "token.actions.githubusercontent.com:sub": "repo:acme/app:ref:refs/heads/main*"</text>
+    <text x="62" y="204" font-size="10.5" font-family="monospace" fill="#7c2323">}</text>
+    <text x="62" y="224" font-size="10.5" fill="#17283c">• Author intended to match <tspan font-family="monospace">main</tspan> (or extra suffix claims).</text>
+
+    <rect x="48" y="250" width="484" height="108" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="62" y="270" font-size="11.5" font-weight="700" fill="#164231">✓ Why It's Fatal &amp; The Exact Fix:</text>
+    <text x="62" y="288" font-size="10.5" fill="#17283c">• <tspan font-family="monospace">refs/heads/main*</tspan> matches any unreviewed branch named <tspan font-family="monospace" font-weight="700" fill="#b43c3c">main-test</tspan> or <tspan font-family="monospace" font-weight="700" fill="#b43c3c">main2</tspan>!</text>
+    <text x="62" y="306" font-size="10.5" fill="#17283c">• Any contributor who can push a branch bypasses PR review on <tspan font-family="monospace">main</tspan>.</text>
+    <text x="62" y="324" font-size="10.5" font-weight="700" fill="#164231">• Fix: Use StringEquals (never StringLike with main*), or always terminate</text>
+    <text x="62" y="340" font-size="10" font-family="monospace" fill="#164231">  the branch segment with a colon: "repo:acme/app:ref:refs/heads/main:job_workflow_ref:…"</text>
+
+    <!-- QUADRANT 2: ORG-WIDE GITHUB_ORGANIZATION_RULESET -->
+    <rect x="570" y="78" width="520" height="295" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="588" y="94" width="320" height="26" rx="6" fill="#1e4e68"/>
+    <text x="748" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. ORG-WIDE RULESETS (OpenTofu)</text>
+
+    <rect x="588" y="132" width="484" height="226" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="604" y="154" font-size="12" font-weight="700" fill="#1e4e68">github_organization_ruleset.primary_default_branch (~DEFAULT_BRANCH)</text>
+    <text x="604" y="176" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">deletion = true</tspan> &amp; <tspan font-family="monospace" font-weight="700">non_fast_forward = true</tspan> (blocks force-push org-wide)</text>
+    <text x="604" y="196" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">allowed_merge_methods = ["squash"]</tspan> (clean linear audit history)</text>
+    <text x="604" y="216" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">require_last_push_approval = true</tspan> (author of last commit cannot self-approve!)</text>
+    <text x="604" y="236" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">dismiss_stale_reviews_on_push = true</tspan> &amp; <tspan font-family="monospace" font-weight="700">require_code_owner_review = true</tspan></text>
+    <text x="604" y="256" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">required_review_thread_resolution = true</tspan></text>
+    <text x="604" y="276" font-size="10.5" fill="#17283c">• <tspan font-family="monospace" font-weight="700">required_workflows</tspan> (<tspan font-family="monospace">do_not_enforce_on_create = true</tspan> so new repo bootstrap succeeds)</text>
+    <line x1="604" y1="292" x2="1054" y2="292" stroke="#1e4e68" stroke-width="1"/>
+    <text x="604" y="312" font-size="10.5" font-weight="700" fill="#164231">✓ Deduplication Lesson:</text>
+    <text x="604" y="330" font-size="10" fill="#465a6e">Import and align existing ClickOps org rulesets into a single authoritative</text>
+    <text x="604" y="346" font-size="10" fill="#465a6e">OpenTofu resource per GitHub organization; delete duplicate legacy rulesets.</text>
+
+    <!-- QUADRANT 3: EXPLICIT ACTION ALLOWLISTS & GITHUB_TOKEN DEFAULTS -->
+    <rect x="30" y="395" width="520" height="325" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="411" width="350" height="26" rx="6" fill="#1e4e68"/>
+    <text x="223" y="429" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. ACTION ALLOWLISTS (OpenTofu)</text>
+
+    <rect x="48" y="449" width="484" height="122" rx="8" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="469" font-size="11.5" font-weight="700" fill="#7c2323">✗ Why Third-Party "owner/*" Action Wildcards Are Dangerous:</text>
+    <text x="62" y="489" font-size="10.5" fill="#17283c">• Allowlisting <tspan font-family="monospace">some-vendor/*</tspan> trusts <tspan font-weight="700">every repository</tspan> in that vendor's</text>
+    <text x="62" y="505" font-size="10.5" fill="#17283c">  GitHub org — including unmaintained experimental repos or compromised</text>
+    <text x="62" y="521" font-size="10.5" fill="#17283c">  side projects.</text>
+    <text x="62" y="541" font-size="10.5" fill="#17283c">• Dormant actions from 4-year-old archived repos stay allowlisted forever</text>
+    <text x="62" y="557" font-size="10.5" fill="#17283c">  and run on deprecated Node 16/20 runtimes.</text>
+
+    <rect x="48" y="583" width="484" height="122" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="62" y="603" font-size="11.5" font-weight="700" fill="#164231">✓ Active-Repo Explicit Allowlist + Read-Only Default Token:</text>
+    <text x="62" y="623" font-size="10.5" fill="#17283c">1. Pin explicit <tspan font-family="monospace" font-weight="700" fill="#164231">owner/action@*</tspan> (or <tspan font-family="monospace">owner/monorepo/*@*</tspan>) patterns,</text>
+    <text x="62" y="639" font-size="10.5" fill="#17283c">   audited against repos with commits in the last 60 days.</text>
+    <text x="62" y="657" font-size="10.5" fill="#17283c">2. Replace unmaintained PR comment actions with native <tspan font-family="monospace">gh pr comment</tspan>.</text>
+    <text x="62" y="675" font-size="10.5" fill="#17283c">3. Enforce org-wide <tspan font-family="monospace" font-weight="700" fill="#164231">default_workflow_permissions = "read"</tspan> and</text>
+    <text x="62" y="691" font-size="10.5" fill="#17283c">   <tspan font-family="monospace" font-weight="700" fill="#164231">default_repository_permission = "read"</tspan>.</text>
+
+    <!-- QUADRANT 4: AUTOMATED ZIZMOR WORKFLOW SECURITY GATE -->
+    <rect x="570" y="395" width="520" height="325" rx="14" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <rect x="588" y="411" width="350" height="26" rx="6" fill="#1f6f50"/>
+    <text x="763" y="429" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. ZIZMOR CI GATE (workflow-security-gate.yml)</text>
+
+    <rect x="588" y="449" width="484" height="256" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="604" y="471" font-size="12" font-weight="700" fill="#164231">Static Analysis for GitHub Actions Workflows Before Merge</text>
+    <text x="604" y="493" font-size="10.5" fill="#17283c">Every PR touching <tspan font-family="monospace">.github/workflows/**</tspan> or <tspan font-family="monospace">.github/actions/**</tspan> must pass</text>
+    <text x="604" y="509" font-size="10.5" fill="#17283c"><tspan font-weight="700">CODEOWNERS</tspan> review + <tspan font-weight="700" fill="#164231">zizmor</tspan> static workflow security analysis:</text>
+
+    <rect x="604" y="523" width="452" height="114" rx="6" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.2"/>
+    <text x="618" y="543" font-size="10.5" font-weight="700" fill="#1e4e68">What zizmor Catches Automatically in CI:</text>
+    <text x="618" y="561" font-size="10" font-family="monospace" fill="#b43c3c">• template-injection: run: echo "${{ github.event.issue.title }}"</text>
+    <text x="618" y="577" font-size="10" font-family="monospace" fill="#b43c3c">• dangerous-triggers: pull_request_target + checkout of PR head</text>
+    <text x="618" y="593" font-size="10" font-family="monospace" fill="#b43c3c">• excessive-permissions: top-level write-all GITHUB_TOKEN</text>
+    <text x="618" y="609" font-size="10" font-family="monospace" fill="#b43c3c">• artipacked / cache-poisoning: persist-credentials: true leaks</text>
+    <text x="618" y="625" font-size="10" font-family="monospace" fill="#b43c3c">• impostor-commit / unpinned-uses: mutable third-party tags</text>
+
+    <text x="604" y="661" font-size="10.5" font-weight="700" fill="#1f6f50">→ Result: Workflow vulnerabilities fail the PR check before they can ever</text>
+    <text x="604" y="679" font-size="10.5" font-weight="700" fill="#1f6f50">   reach main or request an OIDC token from AWS, Azure, or GCP.</text>
+  </g>
+</svg>

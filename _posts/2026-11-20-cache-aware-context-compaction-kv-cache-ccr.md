@@ -89,7 +89,7 @@ Building on our earlier [prompt caching foundations](/blog/prompt-caching-ai-age
    - the final static system block, and
    - the latest committed turn boundary.
 3. **Freeze `Request.Tools` on cache-capable models; shrink only on local non-caching models.** Companion tools (`read_agent`, `write_agent`, `list_agents`, `tool_result_query`, `tool_result_retrieve`) are registered upfront when the session starts rather than toggled in and out mid-turn.
-4. **Prefix-stability hash telemetry (`pkg/contextusage/prefix_stability.go`).** Before each model call, the runtime hashes the three prefix segments and emits an OpenTelemetry counter whenever a turn diverges unexpectedly:
+4. **Prefix-stability hash telemetry.** Before each model call, hash the three prefix segments and emit an OpenTelemetry counter whenever a turn diverges unexpectedly:
 
 ```go
 type PrefixFingerprint struct {
@@ -177,7 +177,7 @@ A naive `output[:4000] + "\n...\n" + output[len(output)-4000:]` slice destroys t
 
 1. **`JSON` Tabular & Outlier Shaper:** When a tool returns a JSON array of 1,500 pod or metric objects, the shaper infers the field schema, keeps the first 3 and last 2 items, scans every element via `tidwall/gjson` to retain any element containing error signals (`status >= 400`, `error != ""`, `state == "CrashLoopBackOff"`, `ready == false`) plus the min/max outlier rows for numeric fields (`latency_ms`, `restart_count`, `memory_bytes`), and emits the `⟦ccr:<sha256>⟧` handle with the discovered JSON keys so the agent knows exact `gjson` paths it can query.
 2. **`Diff` Shaper:** Parses unified diffs into file deltas, collapses lockfiles and vendor directories to `go.sum (+142/-98 lines collapsed — use tool_result_retrieve to inspect)`, and keeps changed function headers and hunks intact.
-3. **`Search` Shaper:** Groups `path:line:match` ripgrep hits by file, ranks files by query-term density, displays the top matches per file, and tallies `[+18 more matches in pkg/reactree/ — query ⟦ccr:…⟧ with pattern]`.
+3. **`Search` Shaper:** Groups `path:line:match` ripgrep hits by file, ranks files by query-term density, displays the top matches per file, and tallies `[+18 more matches in internal/orchestrator/ — query ⟦ccr:…⟧ with pattern]`.
 4. **`Code` Shaper:** Keeps `package`, `import`, type definitions, function/method signatures, and any lines containing `TODO`, `FIXME`, `error`, or `panic`, while folding deep function bodies to `{ /* … 48 lines (lines 112–160) in ⟦ccr:…⟧ … */ }`.
 5. **`Log/CLI` Overlay + `result_focus` Steering:** Heavy read/fetch tools accept an optional middleware-stripped `result_focus` string argument. When the model passes `result_focus: "connection refused or TLS handshake timeout"`, the shaper runs an inline BM25 / substring pass while compacting the payload so the exact lines the model asked for are guaranteed to appear in the inline preview.
 

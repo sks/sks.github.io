@@ -46,11 +46,9 @@ With the default GitHub OIDC subject claim format, **nothing**.
 
 And once that workflow assumes the role, a second common "least-privilege" default—attaching AWS's managed `ReadOnlyAccess` policy to a CI diagnostics or compliance role—turns a read-only probe into a complete credential dump of every `.tfstate` file in the account.
 
-While auditing multi-account cloud and Infrastructure-as-Code (`IaC`) trust boundaries (the infrastructure side of our [coding-agent least-privilege work](/blog/coding-agent-least-privilege-cce/) and [Terraform policy management](/blog/manage-ai-agent-policies-terraform/)), we cataloged six recurring architectural gaps that determine whether a compromised CI token has a blast radius of zero or a blast radius of an entire cloud organization.
+Across multi-account cloud and Infrastructure-as-Code (`IaC`) environments (the infrastructure counterpart to [coding-agent least-privilege analysis](/blog/coding-agent-least-privilege-cce/) and [Terraform policy management](/blog/manage-ai-agent-policies-terraform/)), six recurring architectural gaps determine whether a compromised CI token has a blast radius of zero or a blast radius of an entire cloud organization.
 
-Here is the anatomy of those gaps and the exact, copy-pasteable blueprints that close them.
-
-*Note: All account numbers, organization names, repository names, and role identifiers in this post are generalized placeholders.*
+Here is the anatomy of those gaps and the copy-pasteable blueprints that close them.
 
 **Key takeaways**
 
@@ -239,7 +237,7 @@ With `encryption { state { enforced = true } }`, the `.tfstate` object sitting i
 
 ## Pillar 3: Eliminating Self-Escalating CI Roles, Static IAM Keys, and Shared EKS `system:masters`
 
-During our multi-account audit, three additional privilege-escalation patterns appeared repeatedly across sandbox, staging, and production accounts:
+Three additional privilege-escalation patterns appear frequently across sandbox, staging, and production AWS accounts:
 
 ### 1. The Self-Escalating CI Role (`iam:PutRolePolicy` on Self)
 It is surprisingly common for an IaC role that manages application IAM roles to be granted:

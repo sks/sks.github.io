@@ -20,13 +20,11 @@ faqs:
     answer: "gocloud.dev/secrets is a great fit when you need to encrypt or decrypt a small static configuration file or single blob (< 4 KB) at application startup using a single cloud key URL scheme, where per-row identity binding and high-QPS row reads do not apply."
 ---
 
-During a code review for a multi-cloud credential vault in Go—a service that stores thousands of encrypted tenant credentials in PostgreSQL backed by AWS Key Management Service (`KMS`), Azure Key Vault, or Google Cloud KMS—a natural question came up:
+When building a multi-cloud credential vault in Go—a service that stores encrypted tenant credentials in PostgreSQL backed by AWS Key Management Service (`KMS`), Azure Key Vault, or Google Cloud KMS—a natural architectural question comes up:
 
-> *"Why are we writing a 300-line `KeyProvider` and AES-256-GCM envelope sealer? Go Cloud Development Kit (`gocloud.dev/secrets`) already supports AWS KMS, Azure Key Vault, and GCP KMS behind one `secrets.Keeper` interface. Can't we just piggyback on `gocloud.dev`?"*
+> *"Why write a custom `KeyProvider` and AES-256-GCM envelope sealer? Go Cloud Development Kit (`gocloud.dev/secrets`) already supports AWS KMS, Azure Key Vault, and GCP KMS behind one `secrets.Keeper` interface. Can we just use `gocloud.dev`?"*
 
-We love deleting custom code in favor of standard open-source libraries ([as we did with `mvdan.cc/sh` and `tidwall/gjson`](/blog/cache-aware-context-compaction-kv-cache-ccr/)). So instead of guessing, we opened the `gocloud.dev@v0.40.0/secrets` source tree (`driver/driver.go`, `awskms/kms.go`, `azurekeyvault/akv.go`, and `gcpkms/kms.go`) and evaluated it line by line against our vault's security requirements.
-
-The verdict was unambiguous: **using `gocloud.dev/secrets` (`Keeper`) for row-level database secret storage would silently strip per-row cryptographic binding (allowing cross-row ciphertext copy attacks), break on any credential payload larger than `4 KB`, and make zero-downtime dual-format migrations unsafe.**
+Inspecting the `gocloud.dev@v0.40.0/secrets` source tree (`driver/driver.go`, `awskms/kms.go`, `azurekeyvault/akv.go`, and `gcpkms/kms.go`) line by line reveals a critical distinction: **`gocloud.dev/secrets` (`Keeper`) is built for whole-file or small-blob encryption, not row-level database secret storage. Using it for database rows strips per-row cryptographic binding (allowing cross-row ciphertext copy attacks), fails on any credential payload larger than `4 KB`, and makes zero-downtime dual-format migrations unsafe.**
 
 If you are building credential storage, multi-tenant token vaults, or encrypted database columns in Go, here is what `gocloud.dev/secrets` actually does under the hood, why whole-payload encryption is the wrong primitive for database rows, and the exact Go architecture (`KeyProvider` + per-row `Binding` + local AES-256-GCM) that gets multi-cloud envelope encryption right.
 
@@ -180,17 +178,7 @@ At startup:
 
 ---
 
-## Bonus Hygiene Lesson: Delete Dead Scaffolding Holding Hardcoded Keys
+## Summary: Picking the Right Go Encryption Primitive
 
-One final real-world footnote from the audit that triggered this post: the reason an engineer thought our repository *"already used `gocloud.dev/secrets`"* was a 10-line function in an adjacent binary's `main.go` left over from a three-year-old prototype:
-
-```go
-// DEAD SCAFFOLDING: opened a hardcoded localsecrets base64key:// at startup and immediately closed it!
-randomKeyKeeper, err := cdksecrets.OpenKeeper(ctx, serverOption.SecretsURL)
-if err != nil {
-	return nil, err
-}
-return func() { _ = randomKeyKeeper.Close() }, nil
-```
-
-That `randomKeyKeeper` was never called anywhere in the codebase—yet because `serverOption.SecretsURL` defaulted to a hardcoded `base64key://...` literal for local dev, it tripped every static secret scanner and misled developers into thinking `gocloud.dev/secrets` was our production encryption standard. We deleted the dead scaffolding and documented the `KeyProvider` contract in its place.
+- Use **`gocloud.dev/secrets` (`driver.Keeper`)** when you need to encrypt or decrypt a small static configuration file (`< 4 KB`) at CLI or service startup using a single key URL, where row-level identity binding does not apply.
+- Use a **Per-Row DEK + AES-256-GCM AAD Envelope Sealer (`KeyProvider`)** whenever you store multi-tenant secrets, OAuth tokens, or credentials in database rows—where cross-row substitution resistance, `> 4 KB` payload support, CloudTrail row attribution, and high-fidelity error classification are non-negotiable.

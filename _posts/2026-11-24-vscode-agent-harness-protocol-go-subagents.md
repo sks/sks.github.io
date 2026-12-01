@@ -34,11 +34,11 @@ When we wired the **Aiden Go agent runtime** (built on [`trpc-agent-go`](https:/
 4. **A rigid split between `Plan` mode and `Simple` mode:** Planners couldn't run a single `grep` without spawning a child agent; simple workers couldn't delegate a parallel test sweep.
 5. **Workspace collisions on parallel edits:** Two background coding subagents editing the same repository stepped on each other's uncommitted working tree.
 
-Here is how we closed all five gaps in Go—starting with a clean implementation of Microsoft's **[Agent Host Protocol (`AHP`)](https://microsoft.github.io/agent-host-protocol/)** (`pkg/ahp`) and culminating in **typed subagent archetypes**, **stateful `running → idle` multi-turn subagents**, **per-session SQLite Todo DAGs**, and **Git worktree isolation**.
+Here is how to close all five gaps in Go—starting with a clean implementation of Microsoft's **[Agent Host Protocol (`AHP`)](https://microsoft.github.io/agent-host-protocol/)** and culminating in **typed subagent archetypes**, **stateful `running → idle` multi-turn subagents**, **per-session SQLite Todo DAGs**, and **Git worktree isolation**.
 
 **Key takeaways**
 
-- **Speak the editor's native wire protocol.** Implementing the JSON-RPC 2.0 Agent Host Protocol (`AHP`) over `stdio` and WebSocket (`/ahp?tkn=...`) lets VS Code connect directly to a Go binary (`aiden-harness ahp`) with version negotiation, reconnect action replay, live subagent child chats, and native HITL approval cards.
+- **Speak the editor's native wire protocol.** Implementing the JSON-RPC 2.0 Agent Host Protocol (`AHP`) over `stdio` and WebSocket (`/ahp?tkn=...`) lets VS Code connect directly to a Go binary (`agent-harness ahp`) with version negotiation, reconnect action replay, live subagent child chats, and native HITL approval cards.
 - **Test the wire protocol deterministically without LLM keys.** A `--stub-expert` mode lets `go test -race` verify the entire JSON-RPC handshake, streaming turn lifecycle, cancellation, reconnect replay, and HITL confirmation in milliseconds in CI.
 - **Replace free-form `tool_names` with typed Subagent Archetypes (`agent_type`).** Pre-validated archetypes (`explore`, `task`, `general-purpose`, `code-review`, `security-review`) enforce read-only tool surfaces and route lightweight vs. frontier models automatically.
 - **Keep subagents alive in an `idle` state for multi-turn follow-ups.** Retaining the child's `session.Service` after Turn 0 lets the parent wake it with `write_agent` and fetch only new turns with `read_agent(since_turn=1)`.
@@ -50,7 +50,7 @@ Here is how we closed all five gaps in Go—starting with a clean implementation
 
 ---
 
-## 1. Implementing the Agent Host Protocol (`AHP`) in Go (`pkg/ahp`)
+## 1. Implementing the Agent Host Protocol (`AHP`) in Go
 
 VS Code's Agent Host uses an open JSON-RPC 2.0 specification—the **[Agent Host Protocol (`AHP`)](https://microsoft.github.io/agent-host-protocol/)**—to communicate with agent harnesses like Copilot, Claude, and Codex. Instead of maintaining a custom VS Code extension UI, any binary that speaks AHP over `stdio` or WebSocket can mount directly into VS Code via two settings:
 
@@ -59,7 +59,7 @@ VS Code's Agent Host uses an open JSON-RPC 2.0 specification—the **[Agent Host
   "chat.agentHost.enabled": true,
   "chat.remoteAgentHosts": [
     {
-      "name": "aiden-go-harness",
+      "name": "go-agent-harness",
       "address": "ws://127.0.0.1:18080/ahp?tkn=local-dev-secret"
     }
   ]
@@ -71,28 +71,28 @@ VS Code's Agent Host uses an open JSON-RPC 2.0 specification—the **[Agent Host
 Unlike request/response REST APIs, AHP organizes state around **versioned, replayable channels**:
 
 1. **Root & Session Control (`initialize`, `createSession`, `listSessions`, `subscribe`, `reconnect`):**
-   - When VS Code connects (passing `Authorization: Bearer`, `X-Secret-Key`, or the `?tkn=` query parameter VS Code uses on WebSocket dials), it offers its supported protocol versions (`["1.2.0", "1.0.0", "0.10.0", "0.9.0"]`). Our server negotiates `1.2.0` (or returns JSON-RPC `-32005` on unsupported versions).
-   - Every state change on a subscribed channel (`session` or `chat`) is emitted as a monotonic sequenced action. If the WebSocket drops and VS Code calls `reconnect` with its last seen sequence number, `pkg/ahp` replays the exact missed actions from its ring buffer.
+   - When VS Code connects (passing `Authorization: Bearer`, `X-Secret-Key`, or the `?tkn=` query parameter VS Code uses on WebSocket dials), it offers its supported protocol versions (`["1.2.0", "1.0.0", "0.10.0", "0.9.0"]`). The server negotiates `1.2.0` (or returns JSON-RPC `-32005` on unsupported versions).
+   - Every state change on a subscribed channel (`session` or `chat`) is emitted as a monotonic sequenced action. If the WebSocket drops and VS Code calls `reconnect` with its last seen sequence number, the AHP server replays the exact missed actions from its ring buffer.
 2. **Translating Internal `AG-UI` Events into AHP Actions:**
-   - Inside our Go runtime, agents emit typed `AG-UI` stream events. The `pkg/ahp` adapter translates those events on the fly into AHP `dispatchAction` frames:
+   - Inside the Go runtime, agents emit typed `AG-UI` stream events. The AHP adapter translates those events on the fly into AHP `dispatchAction` frames:
      - Streaming markdown deltas,
      - Reasoning blocks with **producer-measured elapsed timing** (so VS Code renders *"Thought for 3.4s"* accurately),
      - Tool call lifecycle transitions (`running` → `completed` / `error`), and
      - Live child subagent chat streams (`ahp-chat:/<subagent-uuid>`), so clicking a subagent pill in VS Code opens the child's real-time streaming transcript rather than a static placeholder.
 3. **Bridging Native HITL Tool Approvals (`chat/toolCallConfirmed`):**
-   - When our [5-Tier AST Severity Gate](/blog/ast-shell-severity-five-tier-tool-approvals-go/) pauses a tool call for human approval, the runtime emits a `ToolApprovalRequestMsg`.
-   - `pkg/ahp` maps that pause directly to AHP's `pending-confirmation` tool state and raises `session/inputNeededSet` on the session channel.
-   - When the engineer clicks **Allow** or **Deny** in VS Code, the client dispatches `chat/toolCallConfirmed`, which resolves the real in-process `hitl.ApprovalStore` channel and unblocks (or aborts) the waiting Go goroutine.
+   - When the [5-Tier AST Severity Gate](/blog/ast-shell-severity-five-tier-tool-approvals-go/) pauses a tool call for human approval, the runtime emits a `ToolApprovalRequestMsg`.
+   - The AHP server maps that pause directly to AHP's `pending-confirmation` tool state and raises `session/inputNeededSet` on the session channel.
+   - When the engineer clicks **Allow** or **Deny** in VS Code, the client dispatches `chat/toolCallConfirmed`, which resolves the in-process `hitl.ApprovalStore` channel and unblocks (or aborts) the waiting Go goroutine.
 
 ```mermaid
 sequenceDiagram
     participant VSC as VS Code Agent Host
-    participant AHP as Go AHP Server (pkg/ahp)
+    participant AHP as Go AHP Server
     participant EXP as Go Runtime (ReAcTree)
     participant HITL as hitl.ApprovalStore
 
     VSC->>AHP: initialize(versions: ["1.2.0", "1.0.0"])
-    AHP-->>VSC: result(version: "1.2.0", serverInfo: "aiden-runtime")
+    AHP-->>VSC: result(version: "1.2.0", serverInfo: "go-agent-harness")
     VSC->>AHP: createSession + subscribe(ahp-chat:/root)
     VSC->>AHP: dispatchAction(chat/turnStarted, prompt)
     AHP->>EXP: StartTurn(ctx, prompt)
@@ -128,7 +128,7 @@ In production traces, asking the parent LLM to construct `tool_names` and `model
 - **Accidental write leakage:** The parent passed `"run_shell"` to a read-only exploration subagent.
 - **Model tier waste:** The parent defaulted to `"reasoning"` (our most expensive frontier model) for a subagent whose only job was running `golangci-lint` and reporting the exit code.
 
-Adopting the Copilot harness pattern, we added **`agent_type` archetypes** (`pkg/reactree/agent_archetypes.go`) plus custom `.agents/*.md` frontmatter profiles:
+Adopting the Copilot harness pattern, define **`agent_type` archetypes** plus custom `.agents/*.md` frontmatter profiles:
 
 | Archetype (`agent_type`) | Enforced Tool Surface | Automatic Model Routing | Default Isolation & Purpose |
 |---|---|---|---|
@@ -148,7 +148,7 @@ The second multi-agent tax we found in our [multi-agent handoff traces](/blog/mu
 
 Previously, when a background `explore` subagent finished Turn 0, its runner closed and garbage-collected its `session.Service`. Ten seconds later, when the parent planner realized it needed to check one extra struct in the package the child had just explored, it had to spawn a brand-new subagent that started cold.
 
-We evolved `backgroundRegistry` (`pkg/reactree/background_registry.go`) from a one-shot process table into a **stateful multi-turn state machine**:
+Evolve the background subagent registry from a one-shot process table into a **stateful multi-turn state machine**:
 
 $$\texttt{running (Turn 0)} \;\xrightarrow{\text{turn completes}}\; \texttt{idle (session + KV retained)} \;\xrightarrow{\texttt{write\_agent(agent\_id, msg)}}\; \texttt{running (Turn 1)}$$
 
@@ -165,10 +165,10 @@ $$\texttt{running (Turn 0)} \;\xrightarrow{\text{turn completes}}\; \texttt{idle
 
 Earlier we benchmarked [Simple mode vs. Plan mode](/blog/simple-vs-plan-when-to-use-which/) and [Hybrid Plan where a smart planner delegates digs](/blog/hybrid-plan-smart-planner-generate-digs/). In practice, forcing an orchestrator to choose before Turn 1 between *"never call a direct tool"* (`Plan`) and *"never spawn a subagent"* (`Simple`) created friction on medium-sized engineering tasks.
 
-We unified them into **`ExecutionModeHybrid`** paired with a **per-session operational SQLite database** (`pkg/tools/sqltool/session_sql.go`):
+We unified them into **`ExecutionModeHybrid`** paired with a **per-session operational SQLite database**:
 
 - **The 5-Call Direct Rule:** If a trace is contiguous and takes five or fewer direct tool calls (`grep` → `view` → `edit` → `go test`), the root agent executes it directly with zero subagent orchestration tax.
-- **Session SQLite `todos` and `todo_deps` DAG:** Every session gets an isolated SQLite database pre-seeded with `todos` (`id`, `title`, `description`, `status: pending|in_progress|done|blocked`) and `todo_deps` (`todo_id`, `depends_on`). Instead of tracking work in fragile markdown checkboxes that drift during long sessions, both the agent and our Go `FleetScheduler` query ready workstreams directly with SQL:
+- **Session SQLite `todos` and `todo_deps` DAG:** Every session gets an isolated SQLite database pre-seeded with `todos` (`id`, `title`, `description`, `status: pending|in_progress|done|blocked`) and `todo_deps` (`todo_id`, `depends_on`). Instead of tracking work in fragile markdown checkboxes that drift during long sessions, both the agent and the Go `FleetScheduler` query ready workstreams directly with SQL:
 
 ```sql
 SELECT t.id, t.title, t.description
@@ -181,16 +181,16 @@ WHERE t.status = 'pending'
   );
 ```
 
-- **Parallel `/fleet` Fan-Out + Git Worktree Isolation (`worktree: true`):** When `exit_plan_mode` is approved for parallel execution, `FleetScheduler` reads every unblocked todo from SQLite and fans them out across background `general-purpose` subagents. When multiple subagents need to edit code concurrently, `pkg/reactree/worktree_isolation.go` provisions `.worktrees/<agent-id>` via `git worktree add`, binding each child's file and shell tools to its own isolated working tree until its tests pass and the changeset is merged.
+- **Parallel `/fleet` Fan-Out + Git Worktree Isolation (`worktree: true`):** When `exit_plan_mode` is approved for parallel execution, `FleetScheduler` reads every unblocked todo from SQLite and fans them out across background `general-purpose` subagents. When multiple subagents need to edit code concurrently, the worktree manager provisions `.worktrees/<agent-id>` via `git worktree add`, binding each child's file and shell tools to its own isolated working tree until its tests pass and the changeset is merged.
 
 ---
 
 ## 5. Async Shell Sessions (`initial_wait` Auto-Backgrounding) and Verified `task_complete`
 
-To round out the harness, we closed two daily ergonomics paper cuts:
+To round out the harness, close two daily ergonomics paper cuts:
 
-1. **Shell Commands That Don't Hang the Turn (`pkg/tools/unix/shell_manager.go`):** A single blocking `run_shell` tool forces an awful choice on long builds or dev servers: either set a short timeout and kill valid builds, or block the agent for 10 minutes with zero output. Our upgraded `bash` manager tracks every process by `shellId` (streamed live to `ahp-terminal:/<shellId>` in VS Code), supports `initial_wait` (wait synchronously for $N$ seconds; if still running, automatically move to the background and notify on completion), `mode: "async"`, and `detach: true` for long-lived preview servers—paired with `read_bash`, `stop_bash`, and `list_bash`.
-2. **Verified `task_complete` Gate (`pkg/tools/artifacts/task_complete.go`):** As we argued in [Is the Task Actually Done?](/blog/is-the-task-actually-done/), an agent should not be allowed to end its turn simply by printing *"I have completed the changes."* Calling `task_complete` runs a deterministic check against the session state: it rejects completion if any current-request row in SQLite `todos` is still `pending` or `in_progress`, if a background subagent is still `running`, or if a required verification gate has not recorded a passing receipt.
+1. **Shell Commands That Don't Hang the Turn:** A single blocking `run_shell` tool forces an awful choice on long builds or dev servers: either set a short timeout and kill valid builds, or block the agent for 10 minutes with zero output. An upgraded `bash` session manager tracks every process by `shellId` (streamed live to `ahp-terminal:/<shellId>` in VS Code), supports `initial_wait` (wait synchronously for $N$ seconds; if still running, automatically move to the background and notify on completion), `mode: "async"`, and `detach: true` for long-lived preview servers—paired with `read_bash`, `stop_bash`, and `list_bash`.
+2. **Verified `task_complete` Gate:** As argued in [Is the Task Actually Done?](/blog/is-the-task-actually-done/), an agent should not be allowed to end its turn simply by printing *"I have completed the changes."* Calling `task_complete` runs a deterministic check against the session state: it rejects completion if any current-request row in SQLite `todos` is still `pending` or `in_progress`, if a background subagent is still `running`, or if a required verification gate has not recorded a passing receipt.
 
 ---
 
