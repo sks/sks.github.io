@@ -1,24 +1,73 @@
 ---
 layout: post
-title: "CNCF TAG Security Whitepaper Proposal: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)"
+title: "CNCF TAG Security and Compliance Initiative & Whitepaper Proposal: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)"
 date: 2026-11-30 20:30:00 -0800
-description: "Standalone normative whitepaper draft for CNCF TAG Security (github.com/cncf/tag-security) defining Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) across the Cloud Native Security Whitepaper v2 lifecycle (Develop, Distribute, Deploy, Runtime), Software Supply Chain Best Practices v2 (SSCBPv2) stages, and NIST SSDF v1.1 (SP 800-218)."
+description: "Standalone cncf/toc Initiative proposal (.github/ISSUE_TEMPLATE/initiative.yml) and 10-page whitepaper draft for CNCF TAG Security and Compliance (cncf/toc/tags/tag-security-and-compliance), aligned with OpenSSF Gemara (cncf/toc#1910), the Cloud Native AI Security Whitepaper on AI Agents (cncf/toc#1942), and Supply Chain Insights (cncf/toc#1709)."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
-tags: [cncf, security, sbom, supply-chain, iam, ai-agents, whitepaper, nist-ssdf]
+tags: [cncf, security, sbom, supply-chain, iam, ai-agents, whitepaper, nist-ssdf, gemara]
 permalink: /blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/
 faqs:
-  - question: "Which CNCF TAG Security publications does this whitepaper section extend?"
-    answer: "This specification is formatted as a proposed extension to the CNCF Cloud Native Security Whitepaper v2 (Develop, Distribute, Deploy, Runtime) and Software Supply Chain Best Practices v2 (SSCBPv2: Source Code, Materials, Build Pipelines, Artifacts, Deployments and Distribution), adhering to the CNCF TAG Security Authoring Guidelines and Standards."
-  - question: "What is the normative definition of a Static Code-to-Cloud Entitlement SBOM (E-SBOM)?"
-    answer: "A Static Code-to-Cloud E-SBOM is a commit-bound supply chain metadata artifact that inventories the external Cloud API operations statically referenced in a workload's source-code abstract syntax tree (AST), recording normalized (provider, resource, operation) tuples, exact source file and line coordinates, call signatures, and mapping provenance (catalog_mapped, custom_lens with SHA-256 digest, or sdk_inferred)."
-  - question: "How does this whitepaper map E-SBOM controls to NIST SSDF v1.1 (SP 800-218)?"
-    answer: "Appendix A (Table 5) maps E-SBOM controls across the four CNSWP v2 lifecycle phases to NIST SP 800-218 tasks: Develop / Source Code & Materials (PO.3.1–PO.5.1, PW.1.1, PW.4.1, PW.4.4, PW.6.1, PW.7.1–PW.7.2), Distribute / Build & Artifacts (PS.1.1–PS.3.2, PW.6.2), Deploy / Pre-Flight Checks (PW.1.2, PW.9.1–PW.9.2, PS.2.1), and Runtime / Continuous Reconciliation (RV.1.1–RV.1.2, RV.3.3)."
+  - question: "Where do CNCF Security whitepaper and initiative proposals live now that github.com/cncf/tag-security is archived?"
+    answer: "Following the CNCF Technical Oversight Committee (TOC) TAG restructuring, github.com/cncf/tag-security was archived and reorganized into TAG Security and Compliance inside github.com/cncf/toc under tags/tag-security-and-compliance/. New whitepapers and specifications are proposed as time-bound Initiatives via the cncf/toc initiative.yml issue template (labeled kind/initiative and tag/security-and-compliance) and tracked on the CNCF Initiative Progress Tracking Board (orgs/cncf/projects/65)."
+  - question: "Which active cncf/toc initiatives does this Static Code-to-Cloud E-SBOM proposal integrate with?"
+    answer: "It directly complements four active cncf/toc initiatives: (1) cncf/toc#1942 (Cloud Native AI Security Whitepaper - AI Agents), (2) cncf/toc#1910 (Cloud Native Security Controls Catalog Refresh using OpenSSF Gemara machine-readable Layer 2/3 YAML controls), (3) cncf/toc#1709 (CNCF Software Supply Chain Insights, which found in April 2026 that rebuilding supply-chain metadata directly from project source trees is far more reliable than relying on inconsistent project-published package SBOMs), and (4) cncf/toc#1797 (Specification for Declaring Application Integration Dependencies under TAG Developer Experience)."
+  - question: "How does this whitepaper map E-SBOM controls to OpenSSF Gemara and NIST SSDF v1.1 (SP 800-218)?"
+    answer: "Appendix A provides an OpenSSF Gemara-compatible (gemara.openssf.org) Threat, Control Objective, and Automated Assessment Requirement catalog aligned with cncf/toc#1910, and Appendix B (Table 5) maps each control across the four Cloud Native Security Whitepaper v2 lifecycle phases to NIST SP 800-218 tasks."
 ---
 
-> **Editorial Note:** This document is the standalone, formal whitepaper specification prepared for submission to **[CNCF TAG Security (`github.com/cncf/tag-security`)](https://github.com/cncf/tag-security)** under the *AI Agent Security / Software Supply Chain & Cloud Entitlements* track. For the candid engineering backstory, practical trade-offs, and live GitHub Actions walkthrough, read the companion blog post: **[Why We Proposed Static Code-to-Cloud Entitlement SBOMs to CNCF TAG Security (And Where Static Analysis Stops)](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)**.
+> **Editorial Note (Updated for the `cncf/toc` TAG Reboot):** Because [`github.com/cncf/tag-security`](https://github.com/cncf/tag-security) is now archived, all CNCF security whitepapers and standards work run through **[`TAG Security and Compliance` inside `github.com/cncf/toc` (`tags/tag-security-and-compliance/`)](https://github.com/cncf/toc/tree/main/tags/tag-security-and-compliance)** as time-bound **Initiatives** (`.github/ISSUE_TEMPLATE/initiative.yml`).
 >
+> This document contains two ready-to-submit deliverables:
+> 1. **Part 0:** The exact **`cncf/toc` Initiative Request Form (`[Initiative]: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)`)** ready to file in [`github.com/cncf/toc/issues/new?template=initiative.yml`](https://github.com/cncf/toc/issues/new?template=initiative.yml) (or contribute as a subsection to [`cncf/toc#1942` — *Cloud Native AI Security Whitepaper - AI Agents*](https://github.com/cncf/toc/issues/1942) and [`cncf/toc#1910` — *Cloud Native Security Controls Catalog Refresh*](https://github.com/cncf/toc/issues/1910)).
+> 2. **Parts 1–3 & Appendices:** The focused, 10-page whitepaper specification (following the TOC's recommendation in [`cncf/toc#1718`](https://github.com/cncf/toc/issues/1718) / [`#1942`](https://github.com/cncf/toc/issues/1942) to keep whitepaper deliverables to 10–12 actionable pages), including an **[OpenSSF Gemara](https://gemara.openssf.org/)** control catalog mapping.
+>
+> For the candid engineering backstory and trade-offs, read the companion blog post: **[Why We Proposed Static Code-to-Cloud Entitlement SBOMs to CNCF TAG Security and Compliance (And Where Static Analysis Stops)](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)**.
 > - **Raw Submission Markdown:** [`WHITEPAPER-CNCF-TAG-SECURITY-ESBOM.md`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/WHITEPAPER-CNCF-TAG-SECURITY-ESBOM.md)
 > - **Reference Implementation Repository:** [`github.com/Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)
+
+---
+
+## Part 0: `cncf/toc` Initiative Request Form (`.github/ISSUE_TEMPLATE/initiative.yml`)
+
+The fields below match the exact schema of [`cncf/toc/.github/ISSUE_TEMPLATE/initiative.yml`](https://github.com/cncf/toc/blob/main/.github/ISSUE_TEMPLATE/initiative.yml) and the milestone layout of [`tags/tag-security-and-compliance/initiatives/`](https://github.com/cncf/toc/tree/main/tags/tag-security-and-compliance/initiatives).
+
+### Name
+`Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for Cloud Native & AI Agent Workloads`
+
+### Short description
+Define a vendor-neutral specification, OpenSSF Gemara control objectives, and reference CI pipeline for extracting source-code Cloud API call sites into verifiable Entitlement SBOMs (E-SBOMs) and reconciling them against granted IAM roles and runtime audit logs.
+
+### Responsible group
+- `TAG Security and Compliance`
+- `TAG Developer Experience` (coordinating with [`cncf/toc#1797`](https://github.com/cncf/toc/issues/1797) and [`cncf/toc#2162`](https://github.com/cncf/toc/issues/2162))
+
+### Does the initiative belong to a subproject?
+`No` (Coordinates directly with the TOC **AI** Subproject whitepaper [`cncf/toc#1942`](https://github.com/cncf/toc/issues/1942), the **Cloud Native Security Controls Refresh** initiative [`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910), and **Software Supply Chain Insights** [`cncf/toc#1709`](https://github.com/cncf/toc/issues/1709)).
+
+### Primary contact
+Sabith K S (`@sks`, `sks@stackgen.com`)
+
+### Initiative description
+As documented in the April 2026 findings of the **CNCF Software Supply Chain Insights** initiative ([`cncf/toc#1709`](https://github.com/cncf/toc/issues/1709)), project-published package SBOMs (SPDX, CycloneDX) are inconsistent across repositories and operate solely at package-manifest granularity. Furthermore, in AI-assisted and agentic development ([`cncf/toc#1942`](https://github.com/cncf/toc/issues/1942), [`cncf/toc#2162`](https://github.com/cncf/toc/issues/2162)), contributors and coding agents frequently introduce new high-privilege cloud SDK calls (`secretsmanager:GetSecretValue`, `sts:AssumeRole`, `kms:Decrypt`) using pre-existing SDK dependencies (`aws-sdk-go-v2`, `boto3`, `@azure/storage-blob`, `google-cloud-storage`), producing **zero diff** in package SBOMs while expanding the workload's cloud privilege perimeter.
+
+This time-bound initiative delivers:
+1. A focused (10-page) whitepaper and JSON schema specification for **Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)** and commit-pinned access receipts (`cce-access-request/v1`).
+2. **OpenSSF Gemara-compatible** ([`gemara.openssf.org`](https://gemara.openssf.org/)) Layer 2/3 threats, control objectives, and automated assessment requirements for integration into the **Cloud Native Security Controls Refresh** ([`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910)).
+3. A runnable, vendor-neutral reference implementation ([`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)) demonstrating pull-request Cloud API diffing, SHA-256-pinned wrapper lenses, Gate 0 fixture regression verification, and Three-Plane reconciliation (**Plane A: Static E-SBOM** vs. **Plane B: Granted IaC Policy** vs. **Plane C: Runtime Cloud Audit Logs**).
+
+### Planned Milestones (for `tags/tag-security-and-compliance/initiatives/static-code-to-cloud-esbom/README.md`)
+
+| **Checkpoint** | **Activity Description** |
+|:---|:---|
+| **1.1** | Publish the 10-page *Static Code-to-Cloud E-SBOM* specification and Three-Plane Verification Triad for review by `TAG Security and Compliance` and [`cncf/toc#1942`](https://github.com/cncf/toc/issues/1942) (AI Agents Security Whitepaper). |
+| **1.2** | Align the call-site E-SBOM schema with [`cncf/toc#1797`](https://github.com/cncf/toc/issues/1797) (*Specification for Declaring Application Integration Dependencies*) and [`cncf/toc#1709`](https://github.com/cncf/toc/issues/1709) (*Software Supply Chain Insights*). |
+| **2.1** | Author [OpenSSF Gemara](https://gemara.openssf.org/) Layer 2/3 YAML control objectives and assessment requirements (`CNSC-ESBOM-01` through `CNSC-ESBOM-05`) for [`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910). |
+| **2.2** | Validate reference CI workflows and Three-Plane drift reconciliation against public cloud-native repositories ([`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)). |
+
+### Deliverable(s) or exit criteria
+- Merged initiative folder `tags/tag-security-and-compliance/initiatives/static-code-to-cloud-esbom/` in `github.com/cncf/toc`.
+- Reviewed 10-page whitepaper and OpenSSF Gemara YAML control catalog (`CNSC-ESBOM-01`–`05`) cross-linked with [`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910) and [`cncf/toc#1942`](https://github.com/cncf/toc/issues/1942).
+- Public reference repository ([`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)) demonstrating reproducible CI verification.
 
 ---
 
@@ -256,26 +305,105 @@ In the `Runtime` phase, correlate production cloud audit telemetry (AWS CloudTra
 
 ---
 
-## Appendix A: NIST SSDF v1.1 (SP 800-218) Mapping
+## Appendix A: OpenSSF Gemara Control Objectives (`cncf/toc#1910` Alignment)
+
+Under the **Cloud Native Security Controls Refresh** initiative ([`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910), [`tags/tag-security-and-compliance/initiatives/cloud-native-security-controls-catalog`](https://github.com/cncf/toc/tree/main/tags/tag-security-and-compliance/initiatives/cloud-native-security-controls-catalog)), CNCF TAG Security and Compliance is converting narrative security guidance into machine-readable **[OpenSSF Gemara (`gemara.openssf.org`)](https://gemara.openssf.org/)** Layer 2/3 YAML control catalogs (mapping *Capabilities* → *Threats* → *Control Objectives* → *Assessment Requirements*). The YAML block below defines the five Gemara-compatible E-SBOM control objectives ready for inclusion in the refreshed catalog:
+
+```yaml
+# OpenSSF Gemara-compatible Control Catalog Excerpt (for cncf/toc#1910)
+catalog:
+  id: CNSC-ESBOM
+  title: Static Code-to-Cloud Entitlement SBOM (E-SBOM) Controls
+  responsible_group: CNCF TAG Security and Compliance (cncf/toc)
+  threats:
+    - id: THREAT-ESBOM-01
+      title: Silent Cloud Privilege Expansion Inside Existing SDK Dependencies
+      description: >-
+        A commit or AI coding agent introduces new privileged Cloud API calls
+        (e.g., secretsmanager:GetSecretValue, sts:AssumeRole) using an already
+        installed SDK without modifying package manifests (go.mod, requirements.txt).
+    - id: THREAT-ESBOM-02
+      title: Tampered or Regressed Custom SDK Wrapper Mapping Rules
+      description: >-
+        An unpinned remote mapper file or regressed custom lens suppresses
+        detection of privileged cloud calls behind internal platform wrappers.
+    - id: THREAT-ESBOM-03
+      title: Heuristic Permission Guessing in Automated Role Synthesis
+      description: >-
+        Automated IAM/RBAC generators emit guessed or partial permissions for
+        unverified SDK calls, either over-privileging the role or breaking runtime deploys.
+    - id: THREAT-ESBOM-04
+      title: Cold Failover Path Deletion via Runtime-Only CIEM Pruning
+      description: >-
+        30-to-90-day runtime audit pruning removes disaster-recovery or failover
+        permissions that are present in source code but did not execute in the observation window.
+
+  control_objectives:
+    - id: CNSC-ESBOM-01
+      title: Pre-Merge Cloud API Call-Site Diffing
+      mitigates: [THREAT-ESBOM-01]
+      assessment_requirements:
+        - id: CNSC-ESBOM-01.1
+          description: >-
+            CI pipelines MUST extract AST Cloud API call sites on pull requests and
+            surface added/removed (provider, resource, operation) tuples before merge.
+    - id: CNSC-ESBOM-02
+      title: Content-Addressed Custom Lens Pinning
+      mitigates: [THREAT-ESBOM-02]
+      assessment_requirements:
+        - id: CNSC-ESBOM-02.1
+          description: >-
+            Custom SDK mapping lenses MUST be verified by SHA-256 digest (--mapper-sha256);
+            unpinned remote lenses MUST fail closed before rule evaluation.
+    - id: CNSC-ESBOM-03
+      title: Deterministic Lens Regression Verification (Gate 0)
+      mitigates: [THREAT-ESBOM-02]
+      assessment_requirements:
+        - id: CNSC-ESBOM-03.1
+          description: >-
+            Modifications to organization mapping lenses MUST pass golden-fixture
+            regression verification with zero regressed operation mappings (regressed_count == 0).
+    - id: CNSC-ESBOM-04
+      title: Fail-Closed Strict Role Derivation
+      mitigates: [THREAT-ESBOM-03]
+      assessment_requirements:
+        - id: CNSC-ESBOM-04.1
+          description: >-
+            Automated GCP IAM and Azure RBAC role derivation MUST disallow heuristic
+            inference (--allow-inferred) and abort role emission if any operation lacks an exact catalog match.
+    - id: CNSC-ESBOM-05
+      title: Three-Plane Entitlement Reconciliation
+      mitigates: [THREAT-ESBOM-01, THREAT-ESBOM-04]
+      assessment_requirements:
+        - id: CNSC-ESBOM-05.1
+          description: >-
+            Organizations SHOULD reconcile Granted IAM Policy (Plane B) and Runtime
+            Audit Logs (Plane C) against the Static E-SBOM (Plane A) to prune dead privilege (B \ A)
+            while preserving cold failover code paths (A \ C).
+```
+
+---
+
+## Appendix B: NIST SSDF v1.1 (SP 800-218) Mapping
 
 To align directly with the *Cloud Native Security Whitepaper v2* Appendix (*SSDF v1.1 Mapping*)[^1][^7], **Table 5** maps each Static Code-to-Cloud E-SBOM lifecycle control to the National Institute of Standards and Technology (NIST) Secure Software Development Framework (SSDF) v1.1 (SP 800-218) practices and tasks.
 
 *Table 5: Mapping of Static Code-to-Cloud E-SBOM Controls to NIST SSDF v1.1 (SP 800-218) across the CNSWP v2 Lifecycle.*
 
-| Cloud Native Application Lifecycle (CNSWP v2) | E-SBOM Supply Chain Control (SSCBPv2) | NIST SSDF v1.1 Practices / Tasks |
+| Cloud Native Application Lifecycle (CNSWP v2) | E-SBOM Supply Chain Control (SSCBPv2 / Gemara) | NIST SSDF v1.1 Practices / Tasks |
 |---|---|---|
-| **1. Develop** — *Security Checks in Development* | Local and PR-level static AST cloud entitlement scanning (`cce`, `pr-review.yml`); commit-bound `cce-access-request/v1` generation on new cloud APIs. | **PO.3.1**, **PO.3.2**, **PW.1.1**, **PW.4.1**, **PW.7.1**, **PW.7.2** |
-| **1. Develop** — *Materials & Custom Lenses* | Content-addressed custom lens pinning (`--mapper-sha256`) and deterministic Gate 0 fixture regression verification (`cce lens verify`). | **PO.3.3**, **PO.5.1**, **PW.4.4**, **PW.6.1** |
-| **2. Distribute** — *Build Pipeline & Artifacts* | Immutable `esbom.json` generation in CI; strict fail-closed role synthesis (no `--allow-inferred`); signed in-toto E-SBOM attestation attached to container images. | **PS.1.1**, **PS.2.1**, **PS.3.1**, **PS.3.2**, **PW.6.2** |
-| **3. Deploy** — *Pre-Flight Deployment Checks* | Policy-as-code (OPA) evaluation comparing attested Static E-SBOM ($$\text{Plane A}$$) against Granted IaC/IAM/RBAC Policy ($$\text{Plane B}$$). | **PW.1.2**, **PW.9.1**, **PW.9.2**, **PS.2.1** |
-| **4. Runtime** — *Access & Observability* | Continuous three-plane reconciliation comparing Runtime Cloud Audit Telemetry ($$\text{Plane C}$$) against Static E-SBOM ($$\text{Plane A}$$) and Granted Policy ($$\text{Plane B}$$). | **RV.1.1**, **RV.1.2**, **RV.3.3** |
+| **1. Develop** — *Security Checks in Development* (`CNSC-ESBOM-01`) | Local and PR-level static AST cloud entitlement scanning (`cce`, `pr-review.yml`); commit-bound `cce-access-request/v1` generation on new cloud APIs. | **PO.3.1**, **PO.3.2**, **PW.1.1**, **PW.4.1**, **PW.7.1**, **PW.7.2** |
+| **1. Develop** — *Materials & Custom Lenses* (`CNSC-ESBOM-02`, `03`) | Content-addressed custom lens pinning (`--mapper-sha256`) and deterministic Gate 0 fixture regression verification (`cce lens verify`). | **PO.3.3**, **PO.5.1**, **PW.4.4**, **PW.6.1** |
+| **2. Distribute** — *Build Pipeline & Artifacts* (`CNSC-ESBOM-04`) | Immutable `esbom.json` generation in CI; strict fail-closed role synthesis (no `--allow-inferred`); signed in-toto E-SBOM attestation attached to container images. | **PS.1.1**, **PS.2.1**, **PS.3.1**, **PS.3.2**, **PW.6.2** |
+| **3. Deploy** — *Pre-Flight Deployment Checks* (`CNSC-ESBOM-05`) | Policy-as-code (OPA) evaluation comparing attested Static E-SBOM ($$\text{Plane A}$$) against Granted IaC/IAM/RBAC Policy ($$\text{Plane B}$$). | **PW.1.2**, **PW.9.1**, **PW.9.2**, **PS.2.1** |
+| **4. Runtime** — *Access & Observability* (`CNSC-ESBOM-05`) | Continuous three-plane reconciliation comparing Runtime Cloud Audit Telemetry ($$\text{Plane C}$$) against Static E-SBOM ($$\text{Plane A}$$) and Granted Policy ($$\text{Plane B}$$). | **RV.1.1**, **RV.1.2**, **RV.3.3** |
 
 ---
 
-## Appendix B: References and Citations
+## Appendix C: References and Citations
 
-[^1]: CNCF Technical Advisory Group for Security (TAG Security), *Cloud Native Security Whitepaper v2*, May 2022. [https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md](https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md)
-[^2]: CNCF TAG Security Supply Chain Security Working Group, *Software Supply Chain Best Practices v2 (SSCBPv2)* and *Authoring Guidelines and Standards*. [https://github.com/cncf/tag-security/blob/main/community/working-groups/supply-chain-security/supply-chain-security-paper-v2/SSCBPv2.md](https://github.com/cncf/tag-security/blob/main/community/working-groups/supply-chain-security/supply-chain-security-paper-v2/SSCBPv2.md)
+[^1]: CNCF Technical Advisory Group for Security, *Cloud Native Security Whitepaper v2*, May 2022 (archived repository; succeeded by `cncf/toc/tags/tag-security-and-compliance`). [https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md](https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md)
+[^2]: CNCF TAG Security and Compliance, *Charter, Subprojects, and Initiatives in `cncf/toc`* ([`tags/tag-security-and-compliance`](https://github.com/cncf/toc/tree/main/tags/tag-security-and-compliance)), *Cloud Native Security Controls Refresh* ([`cncf/toc#1910`](https://github.com/cncf/toc/issues/1910)), *CNCF Software Supply Chain Insights* ([`cncf/toc#1709`](https://github.com/cncf/toc/issues/1709)), and *Cloud Native AI Security Whitepaper - AI Agents* ([`cncf/toc#1942`](https://github.com/cncf/toc/issues/1942)).
 [^3]: OpenSSF / Linux Foundation, *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.0*. [https://slsa.dev/spec/v1.0/](https://slsa.dev/spec/v1.0/)
 [^4]: OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications (LLM06: Excessive Agency)*. [https://genai.owasp.org/llmrisk/llm062025-excessive-agency/](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
 [^5]: Jerome H. Saltzer and Michael D. Schroeder, *The Protection of Information in Computer Systems*, Proceedings of the IEEE, Vol. 63, No. 9, 1975. [https://web.mit.edu/Saltzer/www/publications/protection/Basic.html](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)
