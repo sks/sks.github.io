@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
-  <title id="title">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Package SBOM Cloud Blast-Radius Gap</title>
-  <desc id="desc">Four-part architecture for Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) proposed for CNCF TAG Security: (1) Why Package SBOMs (SPDX/CycloneDX) report zero diff when AI coding agents add new cloud API calls inside existing SDKs; (2) Static AST + SHA-256-pinned lens extraction via cce and stackgenhq/cce-action; (3) Strict fail-closed policy derivation vs cloud-neutral E-SBOM receipts; and (4) The CNCF Cloud Native Entitlement Verification Triad comparing Static E-SBOM, Granted IaC/IAM Policy, and Runtime CloudTrail/Audit Logs.</desc>
+  <title id="title">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Package SBOM Cloud Blast-Radius Gap (CNCF TAG Security and Compliance / cncf/toc)</title>
+  <desc id="desc">Four-part architecture for Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) proposed for CNCF TAG Security and Compliance (cncf/toc): (1) Why Package SBOMs (SPDX/CycloneDX) report zero diff when AI coding agents add new cloud API calls inside existing SDKs; (2) Static AST + SHA-256-pinned lens extraction via cce and stackgenhq/cce-action; (3) Strict fail-closed policy derivation vs cloud-neutral E-SBOM receipts; and (4) The CNCF Cloud Native Entitlement Verification Triad comparing Static E-SBOM, Granted IaC/IAM Policy, and Runtime CloudTrail/Audit Logs.</desc>
   <defs>
     <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
@@ -17,7 +17,7 @@
 
   <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
     <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">Figure 1: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) in the CNCF Security Structural Model</text>
-    <text x="560" y="56" text-anchor="middle" font-size="13" fill="#465a6e">Aligned with CNCF Cloud Native Security Whitepaper v2 (Develop → Distribute → Deploy → Runtime) &amp; Supply Chain Best Practices v2 (SSCBPv2)</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13" fill="#465a6e">Aligned with CNCF TAG Security &amp; Compliance (cncf/toc), OpenSSF Gemara (cncf/toc#1910), CNSWP v2 &amp; Supply Chain Best Practices v2</text>
 
     <!-- QUADRANT 1: PACKAGE SBOM BLIND SPOT -->
     <rect x="30" y="78" width="520" height="310" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
