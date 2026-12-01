@@ -38,6 +38,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 
 ## Projects & WebMCP
 
+- [StackGen CCE Scan — Cloud Code Entitlements GitHub Action (`stackgenhq/cce-action`)](https://github.com/marketplace/actions/stackgen-cce-scan): Turn Go, Python, Java, and JavaScript source code into Cloud API evidence, Static Code-to-Cloud Entitlement SBOMs (E-SBOMs), PR diffs, IAM access requests (`cce-access-request/v1`), SARIF, and SHA-256-pinned lens verification inside GitHub Actions (portal at https://code-context-engine.github.io/, live reference demo at https://github.com/Code-Context-Engine/esbom-reference-demo, developer guide at https://stackgenhq.github.io/cce-action/, and CLI docs at https://appcd-dev.github.io/cce/).
 - [chinit — ClickHouse Node Bootstrapper & Lifecycle Manager for Cloud VMs](https://github.com/stackgenhq/chinit): Open-source (Apache-2.0) static Go binary, Packer golden images, and AWS EC2 / Azure VMSS Terraform modules for self-hosting ClickHouse at scale without Kubernetes or data loss (documentation at https://stackgenhq.github.io/chinit/).
 - [3D Prints Studio](https://productionnotes.dev/3d-prints/): Parametric OpenSCAD 3D models, interactive 3D CAD viewer, DFM guidelines, and 3D printing blog guides (WebMCP-enabled for browser AI agents; catalog index at https://productionnotes.dev/3d-prints/llms.txt).
 

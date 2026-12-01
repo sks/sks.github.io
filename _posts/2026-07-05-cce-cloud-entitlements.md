@@ -457,7 +457,7 @@ The public CLI handles local source-based entitlement extraction. [StackGen](htt
 
 ---
 
-*Sabith builds production AI and cloud governance systems in Go. Related on this blog: [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for CNCF TAG Security](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/) · [The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/) · [defense-in-depth for agents](/blog/defense-in-depth/) · [Terraform for agent governance](/blog/terraform-config/).*
+*Sabith builds production AI and cloud governance systems in Go. Related on this blog: [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for CNCF TAG Security](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/) · [Live E-SBOM Reference Demo (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo) · [Code Context Engine Portal](https://code-context-engine.github.io/) · [The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/) · [defense-in-depth for agents](/blog/defense-in-depth/) · [Terraform for agent governance](/blog/terraform-config/).*
 
 ---
 

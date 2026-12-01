@@ -16,13 +16,13 @@
   <rect width="1120" height="760" fill="#fffdf8"/>
 
   <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
-    <text x="560" y="34" text-anchor="middle" font-size="21.5" font-weight="700">Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for Cloud Native &amp; AI Agent Supply Chains</text>
-    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Extending SPDX / CycloneDX package inventories with source-linked Cloud API evidence, SHA-256 lens pins, and strict IAM derivation</text>
+    <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">Figure 1: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) in the CNCF Security Structural Model</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13" fill="#465a6e">Aligned with CNCF Cloud Native Security Whitepaper v2 (Develop → Distribute → Deploy → Runtime) &amp; Supply Chain Best Practices v2 (SSCBPv2)</text>
 
     <!-- QUADRANT 1: PACKAGE SBOM BLIND SPOT -->
     <rect x="30" y="78" width="520" height="310" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
-    <rect x="48" y="94" width="335" height="26" rx="6" fill="#b43c3c"/>
-    <text x="215" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. THE PACKAGE SBOM BLIND SPOT (SPDX / CycloneDX)</text>
+    <rect x="48" y="94" width="410" height="26" rx="6" fill="#b43c3c"/>
+    <text x="253" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1. DEVELOP / SOURCE CODE &amp; MATERIALS: THE SBOM BLIND SPOT</text>
 
     <rect x="48" y="132" width="484" height="114" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
     <text x="62" y="152" font-size="11.5" font-weight="700" fill="#7c2323">✗ What Happens When an AI Coding Agent Adds a Cloud Call:</text>
@@ -40,8 +40,8 @@
 
     <!-- QUADRANT 2: STATIC AST + CONTENT-ADDRESSED LENS PIPELINE -->
     <rect x="570" y="78" width="520" height="310" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
-    <rect x="588" y="94" width="365" height="26" rx="6" fill="#1e4e68"/>
-    <text x="770" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. DETERMINISTIC E-SBOM EXTRACTION &amp; LENS PINNING</text>
+    <rect x="588" y="94" width="430" height="26" rx="6" fill="#1e4e68"/>
+    <text x="803" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2. DISTRIBUTE / BUILD PIPELINES: AST PARSE &amp; SHA-256 LENSES</text>
 
     <rect x="588" y="132" width="484" height="240" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
     <text x="604" y="154" font-size="11.5" font-weight="700" fill="#1e4e68">Tree-Sitter AST Parse + Pinned Organization Lenses (CCE &gt;= 0.0.38)</text>
@@ -59,8 +59,8 @@
 
     <!-- QUADRANT 3: STRICT POLICY DERIVATION VS E-SBOM RECEIPTS -->
     <rect x="30" y="408" width="520" height="322" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
-    <rect x="48" y="424" width="370" height="26" rx="6" fill="#1e4e68"/>
-    <text x="233" y="442" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. STRICT POLICY DERIVATION (NEVER GUESS PERMISSIONS)</text>
+    <rect x="48" y="424" width="430" height="26" rx="6" fill="#1e4e68"/>
+    <text x="263" y="442" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3. ARTIFACTS &amp; DEPLOY: E-SBOM ATTESTATION &amp; STRICT ROLES</text>
 
     <rect x="48" y="462" width="484" height="122" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
     <text x="62" y="482" font-size="11.5" font-weight="700" fill="#1e4e68">Separating Evidence Inventory from Role Generation:</text>
@@ -79,8 +79,8 @@
 
     <!-- QUADRANT 4: CNCF TAG SECURITY ENTITLEMENT TRIAD -->
     <rect x="570" y="408" width="520" height="322" rx="14" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
-    <rect x="588" y="424" width="380" height="26" rx="6" fill="#1f6f50"/>
-    <text x="778" y="442" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. CNCF TAG SECURITY: THE THREE-PLANE ENTITLEMENT TRIAD</text>
+    <rect x="588" y="424" width="430" height="26" rx="6" fill="#1f6f50"/>
+    <text x="803" y="442" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">4. DEPLOY &amp; RUNTIME: THREE-PLANE ENTITLEMENT VERIFICATION</text>
 
     <rect x="588" y="462" width="484" height="252" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
     <text x="604" y="484" font-size="11.5" font-weight="700" fill="#164231">Reconciling Code Intent, Granted Policy, and Runtime Execution:</text>
