@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">3-Legged OAuth2 for MCP Servers: 5-State Grant Classifier, Blast-Radius Isolation, and Vault-Owned Least-Privilege Scope Selection</title>
+  <desc id="desc">Comparison between naive 3-legged OAuth handling in multi-integration MCP gateways (where one user's expired refresh token causes a 500 turn outage across all integrations or trips an org-wide circuit breaker) versus a 5-state domain Grant classifier, principal-scoped surface caching, Vault-owned OAuthScope subset selection, and RFC 8707 / RFC 9728 audience binding.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">3-Legged OAuth2 in Multi-Tenant MCP Gateways: Blast-Radius Isolation &amp; Scope Selection</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Why one user's expired GitHub refresh token should never crash an SRE agent's PagerDuty turn or trip an org-wide circuit breaker</text>
+
+    <!-- LEFT: NAIVE 3-LEGGED OAUTH IN MCP GATEWAYS -->
+    <rect x="30" y="78" width="510" height="634" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="94" width="310" height="26" rx="6" fill="#b43c3c"/>
+    <text x="203" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">NAIVE 3-LEGGED OAUTH GATEWAY PITFALLS</text>
+    <text x="48" y="140" font-size="12.5" font-weight="700" fill="#7c2323">Binary Token Lookup + Static Scope Arrays + Token Passthrough</text>
+
+    <!-- Pitfall 1 -->
+    <rect x="48" y="156" width="474" height="184" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="178" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 1: The "bad_refresh_token" Full-Agent Outage</text>
+    <text x="64" y="198" font-size="10.5" fill="#17283c">SRE Agent attaches 5 integrations: <tspan font-family="monospace">pagerduty, k8s, prometheus, linear, github</tspan></text>
+    <rect x="64" y="210" width="442" height="58" rx="6" fill="#fdf2f2" stroke="#b43c3c" stroke-width="1.2"/>
+    <text x="76" y="228" font-size="10" font-family="monospace" fill="#7c2323">Alice's GitHub OAuth refresh token was revoked → IdP returns "bad_refresh_token"</text>
+    <text x="76" y="244" font-size="10" font-family="monospace" fill="#7c2323">Vault returns 502/400 → Gateway treats it as ResolverFailed (Platform Error!)</text>
+    <text x="76" y="260" font-size="10" font-family="monospace" fill="#7c2323">buildAgentSurface returns 500 → Alice cannot even query PagerDuty or K8s!</text>
+    <text x="64" y="290" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Worse: Tripping a process-wide "credential park" disables GitHub for Bob too!</text>
+    <text x="64" y="308" font-size="10" fill="#465a6e">And when Vault itself has a network timeout, naive gateways emit "Please Reconnect" to users.</text>
+    <text x="64" y="324" font-size="10" fill="#465a6e">Calling registry.List(ctx) when ownerID is absent from ctx also panics in multi-tenant DB scopes.</text>
+
+    <!-- Pitfall 2 -->
+    <rect x="48" y="354" width="474" height="162" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="376" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 2: All-or-Nothing OAuth Scopes &amp; UI Description Drift</text>
+    <text x="64" y="396" font-size="10.5" fill="#17283c">• Provider registers flat <tspan font-family="monospace">scopes: ["read:org", "repo", "admin:org", "workflow"]</tspan>.</text>
+    <text x="64" y="414" font-size="10.5" fill="#17283c">• Read-only auditor who only needs <tspan font-family="monospace">read:org</tspan> is forced to grant full <tspan font-family="monospace">repo</tspan> write.</text>
+    <text x="64" y="432" font-size="10.5" fill="#17283c">• Maintaining a separate scope-description map in the frontend UI drifts from</text>
+    <text x="64" y="448" font-size="10.5" fill="#17283c">  what the secret vault actually requests on <tspan font-family="monospace">/authorize</tspan>.</text>
+    <text x="64" y="472" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Stored token metadata records the admin catalog instead of requested_scopes.</text>
+    <text x="64" y="492" font-size="10" fill="#465a6e">Violates least privilege and creates excessive blast radius if a token is leaked.</text>
+
+    <!-- Pitfall 3 -->
+    <rect x="48" y="530" width="474" height="162" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="552" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 3: Surface Cache Bleed &amp; OAuth Token Passthrough</text>
+    <text x="64" y="572" font-size="10.5" fill="#17283c">• Caching <tspan font-family="monospace">tools/list</tspan> by <tspan font-family="monospace">agent_name</tspan> alone leaks Alice's 3-legged OAuth</text>
+    <text x="64" y="588" font-size="10.5" fill="#17283c">  tool availability to Bob (or caches raw bearer tokens in memory).</text>
+    <text x="64" y="608" font-size="10.5" fill="#17283c">• Forwarding a client bearer token directly to downstream MCP servers without</text>
+    <text x="64" y="624" font-size="10.5" fill="#17283c">  RFC 8707 <tspan font-family="monospace">resource=</tspan> audience validation enables Confused Deputy attacks.</text>
+    <text x="64" y="648" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Omitting RFC 9207 iss validation on OAuth callbacks allows IdP mix-up attacks.</text>
+    <text x="64" y="668" font-size="10" fill="#465a6e">Open Dynamic Client Registration (RFC 7591) exposes unauthenticated redirect/SSRF vectors.</text>
+
+    <!-- RIGHT: PRODUCTION 5-STATE GRANT & VAULT-OWNED SCOPE ARCHITECTURE -->
+    <rect x="560" y="78" width="530" height="634" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="578" y="94" width="355" height="26" rx="6" fill="#1f6f50"/>
+    <text x="755" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">PRODUCTION: 5-STATE GRANT &amp; SCOPE ISOLATION</text>
+    <text x="578" y="140" font-size="12.5" font-weight="700" fill="#164231">Per-Integration Consent Filtering + Vault-Owned OAuthScope[] Contract</text>
+
+    <!-- Block 1: 5-State Grant Classifier -->
+    <rect x="578" y="156" width="494" height="196" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="594" y="178" font-size="12.5" font-weight="700" fill="#1e4e68">1. The 5-State Domain Grant Classifier (delegatedauth.Grant)</text>
+    <rect x="594" y="190" width="462" height="104" rx="6" fill="#eef8f3" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="606" y="208" font-size="10" font-family="monospace" fill="#164231">• OutcomeNotRequired           → Shared secret / no CredentialProviderID → ALLOW</text>
+    <text x="606" y="226" font-size="10" font-family="monospace" fill="#164231">• OutcomeGranted               → Valid per-user access token resolved    → ALLOW</text>
+    <text x="606" y="244" font-size="10" font-family="monospace" fill="#b45309">• OutcomeAuthorizationRequired → USER_TOKEN_NOT_FOUND | USER_TOKEN_REFRESH_FAILED</text>
+    <text x="606" y="260" font-size="10" font-family="monospace" fill="#b45309">  (RequiresUserAction() == true → Omit ONLY this integration; emit AUTH_REQUIRED)</text>
+    <text x="606" y="278" font-size="10" font-family="monospace" fill="#b43c3c">• OutcomeResolverUnavailable / OutcomeResolverFailed → Vault outage → FAIL CLOSED</text>
+    <text x="594" y="314" font-size="10.5" font-weight="700" fill="#1f6f50">✓ Alice's expired GitHub refresh token drops only GitHub; PagerDuty &amp; K8s keep working!</text>
+    <text x="594" y="334" font-size="10" fill="#465a6e">✓ Personal consent never trips org-wide sidecarCredentialPark (which parks only deleted Vault refs).</text>
+
+    <!-- Block 2: Vault-Owned OAuthScope Picker -->
+    <rect x="578" y="366" width="494" height="162" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="594" y="388" font-size="12.5" font-weight="700" fill="#1e4e68">2. Vault-Owned Per-User OAuthScope[] Subset Selection</text>
+    <rect x="594" y="400" width="462" height="62" rx="6" fill="#eef6fb" stroke="#1e4e68" stroke-width="1.2"/>
+    <text x="606" y="418" font-size="10" font-family="monospace" fill="#17283c">type OAuthScope struct { Name string; Label string; Required bool }</text>
+    <text x="606" y="434" font-size="10" font-family="monospace" fill="#17283c">GET /v1/credential-providers/{name}/authorize?scopes=read:org&amp;scopes=repo:status</text>
+    <text x="606" y="450" font-size="10" font-family="monospace" fill="#164231">→ Validate subset of catalog + force Required:true; reject unknown with 400 SCOPE_NOT_ALLOWED</text>
+    <text x="594" y="482" font-size="10.5" font-weight="700" fill="#1f6f50">✓ OAuthState.requested_scopes persisted on token; UI renders Vault labels with zero drift.</text>
+    <text x="594" y="502" font-size="10" fill="#465a6e">✓ Longest-prefix tool matcher (integration_name + "_") injects token into context at Call time.</text>
+
+    <!-- Block 3: Principal-Scoped Surface Cache & OAuth 2.1 RFCs -->
+    <rect x="578" y="542" width="494" height="150" rx="10" fill="#ffffff" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="594" y="564" font-size="12.5" font-weight="700" fill="#164231">3. Consent-Before-Cache &amp; OAuth 2.1 Resource Binding (RFC 8707 / 9728)</text>
+    <text x="594" y="584" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Authorize Before Cache Lookup:</tspan> <tspan font-family="monospace">authorizedIntegrations(ctx)</tspan> filters per-user grants</text>
+    <text x="594" y="600" font-size="10.5" fill="#17283c">  <tspan font-style="italic">before</tspan> computing <tspan font-family="monospace">agentSurfaceCacheKey(principal, agent, intgs, sessionBound)</tspan>.</text>
+    <text x="594" y="618" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Cache Declarations, Never Tokens:</tspan> 30s <tspan font-family="monospace">singleflight</tspan> cache fingerprints <tspan font-family="monospace">SecretRefIds</tspan></text>
+    <text x="594" y="634" font-size="10.5" fill="#17283c">  and <tspan font-family="monospace">CredentialProviderId</tspan>, never secret values; <tspan font-family="monospace">oauthTool.Call</tspan> resolves fresh token.</text>
+    <text x="594" y="654" font-size="10.5" font-weight="700" fill="#1f6f50">✓ RFC 9728 Protected Resource Metadata + RFC 8707 aud binding + RFC 9207 iss + CIMD.</text>
+    <text x="594" y="672" font-size="10" fill="#465a6e">✓ Explicit X-Refresh-Id bypasses cached surface and re-verifies Vault credentials once per flight.</text>
+  </g>
+</svg>

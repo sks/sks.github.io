@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">OAuth 2.0 Token Exchange (RFC 8693) and OpenFGA ReBAC for AI Agents: Slack Identity Bridging and Offline Cron Delegation</title>
+  <desc id="desc">Architecture diagram showing how an enterprise AI agent platform replaces shared static API keys and raw user token passthrough with RFC 8693 OAuth 2.0 Token Exchange (subject_token + actor_token -&gt; scoped Delegated Agent JWT with act claim), OpenFGA ReBAC permission intersection (agent act_as user intersected with user can_execute tool), project-scoped OPA ABAC role matrices with banned Rego built-ins, Slack magic-link identity bridging, and offline cron delegation.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">OAuth 2.0 Token Exchange (RFC 8693) &amp; OpenFGA ReBAC for Autonomous AI Agents</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Defeating OWASP Excessive Agency: Scoped delegated JWTs, ReBAC ∩ ABAC permission intersection, Slack identity bridging, and cron impersonation</text>
+
+    <!-- TOP: END-TO-END DELEGATION PIPELINE -->
+    <rect x="30" y="78" width="1060" height="224" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="92" width="360" height="24" rx="6" fill="#1e4e68"/>
+    <text x="228" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. RFC 8693 TOKEN EXCHANGE &amp; CONTEXT PROPAGATION</text>
+
+    <!-- Box A: Entry Triggers -->
+    <rect x="48" y="128" width="215" height="154" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="155" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#1e4e68">3 Caller Trigger Origins</text>
+    <text x="60" y="170" font-size="10" fill="#17283c">1. <tspan font-weight="700">Web / IDE User:</tspan> Live OIDC JWT</text>
+    <text x="60" y="192" font-size="10" fill="#17283c">2. <tspan font-weight="700">Slack @mention (U12345):</tspan></text>
+    <text x="72" y="206" font-size="9.5" fill="#465a6e">Verified Slack HMAC → Magic-Link</text>
+    <text x="72" y="220" font-size="9.5" fill="#465a6e">DB map: U12345 → user@corp.com</text>
+    <text x="60" y="242" font-size="10" fill="#17283c">3. <tspan font-weight="700">8 AM Scheduled Cron:</tspan></text>
+    <text x="72" y="256" font-size="9.5" fill="#465a6e">System Client Creds OR Offline</text>
+    <text x="72" y="270" font-size="9.5" fill="#465a6e">Refresh / Impersonation Grant</text>
+
+    <path d="M263 205 L302 205" fill="none" stroke="#1e4e68" stroke-width="2.2" marker-end="url(#arrow-navy)"/>
+    <text x="282" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#1e4e68">RFC 8693</text>
+
+    <!-- Box B: OIDC / Dex Token Exchange -->
+    <rect x="306" y="128" width="250" height="154" rx="10" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="431" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">OIDC / Dex Token Exchange</text>
+    <text x="318" y="168" font-size="9.5" font-family="monospace" fill="#17283c">grant_type=urn:ietf:params:oauth:</text>
+    <text x="318" y="182" font-size="9.5" font-family="monospace" fill="#17283c">  grant-type:token-exchange</text>
+    <text x="318" y="200" font-size="9.5" font-family="monospace" fill="#164231">subject_token = &lt;user_oidc_token&gt;</text>
+    <text x="318" y="214" font-size="9.5" font-family="monospace" fill="#164231">actor_token   = &lt;agent_client_jwt&gt;</text>
+    <text x="318" y="228" font-size="9.5" font-family="monospace" fill="#164231">resource      = https://mcp.internal</text>
+    <text x="318" y="246" font-size="10" font-weight="700" fill="#1f6f50">→ Mints Short-Lived Delegated JWT:</text>
+    <text x="318" y="264" font-size="9.5" font-family="monospace" fill="#17283c">{"sub":"user:alice","act":{"sub":"agent:sre"}}</text>
+
+    <path d="M556 205 L595 205" fill="none" stroke="#1f6f50" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+    <text x="575" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#164231">Propagate</text>
+
+    <!-- Box C: Workflow Context Propagator -->
+    <rect x="599" y="128" width="215" height="154" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="706" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#1e4e68">Durable Workflow Propagator</text>
+    <text x="611" y="170" font-size="10" fill="#17283c">• Propagates <tspan font-family="monospace">DelegatedToken</tspan> across</text>
+    <text x="611" y="186" font-size="10" fill="#17283c">  async worker queues &amp; retries.</text>
+    <text x="611" y="206" font-size="10" fill="#17283c">• Never stores raw user OAuth token</text>
+    <text x="611" y="222" font-size="10" fill="#17283c">  in LLM prompt or task arguments.</text>
+    <text x="611" y="244" font-size="10" font-weight="700" fill="#1f6f50">• Immutable Audit Diary logs both</text>
+    <text x="611" y="260" font-size="9.5" font-family="monospace" fill="#164231">  sub (user) + act.sub (agent) + jti</text>
+
+    <path d="M814 205 L853 205" fill="none" stroke="#1e4e68" stroke-width="2.2" marker-end="url(#arrow-navy)"/>
+    <text x="833" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#1e4e68">Intercept</text>
+
+    <!-- Box D: PolicyEnforcingExecutor -->
+    <rect x="857" y="128" width="215" height="154" rx="10" fill="#eef8f3" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="964" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">PolicyEnforcingExecutor (PEP)</text>
+    <text x="869" y="170" font-size="10" fill="#17283c">Before <tspan font-family="monospace">tools/call</tspan> executes:</text>
+    <text x="869" y="190" font-size="10" font-weight="700" fill="#164231">1. OpenFGA ReBAC Check</text>
+    <text x="869" y="206" font-size="9.5" fill="#465a6e">   (Relationship &amp; Delegation Graph)</text>
+    <text x="869" y="226" font-size="10" font-weight="700" fill="#164231">2. Project-Scoped OPA Check</text>
+    <text x="869" y="242" font-size="9.5" fill="#465a6e">   (Role Matrix, Time, HITL Ask)</text>
+    <text x="869" y="264" font-size="10" font-weight="700" fill="#1f6f50">Both Must Permit (Deny-Overrides)</text>
+
+    <!-- BOTTOM LEFT: OPENFGA REBAC INTERSECTION MODEL -->
+    <rect x="30" y="320" width="515" height="392" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="336" width="330" height="24" rx="6" fill="#1e4e68"/>
+    <text x="213" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. OPENFGA REBAC DELEGATION &amp; SLACK CONTEXT</text>
+
+    <rect x="48" y="372" width="479" height="162" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="64" y="392" font-size="12" font-weight="700" fill="#1e4e68">OpenFGA Schema: Agent Can Never Exceed Delegating User</text>
+    <text x="64" y="412" font-size="10" font-family="monospace" fill="#17283c">type user</text>
+    <text x="64" y="428" font-size="10" font-family="monospace" fill="#17283c">type agent</text>
+    <text x="64" y="444" font-size="10" font-family="monospace" fill="#164231">  relations: define act_as: [user]</text>
+    <text x="64" y="460" font-size="10" font-family="monospace" fill="#17283c">type tool</text>
+    <text x="64" y="476" font-size="10" font-family="monospace" fill="#164231">  relations: define owner: [user]</text>
+    <text x="64" y="492" font-size="10" font-family="monospace" fill="#164231">             define can_execute: [user, agent#act_as] and in_allowed_channel</text>
+    <text x="64" y="518" font-size="10" font-weight="700" fill="#1f6f50">✓ Check(user="agent:sre", relation="can_execute", object="tool:deploy_prod", ctx)</text>
+
+    <rect x="48" y="548" width="479" height="146" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="64" y="568" font-size="12" font-weight="700" fill="#1e4e68">Slack Unlinked vs. Linked &amp; Public Channel Guardrails</text>
+    <text x="64" y="588" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Unlinked Slack User:</tspan> Agent runs under its own bare identity (<tspan font-family="monospace">agent:slack-bot</tspan>).</text>
+    <text x="64" y="604" font-size="10.5" fill="#17283c">  Public read tools pass; sensitive tools deny &amp; return OIDC Magic-Link prompt.</text>
+    <text x="64" y="624" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Channel Context Tuple:</tspan> Even if Alice is <tspan font-family="monospace">admin</tspan>, triggering <tspan font-family="monospace">tool:deploy_prod</tspan></text>
+    <text x="64" y="640" font-size="10.5" fill="#17283c">  from a public Slack channel checks <tspan font-family="monospace">context={"channel": "C987654"}</tspan> so prod</text>
+    <text x="64" y="656" font-size="10.5" fill="#17283c">  mutations are restricted to <tspan font-family="monospace">#ops-war-room</tspan> and blocked in <tspan font-family="monospace">#general</tspan>.</text>
+    <text x="64" y="678" font-size="10" font-weight="700" fill="#1f6f50">✓ Zero shared static bot tokens across human Slack users.</text>
+
+    <!-- BOTTOM RIGHT: PROJECT-SCOPED OPA ABAC & BANNED BUILT-INS -->
+    <rect x="565" y="320" width="525" height="392" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="583" y="336" width="355" height="24" rx="6" fill="#1f6f50"/>
+    <text x="760" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. PROJECT-SCOPED OPA ABAC &amp; STATIC AST SANDBOX</text>
+
+    <rect x="583" y="372" width="489" height="162" rx="10" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="599" y="392" font-size="12" font-weight="700" fill="#164231">Why Flat input.user.roles Fails: Project-Scoped Role Matrices</text>
+    <text x="599" y="412" font-size="10.5" fill="#17283c">A user who is <tspan font-family="monospace">admin</tspan> in <tspan font-family="monospace">project-sandbox</tspan> is NOT <tspan font-family="monospace">admin</tspan> in <tspan font-family="monospace">project-payments</tspan>!</text>
+    <text x="599" y="432" font-size="10" font-family="monospace" fill="#164231">input.current_project.name      == "payments"</text>
+    <text x="599" y="448" font-size="10" font-family="monospace" fill="#164231">input.current_project.role_name == "developer"  # Checked for in-project tools</text>
+    <text x="599" y="464" font-size="10" font-family="monospace" fill="#164231">input.user.projects[*]          == [{name:"platform", role_name:"devops"}, ...]</text>
+    <text x="599" y="486" font-size="10.5" fill="#17283c">• Destructive tools compose two checks: <tspan font-family="monospace">admin</tspan> in <tspan font-family="monospace">current_project</tspan> <tspan font-weight="700">AND</tspan></text>
+    <text x="599" y="502" font-size="10.5" fill="#17283c">  <tspan font-family="monospace">devops</tspan> membership in the central <tspan font-family="monospace">platform</tspan> project.</text>
+    <text x="599" y="520" font-size="10" font-weight="700" fill="#1f6f50">✓ Evaluated in ~1ms via LRU-cached PreparedEvalQuery (or localhost:9090 polyglot sidecar).</text>
+
+    <rect x="583" y="548" width="489" height="146" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.5"/>
+    <text x="599" y="568" font-size="12" font-weight="700" fill="#7c2323">Hardening OPA Itself: Banned Built-Ins &amp; Fail-Closed Combining</text>
+    <text x="599" y="588" font-size="10.5" fill="#17283c">Untrusted or tenant-authored Rego policies can exfiltrate ABAC input unless</text>
+    <text x="599" y="604" font-size="10.5" fill="#17283c">statically analyzed at policy-creation time to ban dangerous OPA built-ins:</text>
+    <text x="599" y="624" font-size="10" font-family="monospace" fill="#b43c3c">✗ http.send          (Blocks outbound SSRF / prompt &amp; argument exfiltration)</text>
+    <text x="599" y="640" font-size="10" font-family="monospace" fill="#b43c3c">✗ net.lookup_ip_addr (Blocks DNS-tunnel data exfiltration during policy eval)</text>
+    <text x="599" y="656" font-size="10" font-family="monospace" fill="#b43c3c">✗ opa.runtime        (Blocks leaking host environment variables &amp; flags)</text>
+    <text x="599" y="678" font-size="10" font-weight="700" fill="#164231">✓ 500ms eval timeout + strict built-in errors + time-bounded DB Break-Glass audit.</text>
+  </g>
+</svg>

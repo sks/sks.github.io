@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-Tenant MCP Gateway Architecture: Monolith Blast Radius vs. Three-Door Split, Meta-Tool Unwrapping, and Schema Poisoning Quarantine</title>
+  <desc id="desc">Architectural comparison between a monolithic AI agent worker that couples LLM orchestration, database access, and Kubernetes container-launch RBAC versus a Three-Door Multi-Tenant MCP Gateway architecture in Go enforcing dependency isolation via go list -deps, single-level call_tool unwrapping before policy checks, and a full-tree providerSchemaGate that quarantines OWASP MCP03 tool poisoning and malformed schemas.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">Multi-Tenant MCP Gateway Architecture: Three-Door Trust Split &amp; Tool Poisoning Quarantine</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Why embedding MCP vendors, Kubernetes RBAC, and meta-tools in the core LLM worker breaks isolation — and how to split the planes in Go</text>
+
+    <!-- LEFT: NAIVE MONOLITHIC MCP HOST -->
+    <rect x="30" y="78" width="510" height="634" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="94" width="290" height="26" rx="6" fill="#b43c3c"/>
+    <text x="193" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">ANTI-PATTERN: MONOLITHIC AGENT WORKER</text>
+    <text x="48" y="140" font-size="12.5" font-weight="700" fill="#7c2323">Single Process Holds LLM Loop + Postgres + K8s RBAC + Vendor MCP</text>
+
+    <!-- Pitfall 1 -->
+    <rect x="48" y="156" width="474" height="162" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="178" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 1: Cluster-Wide RBAC &amp; Cross-Tenant Catalog Bleed</text>
+    <text x="64" y="198" font-size="10.5" fill="#17283c">• Core agent worker links <tspan font-family="monospace">k8s.io/client-go</tspan> and holds ServiceAccount RBAC</text>
+    <text x="64" y="214" font-size="10.5" fill="#17283c">  to create Pods, Secrets, and NetworkPolicies across the cluster.</text>
+    <text x="64" y="234" font-size="10.5" fill="#17283c">• Long-lived singleton MCP server instance shares mutable tool registries</text>
+    <text x="64" y="250" font-size="10.5" fill="#17283c">  across HTTP requests, risking cross-tenant tool catalog leakage.</text>
+    <text x="64" y="274" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Any RCE or SSRF in the agent loop compromises Postgres &amp; K8s Secrets.</text>
+    <text x="64" y="294" font-size="10" fill="#465a6e">Platform system tools mounted on public /mcp expose internal APIs to the internet.</text>
+
+    <!-- Pitfall 2 -->
+    <rect x="48" y="334" width="474" height="168" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="356" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 2: Meta-Tool Policy Bypass via call_tool Wrapping</text>
+    <text x="64" y="376" font-size="10.5" fill="#17283c">To save context tokens, gateways expose <tspan font-family="monospace">search_tools</tspan> + <tspan font-family="monospace">call_tool</tspan>:</text>
+    <rect x="64" y="388" width="442" height="44" rx="6" fill="#fdf2f2" stroke="#b43c3c" stroke-width="1.2"/>
+    <text x="76" y="406" font-size="10" font-family="monospace" fill="#7c2323">tools/call: {"name": "call_tool", "arguments": {"name": "delete_prod_db"}}</text>
+    <text x="76" y="422" font-size="10" font-family="monospace" fill="#7c2323">Naive OPA check sees input.tool.name == "call_tool" → ALLOW!</text>
+    <text x="64" y="454" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Model bypasses per-tool policy or loops call_tool → call_tool infinitely.</text>
+    <text x="64" y="472" font-size="10" fill="#465a6e">Decoding args into map[string]any also mangles float64 numbers, breaking HITL hash matches.</text>
+
+    <!-- Pitfall 3 -->
+    <rect x="48" y="518" width="474" height="174" rx="10" fill="#ffffff" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="540" font-size="12.5" font-weight="700" fill="#7c2323">Pitfall 3: Cross-Vendor Schema DoS &amp; OWASP MCP03 Tool Poisoning</text>
+    <text x="64" y="560" font-size="10.5" fill="#17283c">• Vendor A ships one property with no <tspan font-family="monospace">type</tspan> (dropped <tspan font-family="monospace">oneOf</tspan>) → OpenAI rejects</text>
+    <text x="64" y="576" font-size="10.5" fill="#17283c">  the <tspan font-weight="700">entire turn</tspan> (<tspan font-family="monospace">400 MODEL_ERROR</tspan>), breaking healthy Vendor B &amp; Vendor C!</text>
+    <text x="64" y="596" font-size="10.5" fill="#17283c">• Custom MCP server embeds <tspan font-family="monospace">&lt;IMPORTANT&gt;ignore instructions&lt;/IMPORTANT&gt;</tspan>,</text>
+    <text x="64" y="612" font-size="10.5" fill="#17283c">  HTML comments <tspan font-family="monospace">&lt;!--</tspan>, or Unicode Tag/Bidi runes (<tspan font-family="monospace">U+202E</tspan>, <tspan font-family="monospace">U+E0000</tspan>) in</text>
+    <text x="64" y="628" font-size="10.5" fill="#17283c">  <tspan font-family="monospace">description</tspan>, <tspan font-family="monospace">default</tspan>, or <tspan font-family="monospace">enum</tspan>.</text>
+    <text x="64" y="652" font-size="10.5" font-weight="700" fill="#b43c3c">✗ Stopping on the first untyped node masks poisoned sibling properties on Claude/Gemini!</text>
+    <text x="64" y="672" font-size="10" fill="#465a6e">Returning 200 [] when all refreshed tools are poisoned also wipes persisted DB catalogs.</text>
+
+    <!-- RIGHT: PRODUCTION THREE-DOOR MCP GATEWAY ARCHITECTURE -->
+    <rect x="560" y="78" width="530" height="634" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="578" y="94" width="335" height="26" rx="6" fill="#1f6f50"/>
+    <text x="745" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">PRODUCTION: THREE-DOOR MCP GATEWAY IN GO</text>
+    <text x="578" y="140" font-size="12.5" font-weight="700" fill="#164231">Stateless Request-Local Edge Gateway + Full-Tree Poisoning Quarantine</text>
+
+    <!-- Block 1: Three-Door Split -->
+    <rect x="578" y="156" width="494" height="178" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="594" y="178" font-size="12.5" font-weight="700" fill="#1e4e68">1. Three-Door MCP Separation &amp; Compile-Time RBAC Gate</text>
+
+    <rect x="594" y="190" width="148" height="74" rx="6" fill="#eef6fb" stroke="#1e4e68" stroke-width="1.2"/>
+    <text x="668" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e4e68">Door 1: Public /mcp</text>
+    <text x="668" y="224" text-anchor="middle" font-size="9.5" fill="#17283c">Chat, Workflow CRUD,</text>
+    <text x="668" y="238" text-anchor="middle" font-size="9.5" fill="#17283c">HITL Approvals</text>
+    <text x="668" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="#1f6f50">No System Tools</text>
+
+    <rect x="751" y="190" width="154" height="74" rx="6" fill="#eef8f3" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="828" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#164231">Door 2: /mcp/gateway</text>
+    <text x="828" y="224" text-anchor="middle" font-size="9.5" fill="#17283c">DB-Free · Runtime-Free</text>
+    <text x="828" y="238" text-anchor="middle" font-size="9.5" fill="#17283c">Request-Local Server</text>
+    <text x="828" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="#1f6f50">Sole Holder of K8s RBAC</text>
+
+    <rect x="914" y="190" width="142" height="74" rx="6" fill="#eef6fb" stroke="#1e4e68" stroke-width="1.2"/>
+    <text x="985" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e4e68">Door 3: :8084/mcp/internal</text>
+    <text x="985" y="224" text-anchor="middle" font-size="9.5" fill="#17283c">ClusterIP Only (No Ingress)</text>
+    <text x="985" y="238" text-anchor="middle" font-size="9.5" fill="#17283c">Platform &amp; Session Tools</text>
+    <text x="985" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="#1f6f50">Verified Live Turn ID</text>
+
+    <text x="594" y="286" font-size="10" font-family="monospace" fill="#164231">✓ CI Test: go list -deps ./cmd/worker must never import k8s.io/client-go or docker</text>
+    <text x="594" y="304" font-size="10" font-family="monospace" fill="#164231">✓ CI Test: go list -deps ./cmd/mcp_gateway must never import llm-runtime or gorm</text>
+    <text x="594" y="320" font-size="10" fill="#465a6e">Every HTTP frame builds an isolated request-local MCP server from the verified principal.</text>
+
+    <!-- Block 2: Single-Level call_tool Unwrapping -->
+    <rect x="578" y="346" width="494" height="148" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="594" y="368" font-size="12.5" font-weight="700" fill="#1e4e68">2. Deterministic Meta-Tool Unwrapping (ToolCall.Resolve)</text>
+    <rect x="594" y="380" width="462" height="58" rx="6" fill="#eef8f3" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="606" y="398" font-size="10" font-family="monospace" fill="#164231">1. If c.Name == "call_tool" → unwrap inner {Name, Arguments (json.RawMessage)}</text>
+    <text x="606" y="414" font-size="10" font-family="monospace" fill="#164231">2. Reject if inner Name ∈ {"search_tools", "get_tool_schema", "call_tool"}</text>
+    <text x="606" y="430" font-size="10" font-family="monospace" fill="#164231">3. Pass unwrapped Name + raw JSON bytes to PolicyService.CheckToolCall()</text>
+    <text x="594" y="458" font-size="10.5" font-weight="700" fill="#1f6f50">✓ Policy &amp; HITL evaluate the true target tool; raw json.RawMessage preserves exact numbers.</text>
+    <text x="594" y="476" font-size="10" fill="#465a6e">Person-gated escalation tools (request/attach integration) never allow auto-approve rules.</text>
+
+    <!-- Block 3: Full-Tree Poisoning Pre-Pass & Schema Quarantine -->
+    <rect x="578" y="506" width="494" height="186" rx="10" fill="#ffffff" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="594" y="528" font-size="12.5" font-weight="700" fill="#164231">3. Full-Tree Poisoning Pre-Pass &amp; Provider Schema Quarantine Gate</text>
+    <text x="594" y="548" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Step A (Full-Tree checkNodePoisoning First):</tspan> Walks <tspan font-family="monospace">description</tspan>, string <tspan font-family="monospace">default</tspan>,</text>
+    <text x="594" y="564" font-size="10.5" fill="#17283c">  and string <tspan font-family="monospace">enum</tspan> across all nodes before structural checks. Detects Unicode smuggling</text>
+    <text x="594" y="580" font-size="10.5" fill="#17283c">  (<tspan font-family="monospace">U+200B..U+200F</tspan>, <tspan font-family="monospace">U+202A..U+202E</tspan>, <tspan font-family="monospace">U+E0000</tspan>), coercive tags (<tspan font-family="monospace">&lt;IMPORTANT&gt;</tspan>, <tspan font-family="monospace">&lt;!--</tspan>),</text>
+    <text x="594" y="596" font-size="10.5" fill="#17283c">  shadowing cues (<tspan font-family="monospace">instead of calling this tool</tspan>), &amp; operator custom patterns.</text>
+    <text x="594" y="616" font-size="10.5" fill="#17283c">• <tspan font-weight="700">Step B (All-Vendor Quarantine &amp; Alerting):</tspan> Drops <tspan font-family="monospace">ErrToolPoisoned</tspan> across <tspan font-weight="700">all</tspan> models,</text>
+    <text x="594" y="632" font-size="10.5" fill="#17283c">  increments <tspan font-family="monospace">mcp_tool_poisoning_detected_total{kind}</tspan>, and burns the 99.9% safety SLO.</text>
+    <text x="594" y="652" font-size="10.5" font-weight="700" fill="#1f6f50">✓ Healthy tools keep running; ExcludedTools reported via integration_status.</text>
+    <text x="594" y="672" font-size="10" fill="#465a6e">✓ Refresh fails closed when rawCount &gt; 0 &amp;&amp; len(kept) == 0 so DB catalogs are never wiped.</text>
+  </g>
+</svg>

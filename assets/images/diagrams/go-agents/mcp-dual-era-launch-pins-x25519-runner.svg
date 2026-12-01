@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">Production MCP Transport &amp; VPC Pitfalls: Dual-Era 2026-07-28 Migration, Out-of-Band _meta Governance, and Ephemeral X25519 VPC Runners</title>
+  <desc id="desc">Architecture diagram illustrating four production MCP transport and customer-VPC execution patterns: (1) Client-first dual-era MCP 2026-07-28 stateless negotiation with legacy 2025-11-25 initialize fallback, (2) In-process bind snapshots and 30-second cross-replica launch pins to stop dynamic STS credential churn storms, (3) Out-of-band params._meta GovernanceCall verification against HTTP headers and live DB runtime turns, and (4) Zero-inbound customer VPC runners using ephemeral X25519 (x25519-aead-v1) per-task sealed secrets.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21" font-weight="700">Production MCP Transport &amp; VPC Execution: Stateless 2026-07-28, _meta Governance &amp; X25519 Runners</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Surviving the stateless MCP transition, stopping STS credential churn storms, blocking prompt-injected approvals, and sealing VPC runner secrets</text>
+
+    <!-- QUADRANT 1 (TOP LEFT): DUAL-ERA MCP 2026-07-28 NEGOTIATION -->
+    <rect x="30" y="78" width="515" height="304" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="94" width="350" height="24" rx="6" fill="#1e4e68"/>
+    <text x="223" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. CLIENT-FIRST DUAL-ERA MCP (2026-07-28 vs 2025-11-25)</text>
+
+    <text x="48" y="136" font-size="11" font-weight="700" fill="#b43c3c">✗ Pitfall: Flipping owned MCP servers to Stateless 2026-07-28 while the gateway</text>
+    <text x="48" y="152" font-size="11" font-weight="700" fill="#b43c3c">  still dials with legacy initialize causes a 100% readiness &amp; warmup outage.</text>
+
+    <rect x="48" y="166" width="479" height="142" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="62" y="186" font-size="11.5" font-weight="700" fill="#164231">Mandatory Rollout Order (Dual-Era Client First):</text>
+    <text x="62" y="206" font-size="10" font-family="monospace" fill="#17283c">1. Dialer sends modern server/discover + MCP-Protocol-Version: 2026-07-28</text>
+    <text x="62" y="224" font-size="10" font-family="monospace" fill="#164231">   ├─ Peer supports 2026-07-28 → Stateless tools/call (no Mcp-Session-Id!)</text>
+    <text x="62" y="242" font-size="10" font-family="monospace" fill="#b45309">   └─ Discover fails / legacy  → Fallback to 2025-11-25 initialize handshake</text>
+    <text x="62" y="262" font-size="10" fill="#17283c">2. Track <tspan font-family="monospace">mcp_dial_total{protocol_era, protocol_version}</tspan> &amp; invalidate pooled</text>
+    <text x="62" y="278" font-size="10" fill="#17283c">   sessions immediately on transport error (never pool one-shot HITL retries).</text>
+    <text x="62" y="296" font-size="10" font-weight="700" fill="#1f6f50">3. Only flip owned servers to Stateless=true after dual-era dialer is 99%+ green.</text>
+
+    <text x="48" y="330" font-size="10" fill="#465a6e">Application state != protocol session: cross-call state belongs in explicit tool handles.</text>
+    <text x="48" y="348" font-size="10" fill="#465a6e">Note: Unauthenticated 401 probes do NOT prove protocol era — assert version after auth.</text>
+
+    <!-- QUADRANT 2 (TOP RIGHT): DYNAMIC STS CREDENTIAL CHURN STORMS -->
+    <rect x="565" y="78" width="525" height="304" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="583" y="94" width="375" height="24" rx="6" fill="#1f6f50"/>
+    <text x="770" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. STOPPING DYNAMIC STS CREDENTIAL CHURN STORMS</text>
+
+    <text x="583" y="136" font-size="11" font-weight="700" fill="#b43c3c">✗ Pitfall: Discovery runs prewarm → tools/list → resources/list. Vault mints</text>
+    <text x="583" y="152" font-size="11" font-weight="700" fill="#b43c3c">  fresh AWS STS keys on each read → fingerprint changes → replicas kill each other!</text>
+
+    <rect x="583" y="166" width="489" height="142" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="597" y="186" font-size="11.5" font-weight="700" fill="#164231">Two-Layer Credential Generation Stabilizer:</text>
+    <text x="597" y="206" font-size="10" fill="#17283c">• <tspan font-weight="700">Layer 1 — In-Process Bind Snapshot (WithLaunchSecretsSnapshot):</tspan></text>
+    <text x="597" y="222" font-size="10" fill="#465a6e">  Shares one successful Vault read across prewarm, tools/list, and resources/list</text>
+    <text x="597" y="236" font-size="10" fill="#465a6e">  within a single surface build (failed reads are never cached).</text>
+    <text x="597" y="256" font-size="10" fill="#17283c">• <tspan font-weight="700">Layer 2 — Cross-Replica 30s Launch Pin (launch-pin-&lt;hash&gt;):</tspan></text>
+    <text x="597" y="272" font-size="10" fill="#465a6e">  Concurrent gateway replicas adopt the same 30s pin so they converge on one</text>
+    <text x="597" y="286" font-size="10" fill="#465a6e">  config fingerprint instead of thrashing. Dedicated sweep GCs expired pins.</text>
+    <text x="597" y="302" font-size="10" font-weight="700" fill="#1f6f50">✓ Explicit X-Refresh-Id clears credentialPark and forces exactly one fresh Vault read.</text>
+
+    <text x="583" y="330" font-size="10" fill="#465a6e">Refresh discovery uses a 120s dial budget (vs. 30s chat attach budget) to survive cold starts.</text>
+    <text x="583" y="348" font-size="10" fill="#465a6e">Confirmed deleted Vault refs park in sidecarCredentialPark (no TTL) until fingerprint changes.</text>
+
+    <!-- QUADRANT 3 (BOTTOM LEFT): OUT-OF-BAND _meta GOVERNANCE VERIFICATION -->
+    <rect x="30" y="400" width="515" height="312" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="416" width="365" height="24" rx="6" fill="#1e4e68"/>
+    <text x="230" y="432" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. OUT-OF-BAND params._meta GOVERNANCE VERIFICATION</text>
+
+    <text x="48" y="458" font-size="11" font-weight="700" fill="#b43c3c">✗ Pitfall: Passing session_id or approved_id in model tool arguments lets a</text>
+    <text x="48" y="474" font-size="11" font-weight="700" fill="#b43c3c">  prompt-injected LLM spoof HITL approvals or write notes into another session!</text>
+
+    <rect x="48" y="488" width="479" height="156" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="62" y="508" font-size="11.5" font-weight="700" fill="#1e4e68">Cryptographic &amp; Transport Turn Binding Contract:</text>
+    <text x="62" y="528" font-size="10" font-family="monospace" fill="#17283c">• Read GovernanceCall ONLY from req.Params.Meta[".../tool-governance"]</text>
+    <text x="62" y="544" font-size="10" font-family="monospace" fill="#17283c">  with json.Decoder.DisallowUnknownFields() — never from model arguments!</text>
+    <text x="62" y="562" font-size="10" fill="#17283c">• Cross-check <tspan font-family="monospace">_meta.{session_id, turn_id}</tspan> against HTTP transport headers</text>
+    <text x="62" y="578" font-size="10" fill="#17283c">  (<tspan font-family="monospace">X-Session-ID</tspan>, <tspan font-family="monospace">X-Turn-ID</tspan>) AND <tspan font-family="monospace">store.VerifyRuntimeTurn(owner, tenant, agent)</tspan>.</text>
+    <text x="62" y="596" font-size="10" fill="#17283c">• Per-call <tspan font-family="monospace">call.ApprovedID</tspan> overwrites header <tspan font-family="monospace">X-Approved-Id</tspan> (empty = no approval)</text>
+    <text x="62" y="612" font-size="10" fill="#17283c">  so a leftover header approval on a batch turn cannot authorize a sibling tool call!</text>
+    <text x="62" y="630" font-size="10" font-weight="700" fill="#1f6f50">✓ Monitor calls (monitor_id != "") cannot request or replay HITL approvals.</text>
+
+    <text x="48" y="666" font-size="10" fill="#465a6e">Forwarding GovernanceCall in _meta (not HTTP headers) keeps pooled internal MCP connections</text>
+    <text x="48" y="684" font-size="10" fill="#465a6e">reusable across turns without opening a new TCP session per turn.</text>
+
+    <!-- QUADRANT 4 (BOTTOM RIGHT): ZERO-INBOUND VPC RUNNER WITH X25519 SEALED SECRETS -->
+    <rect x="565" y="400" width="525" height="312" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="583" y="416" width="385" height="24" rx="6" fill="#1f6f50"/>
+    <text x="775" y="432" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. ZERO-INBOUND VPC RUNNER &amp; EPHEMERAL X25519 SEALING</text>
+
+    <text x="583" y="458" font-size="11" font-weight="700" fill="#b43c3c">✗ Pitfall: Cloud control planes cannot dial into private customer VPCs, and</text>
+    <text x="583" y="474" font-size="11" font-weight="700" fill="#b43c3c">  putting secrets or helper container image names in task JSON leaks them.</text>
+
+    <rect x="583" y="488" width="489" height="156" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="597" y="508" font-size="11.5" font-weight="700" fill="#164231">Outbound Long-Poll + Ephemeral x25519-aead-v1 Secret Envelope:</text>
+    <text x="597" y="528" font-size="10" fill="#17283c">1. <tspan font-weight="700">Ephemeral Keypair at Boot:</tspan> VPC runner generates X25519 keypair in RAM,</text>
+    <text x="597" y="544" font-size="10" fill="#17283c">   sends public key on outbound HTTPS handshake, and long-polls (<tspan font-family="monospace">SKIP LOCKED</tspan>).</text>
+    <text x="597" y="562" font-size="10" fill="#17283c">2. <tspan font-weight="700">One-Time Sealed Credential Blob:</tspan> Control plane seals Vault env + JIT OAuth</text>
+    <text x="597" y="578" font-size="10" fill="#17283c">   access token (never refresh token!) to runner's X25519 pubkey (<tspan font-family="monospace">x25519-aead-v1</tspan>).</text>
+    <text x="597" y="596" font-size="10" fill="#17283c">   Blob is wrapped at rest in DB and <tspan font-weight="700">wiped after one fetch</tspan>.</text>
+    <text x="597" y="614" font-size="10" fill="#17283c">3. <tspan font-weight="700">Strict Runner Pinning &amp; Idempotency:</tspan> Named runner never fails over to</text>
+    <text x="597" y="630" font-size="10" fill="#17283c">   another host if silent (&gt;90s); <tspan font-family="monospace">(turn_id, tool_call_id)</tspan> prevents double execution.</text>
+
+    <text x="583" y="666" font-size="10" font-weight="700" fill="#1f6f50">✓ Runner tools sit BEFORE the gateway policy wrapper so every VPC command gets OPA + HITL.</text>
+    <text x="583" y="684" font-size="10" fill="#465a6e">✓ Helper images are resolved strictly from the trusted manifest ID, never from tool arguments.</text>
+  </g>
+</svg>

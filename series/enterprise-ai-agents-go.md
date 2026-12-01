@@ -24,6 +24,7 @@ This series follows our work on an **AI agent runtime**—the software that mana
 | [SRE on-call](/start/sre-on-call/) | Triage, RCA, observability |
 | [SRE as service](/start/sre-as-service/) | Service Rendered Efficiently culture pack |
 | [AI agent guardrails with OPA](/start/opa-policies/) | Authorize tool calls, Terraform policy as code, time rules, HITL |
+| [MCP security, OAuth 2.1 & delegation](/start/mcp-security-oauth2/) | 3-door MCP gateway, OWASP MCP03 poisoning quarantine, 3-legged OAuth2, RFC 8693 + OpenFGA, X25519 VPC runners |
 | [Evidence-gated RCA checklist](/checklists/evidence-gated-rca/) | Operator review of agent write-ups |
 | [“Done” checklist](/checklists/agent-done/) | When not to trust agent completion |
 

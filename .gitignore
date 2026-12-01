@@ -42,3 +42,4 @@ nohup.out
 **/.env
 .env
 *.env.local
+_drafts
