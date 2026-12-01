@@ -330,6 +330,19 @@ code,
   color: #24292f;
 }
 
+.post-content .katex-display {
+  margin: 1.25rem 0;
+  padding: 0.5rem 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--pn-text);
+}
+
+.post-content .katex {
+  font-size: 1.05em;
+  color: inherit;
+}
+
 .highlight,
 .highlighter-rouge .highlight,
 pre.highlight {

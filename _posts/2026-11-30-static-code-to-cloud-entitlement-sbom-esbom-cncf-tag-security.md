@@ -2,6 +2,7 @@
 layout: post
 title: "Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss"
 date: 2026-11-30 21:00:00 -0800
+math: true
 description: "Why SPDX and CycloneDX package SBOMs show zero diff when an AI coding agent adds sts:AssumeRole or secretsmanager:GetSecretValue, why CloudTrail-only CIEM tools delete cold failover code paths, where static AST analysis stops, and how a Three-Plane Entitlement SBOM (E-SBOM) baseline closes the gap."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
 tags: [security, cncf, sbom, iam, ai-agents, github-actions, cce, supply-chain, devsecops, platform-engineering]

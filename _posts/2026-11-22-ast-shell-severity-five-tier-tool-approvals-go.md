@@ -5,6 +5,7 @@ date: 2026-11-22 09:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 88
 mermaid: true
+math: true
 description: "Regex allowlists on AI agent shell tools fail on $() subshells, unquoted heredocs, and piped chains. Here is how we built an AST-based POSIX/Bash severity classifier (mvdan.cc/sh/v3/syntax), a 5-tier approval matrix, TurnOrigin webhook escalation, and rolling action budgets in Go."
 image: /assets/images/diagrams/go-agents/ast-shell-severity-five-tier-gate.svg
 tags: [ai-agents, go, security, guardrails, hitl, opa, runtime, trpc-agent-go, sre]
@@ -194,7 +195,7 @@ In a hierarchical agent runtime (like [ReAcTree](/blog/what-is-reactree/)), a pa
 
 We solved this with a **3-Layer Rule Stack**:
 
-$$\text{Effective Policy} = \text{Layer 1 (Operator } \texttt{config.toml}\text{)} \;\\; \text{Layer 2 (Agent Archetype)} \;\\; \text{Layer 3 (Sub-Agent Scoped Override)}$$
+$$\text{Effective Policy} = \text{Layer 1 (Operator } \texttt{config.toml}\text{)} \;\cup\; \text{Layer 2 (Agent Archetype)} \;\cup\; \text{Layer 3 (Sub-Agent Scoped Override)}$$
 
 - **Layer 1 (Operator Policy)** is non-overridable: if the platform operator sets `effect = "deny"` on `terraform destroy` or requires approval on `args.env == "prod"`, no archetype or subagent can relax it.
 - **Layer 2 (Archetype Policy)** defines the role contract: `explore`, `code-review`, and `security-review` archetypes enforce `max_severity = SeverityRead` (hiding or blocking all write tools), whereas `general-purpose` and `task` allow `SeverityLow..High` under the autonomy matrix.

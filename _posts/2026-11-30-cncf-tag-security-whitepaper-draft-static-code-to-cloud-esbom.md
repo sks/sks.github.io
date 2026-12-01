@@ -2,6 +2,7 @@
 layout: post
 title: "Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Cloud Native Whitepaper Specification"
 date: 2026-11-30 20:30:00 -0800
+math: true
 description: "Technical whitepaper specification defining Static Code-to-Cloud Entitlement SBOMs (E-SBOMs), deterministic AST call-site receipts, SHA-256-pinned wrapper lenses, fail-closed IAM/RBAC role synthesis, the Three-Plane Verification Triad, OpenSSF Gemara controls, and NIST SSDF v1.1 (SP 800-218) mappings."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
 tags: [cncf, security, sbom, supply-chain, iam, ai-agents, whitepaper, nist-ssdf, gemara]
@@ -79,7 +80,7 @@ A static scanner or runtime audit tool working as configured is not, by itself, 
 | **Verify that custom wrapper lens changes do not regress existing rules** | Deterministic code (`cce lens verify` / Gate 0) | Golden-fixture regression gate (`regressed_count == 0`) |
 | **Synthesize candidate cloud IAM/RBAC role drafts** | Deterministic code (`cce policy export` strict mode) | Strict catalog-only derivation (disallowing `--allow-inferred`; aborts on unverified operations) |
 | **Scope target resource ARNs, conditions, and approve capability expansion** | Human reviewer (Platform / Security via `CODEOWNERS`) | Pull-request review and Terraform/OpenTofu resource constraint binding |
-| **Accept residual risk or prune dead privilege vs. cold failover paths** | Human risk owner + deterministic 3-plane check | Three-plane reconciliation ($\text{Plane B} \setminus \text{Plane A}$ vs. $\text{Plane A} \setminus \text{Plane C}$) |
+| **Accept residual risk or prune dead privilege vs. cold failover paths** | Human risk owner + deterministic 3-plane check | Three-plane reconciliation ($$\text{Plane B} \setminus \text{Plane A}$$ vs. $$\text{Plane A} \setminus \text{Plane C}$$) |
 
 ### Projects and Products
 
@@ -360,8 +361,8 @@ To align directly with the *Cloud Native Security Whitepaper v2* Appendix (*SSDF
 | **1. Develop** — *Security Checks in Development* (`CNSC-ESBOM-01`) | Local and PR-level static AST cloud entitlement scanning (`cce`, `pr-review.yml`); commit-bound `cce-access-request/v1` generation on new cloud APIs. | **PO.3.1**, **PO.3.2**, **PW.1.1**, **PW.4.1**, **PW.7.1**, **PW.7.2** |
 | **1. Develop** — *Materials & Custom Lenses* (`CNSC-ESBOM-02`, `03`) | Content-addressed custom lens pinning (`--mapper-sha256`) and deterministic Gate 0 fixture regression verification (`cce lens verify`). | **PO.3.3**, **PO.5.1**, **PW.4.4**, **PW.6.1** |
 | **2. Distribute** — *Build Pipeline & Artifacts* (`CNSC-ESBOM-04`) | Immutable `esbom.json` generation in CI; strict fail-closed role synthesis (no `--allow-inferred`); signed in-toto E-SBOM attestation attached to container images. | **PS.1.1**, **PS.2.1**, **PS.3.1**, **PS.3.2**, **PW.6.2** |
-| **3. Deploy** — *Pre-Flight Deployment Checks* (`CNSC-ESBOM-05`) | Policy-as-code (OPA) evaluation comparing attested Static E-SBOM ($$\text{Plane A}$$) against Granted IaC/IAM/RBAC Policy ($$\text{Plane B}$$). | **PW.1.2**, **PW.9.1**, **PW.9.2**, **PS.2.1** |
-| **4. Runtime** — *Access & Observability* (`CNSC-ESBOM-05`) | Continuous three-plane reconciliation comparing Runtime Cloud Audit Telemetry ($$\text{Plane C}$$) against Static E-SBOM ($$\text{Plane A}$$) and Granted Policy ($$\text{Plane B}$$). | **RV.1.1**, **RV.1.2**, **RV.3.3** |
+| **3. Deploy** — *Pre-Flight Deployment Checks* (`CNSC-ESBOM-05`) | Policy-as-code (OPA) evaluation comparing attested Static E-SBOM (Plane A) against Granted IaC/IAM/RBAC Policy (Plane B: $$\text{Plane B} \setminus \text{Plane A}$$). | **PW.1.2**, **PW.9.1**, **PW.9.2**, **PS.2.1** |
+| **4. Runtime** — *Access & Observability* (`CNSC-ESBOM-05`) | Continuous three-plane reconciliation comparing Runtime Cloud Audit Telemetry (Plane C) against Static E-SBOM (Plane A) and Granted Policy (Plane B: $$\text{Plane C} \setminus \text{Plane A}$$). | **RV.1.1**, **RV.1.2**, **RV.3.3** |
 
 ---
 

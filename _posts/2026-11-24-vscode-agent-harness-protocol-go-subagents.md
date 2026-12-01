@@ -5,6 +5,7 @@ date: 2026-11-24 09:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 89
 mermaid: true
+math: true
 description: "How we turned our Go agent runtime (built on trpc-agent-go) into a native VS Code agent harness using Microsoft's JSON-RPC 2.0 Agent Host Protocol (AHP), replaced free-form subagent spawning with typed archetypes, and added stateful running-to-idle multi-turn subagents with Git worktree isolation."
 image: /assets/images/diagrams/go-agents/ahp-vscode-harness-stateful-subagents.svg
 tags: [ai-agents, go, vscode, runtime, multi-agent, reactree, trpc-agent-go, architecture]
