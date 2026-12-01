@@ -258,5 +258,5 @@ Always pin the cluster ARN, namespace, and Kubernetes service account on the Pod
 
 ### Escalation Path 4: Worker Node `system:masters` and Unscoped Launch Template Edits
 Finally, check two node-level invariants across your EKS modules:
-1. **Never map an EC2 worker node role (`eks-node-group-role`) to `system:masters`.** Worker nodes must map strictly to `system:node:{{EC2PrivateDNSName}}` with groups `["system:bootstrappers", "system:nodes"]` (so the Kubelet's `NodeRestriction` admission plugin limits each node to reading only the secrets mounted by pods actually scheduled onto that node).
+1. **Never map an EC2 worker node role (`eks-node-group-role`) to `system:masters`.** Worker nodes must map strictly to {% raw %}`system:node:{{EC2PrivateDNSName}}`{% endraw %} with groups `["system:bootstrappers", "system:nodes"]` (so the Kubelet's `NodeRestriction` admission plugin limits each node to reading only the secrets mounted by pods actually scheduled onto that node).
 2. **Scope `ec2:CreateLaunchTemplateVersion` by cluster tag.** If an automated EKS upgrade workflow needs to bump AMI versions on node-group Launch Templates, require `"StringEquals": {"ec2:ResourceTag/eks:cluster-name": "${var.cluster_name}"}` on `ec2:CreateLaunchTemplateVersion` and `ec2:ModifyLaunchTemplate` so it can never inject `user-data` into non-EKS EC2 instances.

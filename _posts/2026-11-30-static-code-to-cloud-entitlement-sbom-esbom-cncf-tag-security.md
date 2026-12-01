@@ -283,6 +283,7 @@ Look closely at the second row ($$\text{Plane A} \setminus \text{Plane C}$$). Ma
 
 Create `.github/workflows/cce-esbom.yml`:
 
+{% raw %}
 ```yaml
 name: CCE E-SBOM
 on:
@@ -318,11 +319,13 @@ jobs:
             ${{ steps.cce.outputs.gcp-iam-path }}
             ${{ steps.cce.outputs.azure-rbac-path }}
 ```
+{% endraw %}
 
 ### Workflow 2: Pull-Request Cloud API Drift Review + IAM Access Request
 
 Create `.github/workflows/cce-pr-review.yml`:
 
+{% raw %}
 ```yaml
 name: Cloud API PR Review
 on:
@@ -352,6 +355,7 @@ jobs:
           service: ${{ github.event.repository.name }}
           lens: .cce/platform-wrappers.yaml
 ```
+{% endraw %}
 
 ---
 
@@ -360,5 +364,5 @@ jobs:
 - **[StackGen CCE Scan on GitHub Marketplace (`stackgenhq/cce-action@v1`)](https://github.com/marketplace/actions/stackgen-cce-scan)** — Composite actions and reusable workflows for E-SBOMs, PR diffs, access requests, quickstart bundles, and Lens Gate 0
 - **[CCE Action Developer Guide](https://stackgenhq.github.io/cce-action/)** and **[CCE CLI Documentation](https://appcd-dev.github.io/cce/)**
 - **[The Agent Wrote the Code. Least Privilege Is Still Your Job](/blog/coding-agent-least-privilege-cce/)** — Why AI coding agents accelerate privilege drift and why dumping whole repositories into an LLM is not an authorization strategy
-- **[You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/blog/2026/07/05/cce-cloud-entitlements/)** — CLI walkthrough of `cce` on `kubernetes-sigs/external-dns`
+- **[You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/blog/cce-cloud-entitlements/)** — CLI walkthrough of `cce` on `kubernetes-sigs/external-dns`
 - **[Authorize AI Agent Tool Calls with Open Policy Agent (OPA)](/blog/authorize-ai-agent-tool-calls-opa/)** — Governing the runtime agent tool-execution plane alongside application cloud entitlements
