@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">Cache-Aware Context Compaction: Byte-Stable KV Prefixes and Content-Addressed CCR Handles</title>
+  <desc id="desc">Comparison between naive agent context management (dynamic mid-turn tool shrinking and destructive mid-history truncation that bust the LLM KV-cache prefix on every turn) versus cache-aware context compaction in Go (byte-stable sorted tool declarations, ephemeral memory injection at the tail, and content-addressed CCR handles with zero-LLM query tools).</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">Why Naive "Token Saving" Busts Your Prompt Cache — and How CCR Compaction Fixes Both</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">LLM KV-caches match strictly left-to-right: mutating byte 400 (tools or system prompt) invalidates 40,000 cached tokens downstream</text>
+
+    <!-- TOP PANEL: NAIVE ANTI-PATTERN -->
+    <rect x="30" y="76" width="1060" height="250" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="92" width="250" height="26" rx="6" fill="#b43c3c"/>
+    <text x="173" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">ANTI-PATTERN: MID-TURN MUTATION</text>
+    <text x="314" y="110" font-size="13" font-weight="700" fill="#7c2323">Dynamic Tool Shrinking + System-Prompt Memory Injection + Destructive Truncation</text>
+
+    <!-- Prefix block sequence (Naive) -->
+    <rect x="48" y="132" width="175" height="90" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.8"/>
+    <text x="135" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c2323">1. Tools Array</text>
+    <text x="135" y="172" text-anchor="middle" font-size="11" fill="#465a6e">Turn 1: 42 tools</text>
+    <text x="135" y="188" text-anchor="middle" font-size="11" fill="#b43c3c" font-weight="700">Turn 2: shrunk to 14 tools</text>
+    <text x="135" y="206" text-anchor="middle" font-size="10.5" fill="#7c2323">Hash changes at byte 0!</text>
+
+    <rect x="242" y="132" width="195" height="90" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.8"/>
+    <text x="339" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c2323">2. System Prompt</text>
+    <text x="339" y="172" text-anchor="middle" font-size="11" fill="#465a6e">Per-turn vector recall</text>
+    <text x="339" y="188" text-anchor="middle" font-size="11" fill="#b43c3c" font-weight="700">spliced into system block</text>
+    <text x="339" y="206" text-anchor="middle" font-size="10.5" fill="#7c2323">Invalidates all turns</text>
+
+    <rect x="456" y="132" width="225" height="90" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.8"/>
+    <text x="568" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c2323">3. Tool Output (Turn 1..N)</text>
+    <text x="568" y="172" text-anchor="middle" font-size="11" fill="#465a6e">180 KB JSON sliced to 4 KB:</text>
+    <text x="568" y="188" text-anchor="middle" font-size="11" fill="#b43c3c" font-weight="700">"[omitted — not recoverable]"</text>
+    <text x="568" y="206" text-anchor="middle" font-size="10.5" fill="#7c2323">Agent retries tool 4x in loop</text>
+
+    <rect x="700" y="132" width="370" height="90" rx="8" fill="#7c2323"/>
+    <text x="885" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Measured Cost &amp; Latency Impact</text>
+    <text x="885" y="178" text-anchor="middle" font-size="11.5" fill="#ffd9d9">• 0% KV-cache hit rate after Turn 1 (full prefill billed)</text>
+    <text x="885" y="196" text-anchor="middle" font-size="11.5" fill="#ffd9d9">• 2.6x higher billed input tokens across 12-turn trace</text>
+    <text x="885" y="214" text-anchor="middle" font-size="11.5" fill="#ffd9d9">• Blind spots from lost tail/error rows in truncated payloads</text>
+
+    <text x="560" y="246" text-anchor="middle" font-size="12" font-weight="700" fill="#b43c3c">
+      ✗ Cache miss cascades left-to-right: every subsequent block must be re-tokenized and re-computed in GPU prefill
+    </text>
+    <line x1="135" y1="226" x2="960" y2="226" stroke="#b43c3c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+
+    <!-- BOTTOM PANEL: CACHE-AWARE CCR ARCHITECTURE -->
+    <rect x="30" y="348" width="1060" height="366" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="364" width="285" height="26" rx="6" fill="#1f6f50"/>
+    <text x="190" y="382" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">PRODUCTION PATTERN: KV-STABLE + CCR</text>
+    <text x="348" y="382" font-size="13" font-weight="700" fill="#164231">Byte-Stable Prefix + Content-Addressed Compaction &amp; Retrieval (Go Runtime + trpc-agent-go)</text>
+
+    <!-- Frozen Prefix Zone -->
+    <rect x="48" y="404" width="640" height="142" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <text x="368" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">FROZEN KV-CACHE PREFIX (90% Cache Read Discount · 2.3x Faster TTFB)</text>
+
+    <rect x="64" y="436" width="188" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="158" y="456" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">1. Canonical Tools</text>
+    <text x="158" y="474" text-anchor="middle" font-size="10.5" fill="#2d6a56">Sorted deterministically</text>
+    <text x="158" y="490" text-anchor="middle" font-size="10.5" fill="#2d6a56">Byte-stable across all turns</text>
+    <text x="158" y="508" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">[cache_control: ephemeral]</text>
+
+    <rect x="268" y="436" width="188" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="362" y="456" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">2. Static System Block</text>
+    <text x="362" y="474" text-anchor="middle" font-size="10.5" fill="#2d6a56">Immutable persona &amp; rules</text>
+    <text x="362" y="490" text-anchor="middle" font-size="10.5" fill="#2d6a56">No timestamps or recall text</text>
+    <text x="362" y="508" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">[cache_control: ephemeral]</text>
+
+    <rect x="472" y="436" width="200" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="572" y="456" text-anchor="middle" font-size="12" font-weight="700" fill="#164231">3. Compacted Prior Turns</text>
+    <text x="572" y="474" text-anchor="middle" font-size="10.5" fill="#2d6a56">Shaped summary + handle:</text>
+    <text x="572" y="490" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#17283c">⟦ccr:9f4a2c8e1b…⟧</text>
+    <text x="572" y="508" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">[cache_control: ephemeral]</text>
+
+    <!-- Active Turn Tail -->
+    <rect x="706" y="404" width="366" height="142" rx="10" fill="#fff8e7" stroke="#b57c1e" stroke-width="2"/>
+    <text x="889" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#7a510c">ACTIVE TURN TAIL (Only New Prefill Bytes)</text>
+
+    <rect x="722" y="436" width="160" height="94" rx="8" fill="#ffffff" stroke="#b57c1e" stroke-width="1.5"/>
+    <text x="802" y="456" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7a510c">4. Ephemeral Recall</text>
+    <text x="802" y="474" text-anchor="middle" font-size="10.5" fill="#465a6e">&lt;memory-context&gt;</text>
+    <text x="802" y="490" text-anchor="middle" font-size="10.5" fill="#465a6e">Injected for active turn</text>
+    <text x="802" y="508" text-anchor="middle" font-size="10" font-weight="700" fill="#b57c1e">Not persisted to history</text>
+
+    <rect x="896" y="436" width="160" height="94" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="976" y="456" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e4e68">5. User / Tool Delta</text>
+    <text x="976" y="474" text-anchor="middle" font-size="10.5" fill="#465a6e">prompt_cache_key =</text>
+    <text x="976" y="490" text-anchor="middle" font-size="10" font-family="monospace" fill="#17283c">sha256(prefix)</text>
+    <text x="976" y="508" text-anchor="middle" font-size="10" font-weight="700" fill="#1e4e68">Prefix telemetry check</text>
+
+    <!-- Bottom CCR Pipeline -->
+    <rect x="48" y="564" width="1024" height="132" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.8"/>
+    <text x="68" y="588" font-size="13" font-weight="700" fill="#1e4e68">Zero-Data-Loss CCR Pipeline (plugin/tooloutput + pkg/toolwrap)</text>
+
+    <rect x="68" y="600" width="210" height="80" rx="8" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="173" y="622" text-anchor="middle" font-size="11.5" font-weight="700">Raw Tool Payload (180 KB)</text>
+    <text x="173" y="640" text-anchor="middle" font-size="10.5" fill="#465a6e">JSON / Unified Diff / Logs / Code</text>
+    <text x="173" y="658" text-anchor="middle" font-size="10.5" fill="#465a6e">Optional result_focus arg</text>
+
+    <path d="M278 640 L318 640" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <rect x="322" y="600" width="235" height="80" rx="8" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="439" y="622" text-anchor="middle" font-size="11.5" font-weight="700">Deterministic Shapers (0 LLM)</text>
+    <text x="439" y="640" text-anchor="middle" font-size="10.5" fill="#465a6e">Head + Tail + Error Rows + Outliers</text>
+    <text x="439" y="658" text-anchor="middle" font-size="10.5" fill="#465a6e">Grapheme-safe (rivo/uniseg)</text>
+
+    <path d="M557 640 L597 640" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <rect x="601" y="600" width="215" height="80" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="708" y="622" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164231">CCR Store (LRU + Artifact Spill)</text>
+    <text x="708" y="640" text-anchor="middle" font-size="10.5" fill="#2d6a56">golang-lru/v2/expirable + disk</text>
+    <text x="708" y="658" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#164231">⟦ccr:sha256⟧ (3.2 KB inline)</text>
+
+    <path d="M816 640 L856 640" fill="none" stroke="#1f6f50" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+    <rect x="860" y="600" width="194" height="80" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="957" y="622" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164231">On-Demand Query Tools</text>
+    <text x="957" y="640" text-anchor="middle" font-size="10.5" fill="#2d6a56">tool_result_query (gjson/BM25)</text>
+    <text x="957" y="658" text-anchor="middle" font-size="10.5" fill="#2d6a56">tool_result_retrieve (line slice)</text>
+  </g>
+</svg>

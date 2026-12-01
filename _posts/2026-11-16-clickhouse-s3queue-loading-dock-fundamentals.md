@@ -5,7 +5,7 @@ date: 2026-11-16 12:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 37
 mermaid: true
-description: "Two earlier posts tuned a slow S3Queue backlog and fixed a one-node ingest bottleneck — both assume you already know why a log pipeline stages files in S3 and what a queue table does with them. This is the missing starting point: from the naive INSERT-directly architecture and its three failure modes, through the staging pattern, to one file's full journey through an S3Queue table — discover, claim, parse, insert, mark — with the Keeper clipboard that makes claiming safe across a fleet. Written for SQL people, one five-year-old picture throughout, no prior queue knowledge assumed."
+description: "What is a ClickHouse S3Queue table and how does it work? A first-principles guide to S3Queue + ClickHouse Keeper: why log pipelines stage files in S3 instead of direct INSERTs, ordered vs unordered mode, after_processing = 'delete', and how a multi-node fleet claims files exactly once."
 image: /assets/images/diagrams/clickhouse/s3queue-loading-dock-clipboard.svg
 tags: [clickhouse, s3queue, s3, ingest, fundamentals, keeper, eli5, mermaid]
 permalink: /blog/clickhouse-s3queue-loading-dock-fundamentals/

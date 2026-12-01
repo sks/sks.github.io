@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+  <title id="title">What a 12-Hour 30 TB/Day Soak ($0.0029/GB) Taught Us About ClickHouse CAS C++ Internals</title>
+  <desc id="desc">Telemetry and C++ internals from a 9h26m 30.4 TB/day ClickHouse CAS soak (5.97 billion rows, 11.8 TB raw NDJSON, $33.90 Spot-blended cost = $0.0029/GB). Shows the operational blind spots (fresh-joiner monitor abort, Code 342 TTL drift) and three upstream C++ improvements for Altinity ClickHouse antalya-26.8: idle GC short-circuit, auto-pruning empty fenced mount slots, and handling AWS S3 Suspended versioning delete markers (Code 48).</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="760" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">30.4 TB/Day Soak ($0.0029/GB) &amp; Three Upstream ClickHouse CAS C++ Fixes</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">5.97B rows (11.8 TB wire NDJSON) across 8 writers + 6 readers on Graviton *gd Spot + NVMe + Altinity Antalya CAS (chinit v0.2.9)</text>
+
+    <!-- TOP: MEASURED SOAK SCORECARD -->
+    <rect x="30" y="76" width="1060" height="162" rx="14" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <rect x="48" y="92" width="250" height="24" rx="6" fill="#1f6f50"/>
+    <text x="173" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">MEASURED SOAK ECONOMICS</text>
+    <text x="312" y="108" font-size="13" font-weight="700" fill="#164231">9h 26m Continuous Ingest + 1h Drain · Zero Lost/Duplicate Rows · ~114 Compacted Parts/Table</text>
+
+    <rect x="48" y="128" width="242" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="169" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#465a6e">Volume &amp; Throughput</text>
+    <text x="169" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#164231">11.8 TB / 5.97B rows</text>
+    <text x="169" y="198" text-anchor="middle" font-size="11" fill="#2d6a56">175,770 rec/s avg = 30.4 TB/day</text>
+    <text x="169" y="214" text-anchor="middle" font-size="10.5" fill="#465a6e">813 GiB columnar · 1.65 TB in 1× CAS</text>
+
+    <rect x="308" y="128" width="242" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="429" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#465a6e">Measured Cost per Wire GB</text>
+    <text x="429" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#1f6f50">$0.0029 / GB ($2.90/TB)</text>
+    <text x="429" y="198" text-anchor="middle" font-size="11" fill="#2d6a56">$33.90 Spot-blended ($49.50 OD cap)</text>
+    <text x="429" y="214" text-anchor="middle" font-size="10.5" fill="#465a6e">9× cheaper than $0.026/GB all-OD baseline</text>
+
+    <rect x="568" y="128" width="242" height="94" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="689" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#465a6e">Peak Fleet &amp; Idle Collapse</text>
+    <text x="689" y="176" text-anchor="middle" font-size="18" font-weight="700" fill="#164231">8W + 6R → 1W + 2R Idle</text>
+    <text x="689" y="198" text-anchor="middle" font-size="11" fill="#2d6a56">m8gd/m7gd/r8gd.4xlarge writers</text>
+    <text x="689" y="214" text-anchor="middle" font-size="10.5" fill="#465a6e">3 × t4g.large Keepers ($2.60 total)</text>
+
+    <rect x="828" y="128" width="244" height="94" rx="8" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.5"/>
+    <text x="950" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#7a510c">Why 12h Stopped at 9h 26m</text>
+    <text x="950" y="174" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b43c3c">Fresh-Joiner Monitor Abort</text>
+    <text x="950" y="194" text-anchor="middle" font-size="10.5" fill="#465a6e">writer-4 joined with repl=1 (uptime &lt; 6m)</text>
+    <text x="950" y="212" text-anchor="middle" font-size="10.5" fill="#7a510c">Fix: exempt uptime &lt; 6m + ALTER TTL boot</text>
+
+    <!-- MIDDLE & BOTTOM: 3 UPSTREAM C++ FIXES FOR ALTINITY CLICKHOUSE ANTALYA-26.8 -->
+    <rect x="30" y="256" width="1060" height="476" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="272" width="320" height="26" rx="6" fill="#1e4e68"/>
+    <text x="208" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">UPSTREAM C++ FIXES (antalya-26.8)</text>
+    <text x="384" y="290" font-size="13" font-weight="700" fill="#17283c">What We Found in src/Disks/ObjectStorages/ContentAddressed* After the Fleet Idled Down</text>
+
+    <!-- Column 1: Idle GC Short-Circuit -->
+    <rect x="48" y="312" width="332" height="400" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="64" y="328" width="300" height="28" rx="6" fill="#1e4e68"/>
+    <text x="214" y="347" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1. Idle GC S3 Request Short-Circuit</text>
+
+    <rect x="64" y="368" width="300" height="142" rx="8" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.3"/>
+    <text x="78" y="388" font-size="11.5" font-weight="700" fill="#7c2323">Why Idle CAS Pools Still Burned S3 APIs:</text>
+    <text x="78" y="408" font-size="10.5" fill="#17283c">• CasGcScheduler::heartbeatLoop() pulsed</text>
+    <text x="78" y="423" font-size="10.5" font-family="monospace" fill="#7c2323">  gc/hb (GET+PUT) every 15s when idle</text>
+    <text x="78" y="441" font-size="10.5" fill="#17283c">• computeHeartbeatFloor() issued GET on</text>
+    <text x="78" y="456" font-size="10.5" fill="#17283c">  every /mount key despite LIST ETag</text>
+    <text x="78" y="474" font-size="10.5" fill="#17283c">• shouldDeferRound() forced empty fold()</text>
+    <text x="78" y="489" font-size="10.5" font-family="monospace" fill="#7c2323">  every 9th tick even when changed==0</text>
+
+    <rect x="64" y="524" width="300" height="170" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="78" y="544" font-size="11.5" font-weight="700" fill="#164231">C++ Fix (CasGcScheduler.cpp / CasGc.cpp):</text>
+    <text x="78" y="564" font-size="10.5" fill="#17283c">1. Suppress gc/hb pulse when</text>
+    <text x="78" y="579" font-size="10.5" font-family="monospace" fill="#164231">   !round_in_flight.load()</text>
+    <text x="78" y="597" font-size="10.5" fill="#17283c">2. Cache (srid → {etag, MountLease}) for</text>
+    <text x="78" y="612" font-size="10.5" fill="#17283c">   terminal gc_fenced slots; skip GET</text>
+    <text x="78" y="630" font-size="10.5" fill="#17283c">3. Cache decoded CasFoldSeal in memory</text>
+    <text x="78" y="648" font-size="10.5" fill="#17283c">4. Only enforce gc_fold_max_defer_rounds</text>
+    <text x="78" y="663" font-size="10.5" font-family="monospace" fill="#164231">   when changed_shards &gt; 0</text>
+    <text x="78" y="683" font-size="10.5" font-weight="700" fill="#1f6f50">→ Drops idle GC S3 PUT/GET churn to ~0</text>
+
+    <!-- Column 2: Auto-Prune Fenced Mounts -->
+    <rect x="394" y="312" width="332" height="400" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="410" y="328" width="300" height="28" rx="6" fill="#1e4e68"/>
+    <text x="560" y="347" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2. Auto-Prune Empty Fenced Mounts</text>
+
+    <rect x="410" y="368" width="300" height="142" rx="8" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.3"/>
+    <text x="424" y="388" font-size="11.5" font-weight="700" fill="#7c2323">The Ephemeral ASG Slot Leak:</text>
+    <text x="424" y="408" font-size="10.5" fill="#17283c">• When a Spot/ASG instance using an</text>
+    <text x="424" y="423" font-size="10.5" fill="#17283c">  instance-scoped cas_server_root_id dies,</text>
+    <text x="424" y="438" font-size="10.5" fill="#17283c">  GC fences its slot (gc_fenced = true)</text>
+    <text x="424" y="456" font-size="10.5" fill="#17283c">• CatalogLifecycleReconciler drains refs,</text>
+    <text x="424" y="471" font-size="10.5" fill="#17283c">  but leaves permanent tombstones in:</text>
+    <text x="424" y="489" font-size="10.5" font-family="monospace" fill="#7c2323">  gc/server-roots/&lt;srid&gt;/{mount,epoch}</text>
+
+    <rect x="410" y="524" width="300" height="170" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="424" y="544" font-size="11.5" font-weight="700" fill="#164231">C++ Fix (CasServerRoot.cpp):</text>
+    <text x="424" y="562" font-size="10" font-family="monospace" fill="#164231">cas_auto_forget_fenced_empty_after_sec</text>
+    <text x="424" y="582" font-size="10.5" fill="#17283c">1. Require gc_fenced &amp;&amp; expired &gt;= TTL</text>
+    <text x="424" y="600" font-size="10.5" fill="#17283c">2. Verify 0 rows in CasRefCatalog</text>
+    <text x="424" y="618" font-size="10.5" fill="#17283c">3. Verify 0 keys in manifests/staging/data</text>
+    <text x="424" y="636" font-size="10.5" fill="#17283c">4. ETag-guarded op.remove(key, etag):</text>
+    <text x="424" y="651" font-size="10.5" font-family="monospace" fill="#164231">   mount → epoch → owner</text>
+    <text x="424" y="669" font-size="10.5" fill="#17283c">   (aborts immediately on ETag Mismatch)</text>
+    <text x="424" y="685" font-size="10.5" font-weight="700" fill="#1f6f50">→ Self-cleans system.cas_mounts</text>
+
+    <!-- Column 3: S3 Suspended Versioning Trap -->
+    <rect x="740" y="312" width="332" height="400" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="756" y="328" width="300" height="28" rx="6" fill="#1e4e68"/>
+    <text x="906" y="347" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3. S3 Suspended Versioning (Code 48)</text>
+
+    <rect x="756" y="368" width="300" height="142" rx="8" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.3"/>
+    <text x="770" y="388" font-size="11.5" font-weight="700" fill="#7c2323">Why Suspending S3 Versioning Fails:</text>
+    <text x="770" y="408" font-size="10.5" fill="#17283c">• Even after S3 Versioning is Suspended,</text>
+    <text x="770" y="423" font-size="10.5" fill="#17283c">  AWS S3 DeleteObject (no VersionId) mints</text>
+    <text x="770" y="438" font-size="10.5" fill="#17283c">  a "null" delete marker and returns:</text>
+    <text x="770" y="456" font-size="10.5" font-family="monospace" fill="#7c2323">  x-amz-delete-marker: true</text>
+    <text x="770" y="474" font-size="10.5" fill="#17283c">• CasRequests.cpp:596 throws</text>
+    <text x="770" y="489" font-size="10.5" font-family="monospace" fill="#7c2323">  CAS_DELETE_MARKER → Code: 48</text>
+
+    <rect x="756" y="524" width="300" height="170" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="770" y="544" font-size="11.5" font-weight="700" fill="#164231">C++ Fix (S3ObjectStorage / CasRequests):</text>
+    <text x="770" y="562" font-size="10" font-family="monospace" fill="#164231">cas_allow_versioning_suspended = true</text>
+    <text x="770" y="582" font-size="10.5" fill="#17283c">1. Add BucketVersioningStatus enum:</text>
+    <text x="770" y="597" font-size="10.5" font-family="monospace" fill="#164231">   {Disabled, Suspended, Enabled}</text>
+    <text x="770" y="615" font-size="10.5" fill="#17283c">2. Always reject Enabled (Code: 48)</text>
+    <text x="770" y="633" font-size="10.5" fill="#17283c">3. If Suspended &amp;&amp; opt-in enabled, map</text>
+    <text x="770" y="648" font-size="10.5" font-family="monospace" fill="#164231">   RawRemoval::DeleteMarker → Removed</text>
+    <text x="770" y="666" font-size="10.5" fill="#17283c">4. Log warning for ExpiredObjectDeleteMarker</text>
+    <text x="770" y="684" font-size="10.5" font-weight="700" fill="#1f6f50">→ Reuses existing buckets safely</text>
+  </g>
+</svg>

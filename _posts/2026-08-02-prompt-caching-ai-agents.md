@@ -20,6 +20,8 @@ Every request looked new because, structurally, it was new.
 
 The provider setting alone was insufficient: the runtime also had to construct reusable prompt prefixes.
 
+*(For the concrete Go implementation in `trpc-agent-go` and `genie`—including capability-gated `Request.Tools` freezing, prefix-divergence hash telemetry, ephemeral tail `<memory-context>`, and content-addressed `⟦ccr:sha256⟧` compaction—see the follow-up: [Cache-Aware Context Compaction: Keeping LLM KV-Cache Prefixes Byte-Stable While Replacing Truncation with CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/).)*
+
 ---
 
 ## Why Chat Caching Advice Breaks for Agents

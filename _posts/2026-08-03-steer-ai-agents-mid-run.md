@@ -5,7 +5,7 @@ date: 2026-08-03 10:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 31
-description: "Interrupt, redirect, cancel, or contain an AI agent mid-run. Apply feedback at safe boundaries, preserve evidence, and keep tool policy in force."
+description: "How do you contain an AI agent mid-incident or redirect it mid-run? Stop side effects at a safe tool boundary, enforce 5-tier AST shell severity and TurnOrigin gates, preserve the execution record, and require completion debt before finishing."
 image: /assets/images/og-hitl.png
 tags: [ai-agents, hitl, human-in-the-loop, feedback, orchestration, ux, aiden, production]
 permalink: /blog/steer-ai-agents-mid-run/
@@ -61,6 +61,8 @@ Use this order when an active run targets the wrong environment, exceeds its sco
 4. **Separate investigation from remediation.** Evidence gathering can continue only when its reads are known to be safe. Do not let a diagnostic loop automatically turn into a restart, rollback, or configuration change.
 5. **Make the disposition explicit.** Report what was stopped, what completed, which evidence remains valid, and whether any action needs reconciliation.
 6. **Resume with a narrow contract.** Require an explicit target, allowed tools, budget, and completion check. If the goal or trust boundary changed, start a new run instead of carrying forward stale context.
+
+For the Go implementation of the severity classifier and containment gate behind steps 1, 2, and 4—including `mvdan.cc/sh/v3/syntax` shell AST analysis, `TurnOrigin` webhook escalation, rolling hourly action budgets, and forced one-time HITL—see [Why Regex Guardrails Fail: AST-Based Shell Severity and 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/).
 
 | Signal | Preferred response | Evidence to retain |
 |--------|--------------------|--------------------|

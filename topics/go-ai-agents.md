@@ -33,5 +33,10 @@ Related hub: [AI agent runtime](/topics/ai-agent-runtime/) — definition and pr
 | [AI Agent Runtime vs Platform — Why We Split Them](/blog/aiden-platform/) | CLI agent vs enterprise multi-tenant platform |
 | [Prompt Caching for AI Agents Is an Architecture Problem](/blog/prompt-caching-ai-agents/) | Stable context, early compaction, isolated helpers, and delegated budgets |
 | [Claim-Aware Evidence Packing](/blog/claim-aware-evidence-packing/) | Pack verifier bags around claim tokens; fail open on truncation; keep the runtime domain-agnostic |
+| [Cache-Aware Context Compaction: Byte-Stable KV Prefixes & CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) | Freezing `Request.Tools` on cache-capable models, ephemeral tail `<memory-context>`, and zero-LLM `⟦ccr:sha256⟧` compaction (`trpc-agent-go` + Go runtime) |
+| [Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) & 5-Tier Approvals](/blog/ast-shell-severity-five-tier-tool-approvals-go/) | Pure-Go Bash AST classification (`mvdan.cc/sh/v3/syntax`), `expr-lang/expr` rules, `TurnOrigin` escalation, and forced one-time HITL |
+| [Building a Native VS Code Agent Harness in Go (Agent Host Protocol & Stateful Subagents)](/blog/vscode-agent-harness-protocol-go-subagents/) | JSON-RPC 2.0 AHP server (`pkg/ahp`), typed subagent archetypes, stateful `running → idle` multi-turn subagents, SQLite Todo DAGs, and Git worktrees |
+| [Why gocloud.dev/secrets (Keeper) Fails Database Envelope Encryption in Go](/blog/gocloud-secrets-keeper-vs-database-envelope-encryption-go/) | Whole-payload 4 KB KMS calls with static context vs. per-row DEK wrapping + AES-256-GCM `(table, column, row_id)` AAD binding |
+| [Why Branch-Pinned GitHub OIDC (refs/heads/main) Is Not Enough](/blog/github-actions-oidc-job-workflow-ref-terraform-state-blast-radius/) | `job_workflow_ref` custom OIDC subject claims, Protected Environment Plan/Apply splits, and closing the `ReadOnlyAccess` S3 `.tfstate` trap |
 
 {% include subscribe.html %}

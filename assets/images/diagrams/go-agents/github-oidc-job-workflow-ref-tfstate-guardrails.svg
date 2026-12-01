@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+  <title id="title">Why Branch-Pinned GitHub OIDC (refs/heads/main) Is Not Enough: job_workflow_ref and Terraform State Guardrails</title>
+  <desc id="desc">Three cloud and Infrastructure-as-Code security traps and their architectural fixes: (1) Why sub = repo:org/repo:ref:refs/heads/main trusts any rogue workflow file pushed to main unless customized with job_workflow_ref and split into Plan vs. Protected-Environment Apply roles; (2) Why AWS ReadOnlyAccess allows s3:GetObject on every plaintext .tfstate file unless replaced with SecurityAudit, state prefix Deny policies, and OpenTofu state encryption; and (3) How AWS Organizations SCPs block self-escalating CI roles and static IAM access keys.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="760" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">Why Branch-Pinned GitHub OIDC Is Not Enough — and How ReadOnlyAccess Leaks Your .tfstate</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">Closing the three cloud &amp; IaC blast-radius multipliers: workflow-file OIDC claims (job_workflow_ref), Terraform state isolation, and SCP guardrails</text>
+
+    <!-- ROW 1: GITHUB OIDC SUBJECT CLAIM (BRANCH-ONLY vs JOB_WORKFLOW_REF) -->
+    <rect x="30" y="76" width="1060" height="214" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="92" width="320" height="24" rx="6" fill="#1e4e68"/>
+    <text x="208" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">PILLAR 1: GITHUB-TO-CLOUD OIDC TRUST</text>
+    <text x="384" y="108" font-size="13" font-weight="700" fill="#17283c">Why Pinning sub to ref:refs/heads/main Still Trusts Any Rogue Workflow File in the Repo</text>
+
+    <!-- Left: Branch-Only Trap -->
+    <rect x="48" y="126" width="490" height="148" rx="10" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="146" font-size="12" font-weight="700" fill="#7c2323">✗ Default Branch-Pinned OIDC Subject Claim</text>
+    <text x="64" y="166" font-size="10.5" font-family="monospace" fill="#7c2323">"sub": "repo:acme-org/infra-tools:ref:refs/heads/main"</text>
+    <text x="64" y="188" font-size="10.5" fill="#17283c">• Legitimate workflow: <tspan font-family="monospace">.github/workflows/password-sync.yaml</tspan></text>
+    <text x="64" y="204" font-size="10.5" fill="#17283c">• Compromised PAT pushes: <tspan font-family="monospace">.github/workflows/probe.yaml</tspan> to <tspan font-family="monospace">main</tspan></text>
+    <text x="64" y="224" font-size="10.5" font-weight="700" fill="#b43c3c">→ Both emit the EXACT SAME standard sub claim!</text>
+    <text x="64" y="242" font-size="10.5" fill="#7c2323">AWS STS cannot tell which YAML workflow file is asking for credentials.</text>
+    <text x="64" y="260" font-size="10" fill="#465a6e">Worse if role also grants iam:PutRolePolicy or AttachRolePolicy on itself.</text>
+
+    <!-- Right: Custom Subject Claim Template + Protected Env -->
+    <rect x="558" y="126" width="514" height="148" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="574" y="146" font-size="12" font-weight="700" fill="#164231">✓ Custom OIDC Subject Template (job_workflow_ref) + Plan/Apply Split</text>
+    <text x="574" y="166" font-size="10" font-family="monospace" fill="#164231">PUT /orgs/acme-org/actions/oidc/customization/sub → ["repo","context","job_workflow_ref"]</text>
+    <text x="574" y="186" font-size="10" font-family="monospace" fill="#17283c">"sub": "repo:acme-org/infra-tools:environment:prod:job_workflow_ref:</text>
+    <text x="574" y="200" font-size="10" font-family="monospace" fill="#164231">        acme-org/infra-tools/.github/workflows/deploy.yaml@refs/heads/main"</text>
+    <text x="574" y="220" font-size="10.5" fill="#2d6a56">• <tspan font-weight="700">Plan Role (ci-plan):</tspan> Scoped Describe/List + own state read; 0 SecretsManager reads</text>
+    <text x="574" y="238" font-size="10.5" fill="#2d6a56">• <tspan font-weight="700">Apply Role (ci-apply):</tspan> Requires Protected GitHub Environment + exact workflow path</text>
+    <text x="574" y="258" font-size="10.5" font-weight="700" fill="#1f6f50">→ Any new or modified workflow file gets immediate STS AccessDenied</text>
+
+    <!-- ROW 2: THE READONLYACCESS TERRAFORM STATE TRAP -->
+    <rect x="30" y="308" width="1060" height="214" rx="14" fill="#ffffff" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="324" width="335" height="24" rx="6" fill="#b43c3c"/>
+    <text x="215" y="340" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">PILLAR 2: THE TERRAFORM .TFSTATE TRAP</text>
+    <text x="398" y="340" font-size="13" font-weight="700" fill="#17283c">Why AWS ReadOnlyAccess Is Effectively Secret-Admin in Any Account Running Terraform</text>
+
+    <!-- Left: ReadOnlyAccess Trap -->
+    <rect x="48" y="358" width="490" height="148" rx="10" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="64" y="378" font-size="12" font-weight="700" fill="#7c2323">✗ The Hidden Escalation Path Inside arn:aws:iam::aws:policy/ReadOnlyAccess</text>
+    <text x="64" y="400" font-size="10.5" fill="#17283c">1. Team attaches AWS-managed <tspan font-family="monospace">ReadOnlyAccess</tspan> to a CI diagnostics, cost, or</text>
+    <text x="64" y="416" font-size="10.5" fill="#17283c">   compliance role thinking "it can only view cloud metadata."</text>
+    <text x="64" y="436" font-size="10.5" fill="#7c2323" font-weight="700">2. ReadOnlyAccess includes s3:GetObject on Resource: "*"!</text>
+    <text x="64" y="456" font-size="10.5" fill="#17283c">3. Role downloads every <tspan font-family="monospace">s3://acme-tfstate-prod/*/terraform.tfstate</tspan> in the account.</text>
+    <text x="64" y="476" font-size="10.5" font-weight="700" fill="#b43c3c">4. Plaintext RDS master passwords, Grafana API keys, OAuth client secrets,</text>
+    <text x="64" y="492" font-size="10.5" font-weight="700" fill="#b43c3c">   and webhook tokens inside .tfstate are exfiltrated in seconds.</text>
+
+    <!-- Right: 4-Layer State Defense -->
+    <rect x="558" y="358" width="514" height="148" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="574" y="378" font-size="12" font-weight="700" fill="#164231">✓ The 4-Layer Terraform / OpenTofu State Defense</text>
+    <text x="574" y="400" font-size="10.5" fill="#17283c">1. <tspan font-weight="700" fill="#164231">Replace ReadOnlyAccess with SecurityAudit:</tspan> <tspan font-family="monospace">SecurityAudit</tspan> inspects IAM/VPC/EKS</text>
+    <text x="574" y="416" font-size="10.5" fill="#17283c">   configuration metadata without granting <tspan font-family="monospace">s3:GetObject</tspan> on data/state buckets.</text>
+    <text x="574" y="434" font-size="10.5" fill="#17283c">2. <tspan font-weight="700" fill="#164231">S3 Bucket Policy Explicit Deny:</tspan> Deny <tspan font-family="monospace">s3:GetObject</tspan> on <tspan font-family="monospace">*-tfstate/*</tspan> for all principals</text>
+    <text x="574" y="450" font-size="10.5" fill="#17283c">   except the explicit state-manager IAM roles (<tspan font-family="monospace">aws:PrincipalArn</tspan> allowlist).</text>
+    <text x="574" y="468" font-size="10.5" fill="#17283c">3. <tspan font-weight="700" fill="#164231">Per-Root Prefix Isolation:</tspan> Root A's CI role can only read <tspan font-family="monospace">s3://states/root-a/*</tspan>.</text>
+    <text x="574" y="486" font-size="10.5" fill="#17283c">4. <tspan font-weight="700" fill="#164231">OpenTofu State Encryption + Ephemeral Values:</tspan> AES-GCM KMS state encryption + <tspan font-family="monospace">ephemeral</tspan>.</text>
+
+    <!-- ROW 3: AWS ORGANIZATIONS SCP & EKS ACCESS ENTRY GUARDRAILS -->
+    <rect x="30" y="540" width="1060" height="192" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="556" width="350" height="24" rx="6" fill="#1f6f50"/>
+    <text x="223" y="572" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">PILLAR 3: ORG-WIDE SCP &amp; EKS GUARDRAILS</text>
+    <text x="412" y="572" font-size="13" font-weight="700" fill="#17283c">Enforcing Invariants at the AWS Organization Root (Even Against Sandbox Admins)</text>
+
+    <rect x="48" y="592" width="328" height="122" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="212" y="612" text-anchor="middle" font-size="12" font-weight="700" fill="#1e4e68">SCP 1: Zero Static IAM Keys</text>
+    <text x="62" y="632" font-size="10.5" fill="#17283c">• Deny <tspan font-family="monospace">iam:CreateUser</tspan> &amp; <tspan font-family="monospace">iam:CreateAccessKey</tspan></text>
+    <text x="62" y="648" font-size="10.5" fill="#17283c">  across all member accounts</text>
+    <text x="62" y="666" font-size="10.5" fill="#17283c">• Blocks persistence via backdoor IAM users</text>
+    <text x="62" y="684" font-size="10.5" font-weight="700" fill="#1f6f50">• Forces EKS Pod Identity / IRSA &amp; OIDC</text>
+
+    <rect x="396" y="592" width="328" height="122" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="560" y="612" text-anchor="middle" font-size="12" font-weight="700" fill="#1e4e68">SCP 2: No Self-Escalating CI Roles</text>
+    <text x="410" y="632" font-size="10.5" fill="#17283c">• Never grant <tspan font-family="monospace">iam:PutRolePolicy</tspan> on self</text>
+    <text x="410" y="648" font-size="10.5" fill="#17283c">• Require <tspan font-family="monospace">iam:PermissionsBoundary</tspan> on all</text>
+    <text x="410" y="664" font-size="10.5" fill="#17283c">  role creations/attachments via SCP</text>
+    <text x="410" y="684" font-size="10.5" font-weight="700" fill="#1f6f50">• Never grant secretsmanager:ListSecrets</text>
+
+    <rect x="744" y="592" width="328" height="122" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="908" y="612" text-anchor="middle" font-size="12" font-weight="700" fill="#1e4e68">EKS: Namespace-Scoped Access Entries</text>
+    <text x="758" y="632" font-size="10.5" fill="#17283c">• Retire <tspan font-family="monospace">kube-system/aws-auth</tspan> (<tspan font-family="monospace">authenticationMode=API</tspan>)</text>
+    <text x="758" y="648" font-size="10.5" fill="#17283c">• Replace shared cluster-wide OIDC role with</text>
+    <text x="758" y="664" font-size="10.5" fill="#17283c">  per-repo roles bound to single namespaces</text>
+    <text x="758" y="684" font-size="10.5" font-weight="700" fill="#1f6f50">• Remove system:masters from node groups</text>
+  </g>
+</svg>

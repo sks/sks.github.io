@@ -17,7 +17,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 - [Go agent runtime starter pack]({{ "/start/go-runtime/" | absolute_url }}): Five posts on runtime definition, Go vs Python, and platform split.
 - [ClickHouse on AWS starter pack]({{ "/start/clickhouse-aws/" | absolute_url }}): Self-managed ClickHouse at 30–100 TB/day on AWS from first principles — MergeTree internals, engines, Spot readers, S3/CAS cold storage, and `chinit` (https://github.com/stackgenhq/chinit / https://stackgenhq.github.io/chinit/).
 - [Building an Enterprise AI Agent Platform in Go]({{ "/series/enterprise-ai-agents-go/" | absolute_url }}): Practitioner series on production AI agents in Go: runtime design, workflows, SRE triage, and platform lessons.
-- [ClickHouse on AWS: Self-Managed from First Principles]({{ "/series/clickhouse-on-aws/" | absolute_url }}): Full 45-post series on self-hosting ClickHouse at scale on cloud VMs without Kubernetes or data loss, powered by `chinit`.
+- [ClickHouse on AWS: Self-Managed from First Principles]({{ "/series/clickhouse-on-aws/" | absolute_url }}): Full 48-post series on self-hosting ClickHouse at scale on cloud VMs without Kubernetes or data loss, powered by `chinit`.
 - [Service Rendered Efficiently]({{ "/series/service-rendered-efficiently/" | absolute_url }}): Sibling series on service culture, investigation product decisions, and operator outcomes.
 - [What Is an AI Agent Runtime?]({{ "/blog/what-is-an-ai-agent-runtime/" | absolute_url }}): Plain definition of the production agent loop vs platform, chatbot, or notebook demo.
 - [What Are SRE AI Agents?]({{ "/blog/what-are-sre-ai-agents/" | absolute_url }}): SRE AI agents for triage, RCA, and bounded autonomy, not demo theater.

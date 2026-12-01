@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" role="img" aria-labelledby="title desc">
+  <title id="title">The 22-Hour Sleeping Backup Replica: Cron-Woken ClickHouse Backups with chinit</title>
+  <desc id="desc">Architecture of chinit's on-demand sleeping backup replica (StatefulSet 0 to 1 pattern) on AWS EC2. Shows why a 1x shared unversioned CAS S3 bucket requires an isolated versioned backup bucket, and how pinned On-Demand writer-0 wakes the backup-0 ASG at 02:00 UTC via systemd OnCalendar timers (CronToCalendar), catches up via Keeper without running S3Queue ingest, runs clickhouse-backup into a versioned S3 bucket, scales back to 0, and cleans up orphaned EBS volumes.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b57c1e"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="720" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">The 22-Hour Sleeping Backup Replica: Surviving Shared-Bucket CAS Blast Radius for $0.70/Day</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">chinit v0.2.49+ StatefulSet 0 ↔ 1 pattern: wake backup-0 on cron, sync from Keeper + CAS, snapshot to a versioned S3 bucket, scale back to 0</text>
+
+    <!-- TOP: WHY CAS NEEDS AN ISOLATED BACKUP & WHY 24/7 BACKUP NODES WASTE 92% COMPUTE -->
+    <rect x="30" y="76" width="520" height="164" rx="12" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.8"/>
+    <rect x="46" y="90" width="236" height="24" rx="5" fill="#b43c3c"/>
+    <text x="164" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">THE CAS SHARED-BUCKET DILEMMA</text>
+    <text x="46" y="132" font-size="12" font-weight="700" fill="#7c2323">1× Cold S3 CAS Pool = Single Blast-Radius Domain</text>
+    <text x="46" y="152" font-size="11" fill="#17283c">• CAS requires S3 Versioning Disabled (or Suspended with marker purge)</text>
+    <text x="46" y="170" font-size="11" fill="#17283c">• All 9 writers &amp; 6 readers reference the exact same XXH3-128 blobs</text>
+    <text x="46" y="188" font-size="11" fill="#17283c">• A bad DROP TABLE or GC bug affects the shared pool immediately</text>
+    <text x="46" y="212" font-size="11.5" font-weight="700" fill="#b43c3c">→ Mandatory control: nightly backup to an isolated, VERSIONED bucket</text>
+
+    <rect x="570" y="76" width="520" height="164" rx="12" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <rect x="586" y="90" width="265" height="24" rx="5" fill="#1f6f50"/>
+    <text x="718" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">THE 22-HOUR SLEEPING REPLICA SAVINGS</text>
+    <text x="586" y="132" font-size="12" font-weight="700" fill="#164231">Why Pay 730 Hours/Mo for a 45-Minute Nightly Job?</text>
+    <text x="586" y="152" font-size="11" fill="#17283c">• 24/7 dedicated backup replica (m8gd.4xlarge): ~$344/month EC2</text>
+    <text x="586" y="170" font-size="11" fill="#17283c">• Runningclickhouse-backup on a live writer steals merge &amp; ingest I/O</text>
+    <text x="586" y="188" font-size="11" fill="#17283c">• chinit on_demand backup-0 runs ~1.5 hrs/day (desired_capacity: 0 ↔ 1)</text>
+    <text x="586" y="212" font-size="11.5" font-weight="700" fill="#1f6f50">→ Cuts backup EC2 cost by ~93% (~$21/mo) with zero Lambda glue</text>
+
+    <!-- MIDDLE: 5-STEP CRON-WOKEN LIFECYCLE -->
+    <rect x="30" y="258" width="1060" height="290" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <text x="560" y="286" text-anchor="middle" font-size="16" font-weight="700">The 5-Stage chinit On-Demand Backup Lifecycle (No Lambda, No Kubernetes)</text>
+
+    <!-- Step 1 -->
+    <rect x="46" y="306" width="192" height="220" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="60" y="320" width="164" height="24" rx="5" fill="#1e4e68"/>
+    <text x="142" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. Cron Timer (02:00 UTC)</text>
+    <text x="142" y="362" text-anchor="middle" font-size="11" font-weight="700">Pinned On-Demand writer-0</text>
+    <text x="142" y="382" text-anchor="middle" font-size="10.5" fill="#465a6e">spec.go CronToCalendar("0 2 * * *")</text>
+    <text x="142" y="398" text-anchor="middle" font-size="10.5" fill="#465a6e">renders systemd OnCalendar:</text>
+    <text x="142" y="416" text-anchor="middle" font-size="10" font-family="monospace" fill="#17283c">*-*-* 02:00:00 UTC</text>
+    <text x="142" y="440" text-anchor="middle" font-size="10.5" fill="#465a6e">Fires chinit backup-wake:</text>
+    <text x="142" y="458" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e4e68">SetDesiredCapacity(backup, 1)</text>
+    <text x="142" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">writer-0 is never Spot-preempted</text>
+
+    <path d="M238 416 L256 416" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <!-- Step 2 -->
+    <rect x="260" y="306" width="192" height="220" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>
+    <rect x="274" y="320" width="164" height="24" rx="5" fill="#1e4e68"/>
+    <text x="356" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. Role-Scoped Boot</text>
+    <text x="356" y="362" text-anchor="middle" font-size="11" font-weight="700">backup-0 Claims Lease</text>
+    <text x="356" y="382" text-anchor="middle" font-size="10.5" fill="#465a6e">DynamoDB lease: backup-0</text>
+    <text x="356" y="398" text-anchor="middle" font-size="10.5" fill="#465a6e">Deterministic 36-byte UUID</text>
+    <text x="356" y="420" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b43c3c">Skips S3Queue Ingest DDL!</text>
+    <text x="356" y="438" text-anchor="middle" font-size="10" fill="#465a6e">Never steals staged NDJSON</text>
+    <text x="356" y="454" text-anchor="middle" font-size="10" fill="#465a6e">files from writer-0..N</text>
+    <text x="356" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#1e4e68">Not registered in NLB targets</text>
+
+    <path d="M452 416 L470 416" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <!-- Step 3 -->
+    <rect x="474" y="306" width="192" height="220" rx="10" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <rect x="488" y="320" width="164" height="24" rx="5" fill="#1f6f50"/>
+    <text x="570" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. Fast Replica Catch-Up</text>
+    <text x="570" y="362" text-anchor="middle" font-size="11" font-weight="700">Keeper Journal + 1× CAS</text>
+    <text x="570" y="382" text-anchor="middle" font-size="10.5" fill="#2d6a56">Cold parts relink in ~2.5s via</text>
+    <text x="570" y="398" text-anchor="middle" font-size="10" font-family="monospace" fill="#164231">CA_RELINK_COOKIE (0 bytes)</text>
+    <text x="570" y="420" text-anchor="middle" font-size="10.5" fill="#465a6e">Hot parts (&lt; TTL) fetched from</text>
+    <text x="570" y="436" text-anchor="middle" font-size="10.5" fill="#465a6e">writers over TCP :9010</text>
+    <text x="570" y="458" text-anchor="middle" font-size="10.5" fill="#465a6e">Waits for SYSTEM SYNC REPLICA</text>
+    <text x="570" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">Zero query impact on readers</text>
+
+    <path d="M666 416 L684 416" fill="none" stroke="#1f6f50" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+    <!-- Step 4 -->
+    <rect x="688" y="306" width="192" height="220" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <rect x="702" y="320" width="164" height="24" rx="5" fill="#1f6f50"/>
+    <text x="784" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. Isolated S3 Snapshot</text>
+    <text x="784" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#164231">clickhouse-backup Run</text>
+    <text x="784" y="382" text-anchor="middle" font-size="10.5" fill="#2d6a56">chinit backup-daily executes:</text>
+    <text x="784" y="400" text-anchor="middle" font-size="10" font-family="monospace" fill="#164231">create_remote --diff-from-remote</text>
+    <text x="784" y="420" text-anchor="middle" font-size="10.5" fill="#2d6a56">Target: separate S3 bucket with</text>
+    <text x="784" y="438" text-anchor="middle" font-size="10.5" font-weight="700" fill="#164231">S3 Versioning + Object Lock</text>
+    <text x="784" y="458" text-anchor="middle" font-size="10.5" fill="#2d6a56">Rides free S3 Gateway Endpoint</text>
+    <text x="784" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6f50">Deletes local shadow &amp; prunes old</text>
+
+    <path d="M880 416 L898 416" fill="none" stroke="#b57c1e" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+    <!-- Step 5 -->
+    <rect x="902" y="306" width="172" height="220" rx="10" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.6"/>
+    <rect x="914" y="320" width="148" height="24" rx="5" fill="#b57c1e"/>
+    <text x="988" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5. Self-Scale to 0</text>
+    <text x="988" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#7a510c">Sleep for ~22.5 Hours</text>
+    <text x="988" y="382" text-anchor="middle" font-size="10.5" fill="#465a6e">On success (or max timeout):</text>
+    <text x="988" y="400" text-anchor="middle" font-size="10" font-family="monospace" fill="#7a510c">SYSTEM FLUSH LOGS</text>
+    <text x="988" y="418" text-anchor="middle" font-size="10.5" fill="#465a6e">Releases DynamoDB lease</text>
+    <text x="988" y="438" text-anchor="middle" font-size="10" font-family="monospace" fill="#7a510c">SetDesiredCapacity(backup, 0)</text>
+    <text x="988" y="490" text-anchor="middle" font-size="10" font-weight="700" fill="#7a510c">$0/hr EC2 until next 02:00 UTC</text>
+
+    <!-- BOTTOM: ORPHAN EBS VOLUME GARBAGE COLLECTION -->
+    <rect x="30" y="568" width="1060" height="126" rx="12" fill="#ffffff" stroke="#1e4e68" stroke-width="1.8"/>
+    <text x="52" y="594" font-size="14" font-weight="700" fill="#1e4e68">Companion Guardrail: Closing the $1,700/Month Detached EBS Volume Leak in chinit</text>
+    <text x="52" y="616" font-size="11.5" fill="#465a6e">When ASG VMs scale in (1 → 0) or Spot instances die, persistent EBS volumes without DeleteOnTermination (or failed re-attaches) become unattached "available" orphans.</text>
+    <text x="52" y="638" font-size="11.5" fill="#17283c">• <tspan font-weight="700" fill="#164231">Tag-Scoped Reconciler on writer-0:</tspan> Queries EC2 volumes with <tspan font-family="monospace">status=available</tspan> and <tspan font-family="monospace">tag:Cluster=&lt;cluster&gt;</tspan> older than the grace TTL.</text>
+    <text x="52" y="658" font-size="11.5" fill="#17283c">• <tspan font-weight="700" fill="#164231">Active Lease Cross-Check:</tspan> Verifies the volume's ordinal is not currently claimed or booting in DynamoDB before deleting the orphan gp3 volume.</text>
+    <text x="52" y="678" font-size="11.5" font-weight="700" fill="#1f6f50">→ Result: backup-0 sleeps at 0 instances without leaking detached gp3 volumes across nightly wake/sleep cycles.</text>
+  </g>
+</svg>

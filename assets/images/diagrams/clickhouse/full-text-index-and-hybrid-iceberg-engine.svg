@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">ClickHouse Full-Text Skipping Indexes (TYPE text) and Altinity Hybrid Tables (MergeTree + Iceberg)</title>
+  <desc id="desc">Two production ClickHouse log analytics upgrades: (1) Adopting ClickStack full-text inverted skipping indexes on ClickHouse LTS builds (why splitByNonAlpha and hasAllTokens fail with Code 80 and Code 46, and how tokenizer='split' + ANDed hasToken(lower(body), 'tok') achieves granule skipping in EXPLAIN indexes=1), and (2) Bridging hot ReplicatedMergeTree with cold Apache Iceberg Parquet on S3 via Altinity Antalya's Hybrid Table Engine with watermark segment pruning.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="22" font-weight="700">ClickHouse Full-Text Indexes (TYPE text) &amp; Altinity Hybrid Tables (MergeTree + Iceberg)</text>
+    <text x="560" y="56" text-anchor="middle" font-size="13.5" fill="#465a6e">What works in production on LTS builds vs. bleeding-edge docs — and how watermark segment pruning bridges hot logs to open lakehouses</text>
+
+    <!-- TOP HALF: FULL-TEXT SKIPPING INDEX (TYPE text) -->
+    <rect x="30" y="76" width="1060" height="296" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="92" width="320" height="26" rx="6" fill="#1e4e68"/>
+    <text x="208" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">PART 1: FULL-TEXT SKIPPING INDEXES</text>
+    <text x="384" y="110" font-size="13" font-weight="700" fill="#17283c">Adopting ClickStack's Inverted Text Index on Self-Managed ClickHouse LTS (25.7–26.8)</text>
+
+    <!-- Left: Docs / Bleeding-Edge Traps -->
+    <rect x="48" y="130" width="494" height="224" rx="10" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.6"/>
+    <text x="66" y="152" font-size="12.5" font-weight="700" fill="#7c2323">✗ Three Errors When Copying ClickStack 26.10 DDL Onto LTS</text>
+
+    <rect x="64" y="164" width="462" height="52" rx="6" fill="#ffffff" stroke="#c05c5c" stroke-width="1.2"/>
+    <text x="76" y="182" font-size="11" font-weight="700" fill="#7c2323">1. Missing session flag in multiquery migration → Code: 344</text>
+    <text x="76" y="200" font-size="10.5" font-family="monospace" fill="#17283c">SUPPORT_IS_DISABLED: experimental full_text_index not enabled</text>
+
+    <rect x="64" y="224" width="462" height="52" rx="6" fill="#ffffff" stroke="#c05c5c" stroke-width="1.2"/>
+    <text x="76" y="242" font-size="11" font-weight="700" fill="#7c2323">2. tokenizer = 'splitByNonAlpha' → Code: 80 INCORRECT_QUERY</text>
+    <text x="76" y="260" font-size="10.5" font-family="monospace" fill="#17283c">Accepted on LTS: 'default' | 'ngram' | 'split' | 'no_op'</text>
+
+    <rect x="64" y="284" width="462" height="56" rx="6" fill="#ffffff" stroke="#c05c5c" stroke-width="1.2"/>
+    <text x="76" y="302" font-size="11" font-weight="700" fill="#7c2323">3. hasAllTokens(body, ['a','b']) → Code: 46 UNKNOWN_FUNCTION</text>
+    <text x="76" y="320" font-size="10.5" font-family="monospace" fill="#17283c">+ SET enable_full_text_index=1 → Code: 115 UNKNOWN_SETTING</text>
+
+    <!-- Right: Working Production Contract -->
+    <rect x="562" y="130" width="510" height="224" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="580" y="152" font-size="12.5" font-weight="700" fill="#164231">✓ Verified Production Contract (EXPLAIN indexes = 1 Granule Skip)</text>
+
+    <rect x="578" y="164" width="478" height="106" rx="6" fill="#ffffff" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="590" y="182" font-size="10.5" font-family="monospace" fill="#164231">SET allow_experimental_full_text_index = 1;</text>
+    <text x="590" y="200" font-size="10.5" font-family="monospace" fill="#17283c">ALTER TABLE logs ADD COLUMN IF NOT EXISTS</text>
+    <text x="590" y="216" font-size="10.5" font-family="monospace" fill="#17283c">  body String MATERIALIZED attributes_json['message'];</text>
+    <text x="590" y="234" font-size="10.5" font-family="monospace" fill="#17283c">ALTER TABLE logs ADD INDEX IF NOT EXISTS idx_body_text</text>
+    <text x="590" y="250" font-size="10.5" font-family="monospace" fill="#164231">  lower(body) TYPE text(tokenizer = 'split') GRANULARITY 1;</text>
+    <text x="590" y="264" font-size="10.5" font-family="monospace" fill="#17283c">ALTER TABLE logs MATERIALIZE INDEX idx_body_text;</text>
+
+    <rect x="578" y="278" width="478" height="62" rx="6" fill="#ffffff" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="590" y="296" font-size="11" font-weight="700" fill="#164231">Multi-Token Query Translation (Go Backend):</text>
+    <text x="590" y="314" font-size="10.5" font-family="monospace" fill="#17283c">WHERE hasToken(lower(body), 'connection') AND hasToken(lower(body), 'failed')</text>
+    <text x="590" y="330" font-size="10" fill="#2d6a56">→ EXPLAIN indexes=1: Skip / Name: idx_body_text / Description: text GRANULARITY 1</text>
+
+    <!-- BOTTOM HALF: ALTINITY HYBRID TABLE ENGINE (MERGETREE + ICEBERG) -->
+    <rect x="30" y="392" width="1060" height="320" rx="14" fill="#ffffff" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="48" y="408" width="340" height="26" rx="6" fill="#1f6f50"/>
+    <text x="218" y="426" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">PART 2: ALTINITY HYBRID TABLE ENGINE</text>
+    <text x="404" y="426" font-size="13" font-weight="700" fill="#17283c">Transparent Watermark Routing Across Hot ReplicatedMergeTree and Cold Apache Iceberg on S3</text>
+
+    <!-- Query Entry -->
+    <rect x="48" y="454" width="250" height="236" rx="10" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="173" y="478" text-anchor="middle" font-size="13" font-weight="700">Single Logical Table</text>
+    <text x="173" y="498" text-anchor="middle" font-size="11" font-family="monospace" fill="#1e4e68">default.events_hybrid</text>
+    <text x="173" y="518" text-anchor="middle" font-size="10.5" fill="#465a6e">ENGINE = Hybrid(</text>
+    <text x="173" y="534" text-anchor="middle" font-size="10" font-family="monospace" fill="#164231">  events_hot_mergetree,</text>
+    <text x="173" y="550" text-anchor="middle" font-size="10" font-family="monospace" fill="#164231">  timestamp &gt;= now() - 7d,</text>
+    <text x="173" y="566" text-anchor="middle" font-size="10" font-family="monospace" fill="#7a510c">  events_cold_iceberg,</text>
+    <text x="173" y="582" text-anchor="middle" font-size="10" font-family="monospace" fill="#7a510c">  timestamp &lt;  now() - 7d</text>
+    <text x="173" y="598" text-anchor="middle" font-size="10.5" fill="#465a6e">)</text>
+    <line x1="66" y1="614" x2="280" y2="614" stroke="#1e4e68" stroke-width="1"/>
+    <text x="173" y="634" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17283c">Unlike VIEW ... UNION ALL:</text>
+    <text x="173" y="652" text-anchor="middle" font-size="10" fill="#465a6e">Prunes non-overlapping segments</text>
+    <text x="173" y="668" text-anchor="middle" font-size="10" fill="#465a6e">at plan time + pushes down</text>
+    <text x="173" y="682" text-anchor="middle" font-size="10" fill="#465a6e">WHERE, LIMIT &amp; partial aggregates</text>
+
+    <path d="M298 518 L348 518" fill="none" stroke="#1f6f50" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+    <path d="M298 625 L348 625" fill="none" stroke="#1e4e68" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-navy)"/>
+
+    <!-- Hot Segment -->
+    <rect x="352" y="454" width="350" height="110" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="370" y="476" font-size="12.5" font-weight="700" fill="#164231">Segment 1: Hot &amp; Warm (0 – 7 Days)</text>
+    <text x="370" y="496" font-size="11" font-family="monospace" fill="#17283c">ReplicatedMergeTree + NVMe Cache + 1× CAS</text>
+    <text x="370" y="516" font-size="10.5" fill="#2d6a56">• Handles 95%+ of live SRE triage &amp; dashboard queries</text>
+    <text x="370" y="534" font-size="10.5" fill="#2d6a56">• Sparse primary index + TYPE text skipping index</text>
+    <text x="370" y="550" font-size="10.5" font-weight="700" fill="#1f6f50">→ Cold Iceberg segment is 100% pruned on 24h queries</text>
+
+    <!-- Cold Segment -->
+    <rect x="352" y="580" width="350" height="110" rx="10" fill="#fff8e7" stroke="#b57c1e" stroke-width="1.8"/>
+    <text x="370" y="602" font-size="12.5" font-weight="700" fill="#7a510c">Segment 2: Cold Lakehouse (7 – 365 Days)</text>
+    <text x="370" y="622" font-size="11" font-family="monospace" fill="#17283c">IcebergS3 / IcebergCluster (Parquet on S3)</text>
+    <text x="370" y="642" font-size="10.5" fill="#465a6e">• Only scanned when WHERE timestamp &lt; now() - 7d</text>
+    <text x="370" y="660" font-size="10.5" fill="#465a6e">• Zero ClickHouse compute lock-in: readable by</text>
+    <text x="370" y="676" font-size="10.5" font-weight="700" fill="#7a510c">  Spark, Trino, Athena, DuckDB &amp; compliance audits</text>
+
+    <!-- Decision Matrix -->
+    <rect x="722" y="454" width="350" height="236" rx="10" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="897" y="478" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e4e68">When to Use Tiered CAS vs. Hybrid + Iceberg</text>
+    <text x="738" y="504" font-size="11" font-weight="700" fill="#164231">Choose Tiered ReplicatedMergeTree + CAS when:</text>
+    <text x="738" y="522" font-size="10.5" fill="#17283c">• Retention is ≤ 33 days and all readers are ClickHouse</text>
+    <text x="738" y="538" font-size="10.5" fill="#17283c">• You need sub-second sparse-index + TYPE text lookups</text>
+    <text x="738" y="554" font-size="10.5" fill="#17283c">• You want zero Parquet conversion jobs</text>
+    <line x1="738" y1="570" x2="1054" y2="570" stroke="#1e4e68" stroke-width="1"/>
+    <text x="738" y="592" font-size="11" font-weight="700" fill="#7a510c">Add Hybrid + Apache Iceberg when:</text>
+    <text x="738" y="610" font-size="10.5" fill="#17283c">• Retention spans 90–365+ days (compliance / security)</text>
+    <text x="738" y="626" font-size="10.5" fill="#17283c">• External engines (Spark, Trino, DuckDB) query cold data</text>
+    <text x="738" y="642" font-size="10.5" fill="#17283c">• You want open-format exit portability without rewriting</text>
+    <text x="738" y="658" font-size="10.5" fill="#17283c">  Grafana / Log Explorer SQL queries</text>
+  </g>
+</svg>

@@ -5,7 +5,7 @@ date: 2026-09-09 14:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 64
-description: "Debug a multi-step AI agent with a reproducible prompt, complete trace, step-level evidence checks, and controlled replay. Fix host failures before prompts."
+description: "What is the best way to debug a multi-step AI agent? Freeze one golden prompt, export one trace zip, grade step-level tool evidence vs waste, and fix host gates (KV-cache prefixes, CCR compaction, completion checks) before editing the system prompt."
 image: /assets/images/og-debug.png
 tags: [ai-agents, debugging, workflows, production, evaluation, observability, reactree, aiden]
 permalink: /blog/best-way-to-debug-multi-step-ai-agent/
@@ -33,7 +33,7 @@ Freeze one golden prompt you can rematch cold, export one execution bundle for t
 
 When a multi-step agent gives a plausible but unsupported incident diagnosis, start from the execution record rather than rewriting its prompt. This procedure uses [Aiden](/blog/aiden-platform/) traces as an example, but applies wherever model calls and tool observations can be exported. For multi-stage bring-up, see [debug agent workflows like hardware](/blog/bring-up-agent-workflows-like-hardware/).
 
-> **Working on a failed run now?** Open the [multi-step AI agent debugging checklist](/checklists/agent-debug/) beside the trace. It turns this article into a reproducible review with fields for the frozen task, step outcomes, one controlled change, and the replay.
+> **Working on a failed run now?** Open the [multi-step AI agent debugging checklist](/checklists/agent-debug/) beside the trace. It turns this article into a reproducible review with fields for the frozen task, step outcomes, one controlled change, and the replay. For harness-level fixes that eliminate retry loops and context loss, see [Cache-Aware Context Compaction & CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) and [Building a Native VS Code Agent Harness in Go (AHP & Stateful Subagents)](/blog/vscode-agent-harness-protocol-go-subagents/).
 
 ---
 

@@ -59,7 +59,7 @@ In the acme-style incident, a multi-query metrics batch returned dozens of resul
 
 The root cause analysis (RCA) sounded confident and wrong: every pod unavailable, plane empty. Operators re-ran one query manually and got green series. Trust in the agent dropped faster than error rates.
 
-Related: [claim-aware evidence packing](/blog/claim-aware-evidence-packing/) explains why verifiers must not accuse agents of inventing what you truncated. This post is about **getting the truncated data back** before the verdict.
+Related: [claim-aware evidence packing](/blog/claim-aware-evidence-packing/) explains why verifiers must not accuse agents of inventing what you truncated, and [Cache-Aware Context Compaction with Content-Addressed CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) shows how we evolved spill files into an in-memory + disk `⟦ccr:sha256⟧` store with zero-LLM `tidwall/gjson` and BM25 query tools. This post is about **getting the truncated data back** before the verdict.
 
 ---
 

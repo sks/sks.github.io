@@ -2,7 +2,7 @@
 layout: page
 title: ClickHouse on AWS starter pack
 permalink: /start/clickhouse-aws/
-description: "Forty production notes on self-managed ClickHouse on AWS — MergeTree internals, engines, topology, S3 storage, operations, cost, the chinit bootstrapper arc (including the full bootstrap walkthrough), and the CAS zero-copy arc."
+description: "Forty-eight production notes on self-managed ClickHouse on AWS — MergeTree internals, engines, topology, S3 storage, operations, cost, the chinit bootstrapper arc (including the full bootstrap walkthrough and sleeping backup replica), the CAS zero-copy arc (including C++ internals and 12h 30 TB/day soak), and TYPE text + Hybrid Iceberg tables."
 faqs:
   - question: "I'm new to ClickHouse. Where should I start?"
     answer: "Read in order. Post 1 explains the MergeTree storage model from zero; each later post defines its terms and links the official docs it builds on. No prior ClickHouse or Kubernetes knowledge is assumed."
@@ -66,6 +66,9 @@ A short path into self-managed ClickHouse on AWS. The posts are in reading order
 42. **[Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes](/blog/announcing-chinit-clickhouse-vms-vs-operator/)** — the Apache-2.0 open-source release ([GitHub](https://github.com/stackgenhq/chinit) · [Docs](https://stackgenhq.github.io/chinit/)), how the numbered-badge lifecycle works, an honest comparison against `clickhouse-operator`, and who it helps most
 43. **[Three Generations of a 30 TB/Day ClickHouse Fleet: Non-CAS vs. CAS, What Broke, and a Blueprint for Self-Managed S3](/blog/clickhouse-fleet-evolution-non-cas-to-cas-blueprint/)** — naive stock S3 vs. tuned non-CAS `26.8` LTS vs. a live 9-replica Altinity Antalya CAS fleet (`1.00×` cold S3), the unbiased pros and cons (including the `Code: 246` fresh-EBS crash-loop and unversioned shared-pool blast radius), and a 5-layer blueprint for future installations
 44. **[100 TB/Day ClickHouse on AWS: Continuous Spot Data Flows, NVMe Cache, and CAS Cold-Tier Cost](/blog/clickhouse-100tb-day-cas-nvme-spot-data-flow/)** — interactive D3 data-flow simulation of On-Demand `writer-0` + Spot `writer-1..9`, NVMe hot-path compaction and reader S3 caching, zero-data-loss Spot reclaim draining via `chinit`, and exact `$0.0015–$0.0028/GB` cluster cost math
+45. **[What a 12-Hour 30 TB/Day Soak ($0.0029/GB) Taught Us About ClickHouse CAS C++ Internals](/blog/clickhouse-cas-cpp-internals-12h-30tb-soak/)** — measured `$0.0029/GB` (`5.97B` rows) Spot + NVMe + CAS economics, the fresh-joiner monitor false-abort and `Code: 342` TTL convergence fixes, and three upstream C++ improvements for `Altinity/ClickHouse` (`antalya-26.8`): idle GC request short-circuits, fenced ASG mount pruning, and S3 `Suspended` versioning delete markers (`Code: 48`)
+46. **[The 22-Hour Sleeping Backup Replica: Cron-Woken ClickHouse Backups with chinit to Survive Shared-Bucket CAS Blast Radius](/blog/clickhouse-sleeping-backup-replica-chinit-cas/)** — why a `1×` shared unversioned CAS bucket needs an isolated versioned backup bucket, and how `chinit backup-wake` scales `backup-0` (`0 ↔ 1`) on a POSIX cron schedule, skips `S3Queue` ingest DDL, snapshots for `~$0.70/day`, and sweeps orphan EBS volumes
+47. **[ClickHouse Full-Text Skipping Indexes (TYPE text) and Altinity Hybrid Tables (MergeTree + Iceberg): What Works in Production vs. the Docs](/blog/clickhouse-full-text-index-hybrid-tables-iceberg/)** — why ClickStack's `splitByNonAlpha` and `hasAllTokens()` fail on LTS builds (`Code: 80` / `Code: 46`), the working `tokenizer = 'split'` + ANDed `hasToken()` granule-skip contract, and how Altinity's `Hybrid` engine prunes cold Apache Iceberg segments by time watermark
 
 ## Next
 
