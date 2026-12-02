@@ -2,6 +2,8 @@
 layout: post
 title: "From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs"
 date: 2026-12-01 09:00:00 -0800
+math: true
+mermaid: true
 description: "New to cloud IAM, Kubernetes RBAC, SBOMs, or supply-chain security? Open one collapsible card at a time to learn how Code Context Engine (CCE) turns application source code into cloud permission receipts, catches new SDK calls on pull requests, protects cold disaster-recovery paths, and generates strict IAM/RBAC roles."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
 tags: [security, iam, kubernetes, sbom, cce, github-actions, devsecops, beginner-guide, platform-engineering]
@@ -347,9 +349,9 @@ CCE includes a first-class subcommand—`cce reconcile`—that compares all thre
 
 | Comparison | Set Formula | Plain-English Meaning & What To Do |
 |---|---|---|
-| **1. Dead Privilege** | $\text{Granted} \setminus \text{Code}$ (`B \ A`) | Granted in IAM, **and zero lines of code in your repo can call it**. **Safe to delete from IAM!** |
-| **2. Cold / Failover Code** | $\text{Code} \setminus \text{Runtime}$ (`A \ C`) | Cold in CloudTrail this month, **but still wired to a function in your source code** (e.g., `verify_failover_buckets`). **Do NOT blindly delete!** |
-| **3. Anomalous Runtime Call** | $\text{Runtime} \setminus \text{Code}$ (`C \ A`) | Fired in production, **but absent from your Static E-SBOM**. Either an unmapped dynamic wrapper (add a lens) or stolen credentials! |
+| **1. Dead Privilege** | $$\text{Granted} \setminus \text{Code}$$ (`B \ A`) | Granted in IAM, **and zero lines of code in your repo can call it**. **Safe to delete from IAM!** |
+| **2. Cold / Failover Code** | $$\text{Code} \setminus \text{Runtime}$$ (`A \ C`) | Cold in CloudTrail this month, **but still wired to a function in your source code** (e.g., `verify_failover_buckets`). **Do NOT blindly delete!** |
+| **3. Anomalous Runtime Call** | $$\text{Runtime} \setminus \text{Code}$$ (`C \ A`) | Fired in production, **but absent from your Static E-SBOM**. Either an unmapped dynamic wrapper (add a lens) or stolen credentials! |
 
 <details class="primer-substep" markdown="1">
 <summary>Run <code>cce reconcile</code> and inspect the Three-Plane Verdict JSON</summary>
@@ -418,12 +420,49 @@ Once you understand Steps 1 through 6, you don't have to run them by hand. In `c
 
 1. **Self-Contained `esbom.json` for OPA and Kyverno:**
    Every row in `esbom.json` carries `canonical_permission`, `mapping_source`, `commit`, and `lens_file_sha256` directly. An **Open Policy Agent (OPA)** or **Kyverno** admission policy can inspect `esbom.json` by itself and block a deployment if:
-   - The granted IAM role contains a permission absent from `esbom.json` ($\text{Granted} \setminus \text{Code} \neq \emptyset$), or
+   - The granted IAM role contains a permission absent from `esbom.json` ($$\text{Granted} \setminus \text{Code} \neq \emptyset$$), or
    - An unreviewed `sdk_inferred` row is present.
 2. **MITM-Proof Binary Installation (SHA-256 + SLSA Build Provenance):**
    When `stackgenhq/cce-action@v1` installs `cce` (`v0.0.59`) on a Linux or macOS runner, it doesn't pull a mutable Docker tag. It downloads the static release tarball over TLS 1.2+, checks its **SHA-256 digest** against an in-repo pinned manifest (`scripts/cce-checksums.txt`) *before* extracting `tar -xzf`, and verifies its **SLSA build-provenance attestation** (`gh attestation verify --repo appcd-dev/cce`).
-3. **OpenSSF Gemara Layer 4 Compliance Logs (`--format gemara-log`):**
-   If an auditor or compliance platform asks for machine-readable proof that your pipeline enforces these controls (`CNSC-ESBOM-01.1` through `CNSC-ESBOM-05.1`), `cce policy export scan.json --format gemara-log -o gemara-log.json` emits an official **[OpenSSF Gemara (`github.com/gemaraproj/go-gemara`)](https://github.com/gemaraproj/go-gemara)** Layer 4 `EvaluationLog`.
+3. **OpenSSF Gemara Layer 4 Compliance Report Cards (`--format gemara-log`):**
+   If you have ever wondered what **"OpenSSF Gemara"** actually means for a working software engineer, think of it as the difference between a **Shopping List** and a **Graded Report Card**:
+   - **`scan.json` and `esbom.json` are the Shopping List:** They list every Cloud and Kubernetes API call your code can make (`s3:GetObject`, `secretsmanager:GetSecretValue`, `KUBERNETES/secrets/get`) along with the exact `file:line` where it happens.
+   - **Gemara Layer 2/3 (`gemara-cnsc-esbom-controls.yaml`) is the Rulebook:** Five plain-English engineering rules every cloud repository should follow (`CNSC-ESBOM-01` through `05`).
+   - **Gemara Layer 4 (`gemara-log.json`) is the Graded Report Card:** Before `cce v0.0.59`, a human engineer or auditor had to inspect `scan.json`, `lens.yaml`, the policy exporter flags, and `three-plane-verdict.json` by hand to check if all five rules passed. Now, `cce` compiles the official **[OpenSSF Gemara Go SDK (`github.com/gemaraproj/go-gemara v0.13.0`)](https://github.com/gemaraproj/go-gemara)** directly into the CLI (`pkg/policyexport/gemara/emitter.go`). When you run `cce policy export scan.json --format gemara-log -o gemara-log.json` (or `cce reconcile ... --format gemara-log`), `cce` automatically grades all five controls (`Passed`, `NeedsReview`, or `Failed`) and attaches the exact machine-readable proof to every grade:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant CLI as cce policy export / cce reconcile
+  participant Gem as pkg/policyexport/gemara.Evaluate()
+  participant Cat as Embedded Permission Catalog
+  participant Engine as go-gemara (v0.13.0) ControlEvaluation
+  participant Out as gemara-log.json (Layer 4 Report Card)
+
+  CLI->>Gem: Evaluate(EvaluateOptions with Report, AllowInferred, TriadVerdict)
+  Gem->>Cat: Classify each entitlement row (catalog_mapped vs custom_lens vs sdk_inferred)
+  Cat-->>Gem: Return counts + commit SHA + lens_file_sha256
+
+  rect rgb(235, 245, 255)
+    Note over Gem,Engine: 5 Automated Gemara Layer 4 Control Evaluations (Catalog CNSC-ESBOM)
+    Gem->>Engine: 1. CNSC-ESBOM-01.1 (extract-ast-call-sites)<br/>Passed if FilesScanned > 0 or Entitlements > 0
+    Gem->>Engine: 2. CNSC-ESBOM-02.1 (verify-lens-sha256)<br/>Passed if built-in or valid 64-hex SHA-256 pin (Failed if unpinned)
+    Gem->>Engine: 3. CNSC-ESBOM-03.1 (verify-gate-0-regression)<br/>Passed when regressed_count == 0
+    Gem->>Engine: 4. CNSC-ESBOM-04.1 (verify-strict-role-derivation)<br/>Passed if AllowInferred == false (Failed if --allow-inferred enabled)
+    Gem->>Engine: 5. CNSC-ESBOM-05.1 (reconcile-three-planes)<br/>Passed if B minus A == 0 and C minus A == 0 (NeedsReview if drift detected)
+  end
+
+  Engine-->>Gem: gogemara.UpdateAggregateResult(overall, ctrl.Result)
+  Gem-->>Out: Write gogemara.EvaluationLog (Metadata, Author=cce, Target=commit, Evaluations 1..5)
+```
+
+| Rule ID on the Report Card | Plain-English Question `cce` Grades Automatically | How `cce` Grades It (`Passed` / `NeedsReview` / `Failed`) |
+|---|---|---|
+| **`CNSC-ESBOM-01.1`** | *Did we actually scan the code's syntax tree for Cloud & K8s API calls?* | **`Passed`** when `FilesScanned > 0` or entitlements are found; attaches counts of `catalog_mapped`, `custom_lens`, and `sdk_inferred` rows. |
+| **`CNSC-ESBOM-02.1`** | *If we used a custom wrapper lens, was it locked by a 64-char SHA-256 hash?* | **`Passed`** if built-in rules were used or `lens_file_sha256` is a valid 64-char SHA-256 digest; **`Failed`** if custom lens rows exist without a valid SHA-256 pin. |
+| **`CNSC-ESBOM-03.1`** | *Did our custom lens rules pass Gate 0 without breaking old rules?* | **`Passed`** when deterministic lens verification reports `regressed_count == 0`. |
+| **`CNSC-ESBOM-04.1`** | *Did we block guessed (`sdk_inferred`) permissions from leaking into generated IAM / K8s RBAC roles?* | **`Passed`** when strict fail-closed role derivation is active (`AllowInferred == false`); **`Failed`** if `--allow-inferred` was turned on. |
+| **`CNSC-ESBOM-05.1`** | *Does our granted IAM policy match our code and runtime logs without deleting cold failover paths?* | **`Passed`** when $$\text{Granted} \setminus \text{Code} = \emptyset$$ and $$\text{Runtime} \setminus \text{Code} = \emptyset$$; **`NeedsReview`** if over-privileged dead permissions or unmapped runtime calls are detected. |
 
 <details class="primer-substep" markdown="1">
 <summary>See a sample OpenSSF Gemara Layer 4 evaluation log &amp; OPA policy</summary>

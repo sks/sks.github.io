@@ -3,6 +3,7 @@ layout: post
 title: "Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss"
 date: 2026-11-30 21:00:00 -0800
 math: true
+mermaid: true
 description: "Why SPDX and CycloneDX package SBOMs show zero diff when a pull request adds sts:AssumeRole or secretsmanager:GetSecretValue, why CloudTrail-only CIEM tools delete cold failover code paths, where static AST analysis stops, and how a Three-Plane Entitlement SBOM (E-SBOM) baseline closes the gap."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
 tags: [security, cncf, sbom, iam, github-actions, cce, supply-chain, devsecops, platform-engineering]
@@ -254,6 +255,41 @@ A credible specification must state clearly what static code analysis **cannot**
 - **An empty E-SBOM (`entitlement-count == 0`) is not proof that a binary uses zero cloud permissions** if the code shells out to external binaries or uses unmapped custom wrappers without a lens.
 - **Static entitlements are candidate operations, not effective permissions** after evaluating AWS Service Control Policies (SCPs), IAM permission boundaries, resource policies, or Kubernetes Workload Identity bindings.
 
+### Guardrail 6: From "Shopping List" (`esbom.json`) to Automated "Graded Report Card" (`go-gemara` Layer 4 `EvaluationLog`)
+
+A common question from software engineers is: *"Where does [OpenSSF Gemara (`github.com/gemaraproj/go-gemara`)](https://github.com/gemaraproj/go-gemara) fit into this, and why did we build `--format gemara-log` into `cce` (`>= 0.0.59`)?"*
+
+Think of it as the difference between an **Ingredient List** and an **Automated Report Card**:
+- **`scan.json` and `esbom.json` are the Ingredient List:** They list every Cloud (`AWS`, `GCP`, `Azure`) and Kubernetes (`client-go`, `controller-runtime`, Python/Java/JS K8s clients) API operation your code references (`file:line`, `mapping_source`, `commit`, `lens_file_sha256`).
+- **Gemara Layer 2/3 (`CNSC-ESBOM-01` through `05`) is the Rulebook:** Five standard security controls defined in YAML (1. Extract & diff AST call sites on PRs; 2. Pin custom wrapper lenses by SHA-256; 3. Pass Gate 0 lens regression checks; 4. Fail closed on `sdk_inferred` guesses during role generation; 5. Reconcile Code vs. Granted IAM vs. Runtime logs).
+- **Gemara Layer 4 (`gemara-log.json`) is the Graded Report Card:** Instead of forcing a platform engineer or auditor to inspect four different files by hand to verify those five rules, `cce` (`pkg/policyexport/gemara/emitter.go`) embeds the official `github.com/gemaraproj/go-gemara` (`v0.13.0`) evaluation engine. Running `cce policy export scan.json --format gemara-log -o gemara-log.json` (or `cce reconcile ... --format gemara-log`) executes five deterministic grading steps inside the binary and outputs a single `gogemara.EvaluationLog` JSON artifact where each control is graded `Passed`, `NeedsReview`, or `Failed` with the structured evidence payload attached:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant CLI as cce policy export / cce reconcile
+  participant Gem as pkg/policyexport/gemara.Evaluate()
+  participant Cat as Embedded Permission Catalog
+  participant Engine as go-gemara (v0.13.0) ControlEvaluation
+  participant Out as gemara-log.json (Layer 4 Report Card)
+
+  CLI->>Gem: Evaluate(EvaluateOptions with Report, AllowInferred, TriadVerdict)
+  Gem->>Cat: Classify each entitlement row (catalog_mapped vs custom_lens vs sdk_inferred)
+  Cat-->>Gem: Return counts + commit SHA + lens_file_sha256
+
+  rect rgb(235, 245, 255)
+    Note over Gem,Engine: 5 Automated Gemara Layer 4 Control Evaluations (Catalog CNSC-ESBOM)
+    Gem->>Engine: 1. CNSC-ESBOM-01.1 (extract-ast-call-sites)<br/>Passed if FilesScanned > 0 or Entitlements > 0
+    Gem->>Engine: 2. CNSC-ESBOM-02.1 (verify-lens-sha256)<br/>Passed if built-in or valid 64-hex SHA-256 pin (Failed if unpinned)
+    Gem->>Engine: 3. CNSC-ESBOM-03.1 (verify-gate-0-regression)<br/>Passed when regressed_count == 0
+    Gem->>Engine: 4. CNSC-ESBOM-04.1 (verify-strict-role-derivation)<br/>Passed if AllowInferred == false (Failed if --allow-inferred enabled)
+    Gem->>Engine: 5. CNSC-ESBOM-05.1 (reconcile-three-planes)<br/>Passed if B minus A == 0 and C minus A == 0 (NeedsReview if drift detected)
+  end
+
+  Engine-->>Gem: gogemara.UpdateAggregateResult(overall, ctrl.Result)
+  Gem-->>Out: Write gogemara.EvaluationLog (Metadata, Author=cce, Target=commit, Evaluations 1..5)
+```
+
 ---
 
 ## 4. The Decision Loop & The Three-Plane Cloud Entitlement Triad
@@ -319,9 +355,9 @@ You can inspect all five capabilities running live in GitHub Actions:
 - **[Reference Demo Repository (`Code-Context-Engine/esbom-reference-demo`)](https://github.com/Code-Context-Engine/esbom-reference-demo)**: Complete runnable repository exercising `scan.json`, self-contained `esbom.json`, strict `aws-iam.json` / `k8s-rbac.yaml`, OpenSSF Gemara Layer 4 evaluation logs (`gemara-log.json` via `github.com/gemaraproj/go-gemara`), SHA-256-pinned `.cce/platform-lens.yaml`, Gate 0 lens regression verification (`cce lens verify`), `cce-access-request/v1`, and native Three-Plane reconciliation (`cce reconcile --esbom esbom.json --granted granted-iam.json --runtime cloudtrail.json -o triad-verdict.json`).
 - **[Live PR #1 Cloud API Diff (`Code-Context-Engine/esbom-reference-demo#1`)](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**: Open pull request demonstrating a feature branch adding `secretsmanager.get_secret_value()` and `sts.assume_role()` with **zero lines changed in `requirements.txt`** (0 SPDX/CycloneDX diff), caught automatically in 18 seconds by the sticky Cloud API diff comment (`+4 / -0`) and SARIF upload.
 
-[`StackGen CCE Scan`](https://github.com/marketplace/actions/stackgen-cce-scan) is published on the GitHub Marketplace (`stackgenhq/cce-action@v1`, pinned release `@v0.3.1`) and runs on standard Linux runners with zero account setup and field diagnostics disabled by default.
+[`StackGen CCE Scan`](https://github.com/marketplace/actions/stackgen-cce-scan) is published on the GitHub Marketplace (`stackgenhq/cce-action@v1`, release `@v0.6.0` bundling `cce v0.0.59` verified via SHA-256 and SLSA build provenance) and runs on standard Linux and macOS runners with zero cloud account setup and field diagnostics disabled by default.
 
-### Workflow 1: Continuous E-SBOM & Strict Policy Export on Push
+### Workflow 1: Continuous E-SBOM, Strict Cloud/K8s Policy Export & Gemara Report Card on Push
 
 Create `.github/workflows/cce-esbom.yml`:
 
@@ -341,7 +377,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Cloud API E-SBOM and strict policy drafts
+      - name: Generate Cloud & K8s API E-SBOM, strict policy drafts, and Gemara Layer 4 log
         id: cce
         uses: stackgenhq/cce-action@v1
         with:
@@ -350,16 +386,19 @@ jobs:
           export-policies: true
           scan-timeout: "300"
 
-      - name: Upload E-SBOM and policy artifacts
+      - name: Upload E-SBOM, in-toto statement, Gemara log, and policy artifacts
         uses: actions/upload-artifact@v4
         with:
           name: cce-esbom-${{ github.sha }}
           path: |
             ${{ steps.cce.outputs.report-path }}
             ${{ steps.cce.outputs.esbom-path }}
+            ${{ steps.cce.outputs.intoto-statement-path }}
+            ${{ steps.cce.outputs.gemara-log-path }}
             ${{ steps.cce.outputs.aws-iam-path }}
             ${{ steps.cce.outputs.gcp-iam-path }}
             ${{ steps.cce.outputs.azure-rbac-path }}
+            ${{ steps.cce.outputs.k8s-rbac-path }}
 ```
 {% endraw %}
 

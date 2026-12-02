@@ -349,18 +349,20 @@ More copy-pasteable workflows: [`stackgenhq/cce-action/examples`](https://github
 
 | Field | Meaning |
 |-------|---------|
-| `provider` | `AWS`, `GCP`, `AZURE`, `TECH_DEBT`, … |
-| `resource` | Service identifier (`route53`, `sts`, `s3`, `secretsmanager`, …) |
-| `operation` | SDK operation (`ListHostedZones`, `AssumeRole`, `get_secret_value`, …) |
+| `provider` | `AWS`, `GCP`, `AZURE`, `KUBERNETES`, `TECH_DEBT`, … |
+| `resource` | Service or K8s resource identifier (`route53`, `sts`, `s3`, `secretsmanager`, `secrets`, `deployments`, …) |
+| `operation` | SDK operation or RBAC verb (`ListHostedZones`, `AssumeRole`, `get_secret_value`, `get`, `list`, …) |
+| `mapping_source` | `catalog_mapped` (verified catalog rule), `custom_lens` (SHA-256-pinned YAML lens), or `sdk_inferred` (heuristic match; excluded from strict role exports) |
+| `commit`, `lens_file_sha256` | Git commit SHA and custom lens SHA-256 digest stamped directly onto every row |
 | `file`, `line`, `column` | Exact call-site location in your repository |
 | `method`, `signature` | Resolved SDK method and call expression for reviewers |
 
 ```bash
 jq '.summary' external-dns-aws.json
-jq -r '.entitlements[] | "\(.file):\(.line) \(.resource):\(.operation)"' external-dns-aws.json | sort -u
+jq -r '.entitlements[] | "\(.file):\(.line) \(.resource):\(.operation) [\(.mapping_source)]"' external-dns-aws.json | sort -u
 ```
 
-**Step outputs from `stackgenhq/cce-action@v1`:** `report-path`, `entitlement-count`, `aws-iam-path`, `gcp-iam-path` (strict catalog-only), `azure-rbac-path` (strict catalog-only), `esbom-path`, `lens-file-sha256`, and `lens-new-operation-count`.
+**Step outputs from `stackgenhq/cce-action@v1` (`v0.6.0` / `cce v0.0.59`):** `report-path`, `entitlement-count`, `aws-iam-path`, `gcp-iam-path` (strict catalog-only), `azure-rbac-path` (strict catalog-only), `k8s-rbac-path` (strict `rbac.authorization.k8s.io/v1` `Role` YAML), `esbom-path` (self-contained `esbom-v1`), `intoto-statement-path` (`https://in-toto.io/Statement/v1`), `gemara-log-path` (automated **[OpenSSF Gemara](https://github.com/gemaraproj/go-gemara)** Layer 4 report card grading controls `CNSC-ESBOM-01.1` through `05.1`), `lens-file-sha256`, and `lens-new-operation-count`.
 
 ### Diff JSON (PR gate)
 
@@ -400,7 +402,8 @@ Mapped new SDK usage appears in **`added`** — that is what `--fail-new` (or `f
 | **Live Demo Repo & PR #1 Diff** | [Code-Context-Engine/esbom-reference-demo](https://github.com/Code-Context-Engine/esbom-reference-demo) · [PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1) |
 | **Code Context Engine Portal** | [code-context-engine.github.io](https://code-context-engine.github.io/) |
 | **CLI Documentation** | [appcd-dev.github.io/cce](https://appcd-dev.github.io/cce/) |
-| **Container Image** | [`ghcr.io/stackgenhq/cce:0.0.38`](https://github.com/stackgenhq/homebrew-stackgen/pkgs/container/cce) |
+| **Release Tarballs & SLSA Provenance** | [`appcd-dev/cce` Releases (`v0.0.59`, SHA-256 + `gh attestation verify`)](https://github.com/appcd-dev/cce/releases) |
+| **Container Image** | [`ghcr.io/stackgenhq/cce:0.0.59`](https://github.com/stackgenhq/homebrew-stackgen/pkgs/container/cce) |
 | **Homebrew Tap** | [stackgenhq/homebrew-stackgen](https://github.com/stackgenhq/homebrew-stackgen) |
 | **Custom Lens Guide** | [Plain-language lens guide](https://appcd-dev.github.io/cce/guides/lenses/) |
 | **Known Limitations** | [Static-analysis boundaries](https://appcd-dev.github.io/cce/reference/known-limitations/) |

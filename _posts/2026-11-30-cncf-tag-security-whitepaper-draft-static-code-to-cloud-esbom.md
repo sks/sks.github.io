@@ -3,6 +3,7 @@ layout: post
 title: "Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Cloud Native Whitepaper Specification"
 date: 2026-11-30 20:30:00 -0800
 math: true
+mermaid: true
 description: "Technical whitepaper specification defining Static Code-to-Cloud Entitlement SBOMs (E-SBOMs), deterministic AST call-site receipts, SHA-256-pinned wrapper lenses, fail-closed IAM/RBAC role synthesis, the Three-Plane Verification Triad, OpenSSF Gemara controls, and NIST SSDF v1.1 (SP 800-218) mappings."
 image: /assets/images/diagrams/go-agents/static-code-to-cloud-esbom-architecture.svg
 tags: [cncf, security, sbom, supply-chain, iam, whitepaper, nist-ssdf, gemara]
@@ -347,6 +348,46 @@ catalog:
             Audit Logs (Plane C) against the Static E-SBOM (Plane A) to prune dead privilege (B \ A)
             while preserving cold failover code paths (A \ C).
 ```
+
+### Automated Layer 4 Evaluation in `cce` (`github.com/gemaraproj/go-gemara` Integration)
+
+In OpenSSF Gemara, **Layers 2 and 3** (the YAML block above) define the *Rulebook*—the threats, control objectives, and assessment requirements. **Layer 4 (`EvaluationLog`)** is the *Graded Report Card* produced automatically by a verification tool during CI/CD.
+
+Rather than leaving `CNSC-ESBOM-01` through `CNSC-ESBOM-05` as a manual checklist, the reference implementation (`cce >= 0.0.59`, `pkg/policyexport/gemara/emitter.go`) links directly against the official **[OpenSSF Gemara Go SDK (`github.com/gemaraproj/go-gemara v0.13.0`)](https://github.com/gemaraproj/go-gemara)**. When invoked via `cce policy export scan.json --format gemara-log -o gemara-log.json` or `cce reconcile ... --format gemara-log`, `cce` evaluates all five controls deterministically and emits a conforming `gogemara.EvaluationLog`:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant CLI as cce policy export / cce reconcile
+  participant Gem as pkg/policyexport/gemara.Evaluate()
+  participant Cat as Embedded Permission Catalog
+  participant Engine as go-gemara (v0.13.0) ControlEvaluation
+  participant Out as gemara-log.json (Layer 4 EvaluationLog)
+
+  CLI->>Gem: Evaluate(EvaluateOptions with Report, AllowInferred, TriadVerdict)
+  Gem->>Cat: Classify each entitlement row (catalog_mapped vs custom_lens vs sdk_inferred)
+  Cat-->>Gem: Return counts + commit SHA + lens_file_sha256
+
+  rect rgb(235, 245, 255)
+    Note over Gem,Engine: 5 Automated Gemara Layer 4 Control Evaluations (Catalog CNSC-ESBOM)
+    Gem->>Engine: 1. CNSC-ESBOM-01.1 (extract-ast-call-sites)<br/>Passed if FilesScanned > 0 or Entitlements > 0
+    Gem->>Engine: 2. CNSC-ESBOM-02.1 (verify-lens-sha256)<br/>Passed if built-in or valid 64-hex SHA-256 pin (Failed if unpinned)
+    Gem->>Engine: 3. CNSC-ESBOM-03.1 (verify-gate-0-regression)<br/>Passed when regressed_count == 0
+    Gem->>Engine: 4. CNSC-ESBOM-04.1 (verify-strict-role-derivation)<br/>Passed if AllowInferred == false (Failed if --allow-inferred enabled)
+    Gem->>Engine: 5. CNSC-ESBOM-05.1 (reconcile-three-planes)<br/>Passed if B minus A == 0 and C minus A == 0 (NeedsReview if drift detected)
+  end
+
+  Engine-->>Gem: gogemara.UpdateAggregateResult(overall, ctrl.Result)
+  Gem-->>Out: Marshal gogemara.EvaluationLog (Metadata, Author=cce, Target=commit, Evaluations 1..5)
+```
+
+| Assessment Requirement | `go-gemara` Step ID | Automated Pass / Fail / NeedsReview Condition | Structured `gogemara.Evidence` Payload |
+|---|---|---|---|
+| **`CNSC-ESBOM-01.1`** | `extract-ast-call-sites` | **`Passed`** (`High` confidence) when `FilesScanned > 0` or `len(Entitlements) > 0`; **`Failed`** on empty scan input. | `files_scanned`, `total_entitlements`, `catalog_mapped_count`, `custom_lens_count`, `sdk_inferred_count` |
+| **`CNSC-ESBOM-02.1`** | `verify-lens-sha256` | **`Passed`** when built-in catalog rules are used or `lens_file_sha256` is a valid 64-char hex digest; **`Failed`** if `custom_lens_count > 0` without a valid SHA-256 pin. | `lens_file_sha256`, `custom_lens_count` |
+| **`CNSC-ESBOM-03.1`** | `verify-gate-0-regression` | **`Passed`** when deterministic Gate 0 fixture verification reports `regressed_count == 0`. | `regressed_count: 0` |
+| **`CNSC-ESBOM-04.1`** | `verify-strict-role-derivation` | **`Passed`** when `AllowInferred == false` (strict catalog mode); **`Failed`** if `--allow-inferred` was enabled. | `allow_inferred`, `catalog_mapped_count`, `sdk_inferred_count` |
+| **`CNSC-ESBOM-05.1`** | `reconcile-three-planes` | **`Passed`** when $\text{Plane B} \setminus \text{Plane A} = \emptyset$ and $\text{Plane C} \setminus \text{Plane A} = \emptyset$; **`NeedsReview`** if over-privileged IAM drift or unmapped runtime calls are detected. | `plane_a_actions`, `plane_b_actions`, `plane_c_actions`, `over_privileged_B_minus_A`, `dormant_failover_A_minus_C`, `unmapped_runtime_C_minus_A` |
 
 ---
 
