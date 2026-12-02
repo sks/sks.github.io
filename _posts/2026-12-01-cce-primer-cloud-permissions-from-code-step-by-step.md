@@ -38,6 +38,43 @@ Imagine your application is checking into a 500-room hotel (Amazon Web Services,
 2. **A traditional Package SBOM (Dependabot, Syft, Trivy)** checks your backpack at the front door and writes down: *"This app is carrying the `boto3` keyring."* It has **no idea** whether your code only opens Room 101 (reading one S3 storage bucket) or secretly tries to unlock the hotel vault (reading production secrets or assuming an admin role).
 3. **[Code Context Engine (`cce`)](https://appcd-dev.github.io/cce/)** reads the grammar of your source code in a few seconds—without running the app—and prints a **Door-by-Door Receipt (`scan.json` / `esbom.json`)** of every cloud room your code actually touches, down to the exact `file:line`.
 
+---
+
+## Explain It Like I'm 5 (ELI5): The 6 Primitives of CCE, `CNSC-ESBOM` & `go-gemara`
+
+Before opening the 7 step-by-step cards below, here is the entire architecture explained as if your app is a **LEGO spaceship** that presses buttons in the cloud:
+
+| Primitive in `cce` (`v0.0.59`) | ELI5 Analogy (The LEGO Spaceship) | What It Actually Is for an Engineer |
+|---|---|---|
+| **1. `scan.json` & `esbom.json` (`esbom-v1`)** | **The Shopping List of Buttons:** A list of every cloud and Kubernetes button your LEGO spaceship is wired to press, plus which page of the instruction booklet (`file:line`) wired that button. | Self-contained AST call-site inventory where every row carries `(provider, resource, operation)`, `canonical_permission`, `mapping_source` (`catalog_mapped`, `custom_lens`, or `sdk_inferred`), `commit`, and `lens_file_sha256`. |
+| **2. Custom Lens (`.cce/lens.yaml`) + `--mapper-sha256` + Gate 0 (`cce lens verify`)** | **The Nickname Dictionary with a Tamper-Evident Lock:** If your team uses homemade nicknames for buttons (like `PlatformVault.fetch()`), the lens translates those nicknames into real cloud buttons, locked with a fingerprint so nobody can swap the dictionary. | Declarative YAML rules mapping internal SDK wrappers, verified by a 64-character `SHA-256` hash (`--mapper-sha256`) and regression-tested against a golden fixture folder (**Gate 0** / `cce lens verify`). |
+| **3. Strict Role Exports (`aws-iam.json`, `gcp-iam.yaml`, `azure-rbac.json`, `k8s-rbac.yaml`)** | **The "Never-Guess" Hall Pass Maker:** When printing a real hall pass for AWS, GCP, Azure, or Kubernetes, if the helper isn't 100% sure what a button does (`sdk_inferred`), it refuses to guess on the hall pass. | Fail-closed policy derivation (`cce policy export` without `--allow-inferred`): keeps heuristic `sdk_inferred` calls in `esbom.json` for human review, but aborts role generation if any permission lacks an exact catalog match. |
+| **4. Three-Plane Reconciliation (`cce reconcile`)** | **Comparing the Instruction Booklet (Plane A), the Hall Pass (Plane B), and the Security Camera Tape (Plane C):** Don't take away the emergency escape-pod button just because nobody pressed it this month! | Intersects **Plane A (Code AST)**, **Plane B (Granted IAM/RBAC)**, and **Plane C (Runtime CloudTrail)** so you delete truly dead permissions ($$\text{Plane B} \setminus \text{Plane A}$$) while preserving cold disaster-recovery failover functions ($$\text{Plane A} \setminus \text{Plane C}$$). |
+| **5. `esbom.intoto.json` (`in-toto` Statement v1) & SLSA Provenance** | **The Tamper-Proof Wax Seal:** A signed envelope proving which exact spaceship blueprint (`git commit`) and which verified `cce` binary produced the shopping list. | Wraps `esbom.json` into a standard `https://in-toto.io/Statement/v1` envelope (`predicateType: https://code-context-engine.github.io/attestations/esbom/v1`) and verifies the `cce` binary via SHA-256 + `gh attestation verify`. |
+| **6. `CNSC-ESBOM` + OpenSSF Gemara (`go-gemara` Layer 4 `gemara-log.json`)** | **The Rulebook vs. The Automatically Graded Report Card:** Instead of making a teacher read the shopping list and grade 5 safety rules by hand, `cce` has the official Report Card Maker built inside it and prints a graded report card (`Passed` / `NeedsReview` / `Failed`) with the proof stapled to each grade. | **Gemara Layer 2/3 (`CNSC-ESBOM-01..05`)** is the YAML rule catalog; **Gemara Layer 4 (`gemara-log.json`)** is emitted natively by `cce` using [`github.com/gemaraproj/go-gemara v0.13.0`](https://github.com/gemaraproj/go-gemara) (`--format gemara-log`). |
+
+```mermaid
+flowchart TB
+  subgraph BEFORE["WHAT WAS (Before cce v0.0.59: Shopping List Only)"]
+    direction LR
+    B_SRC["Source Repo<br/>(Go / Python / Java / JS)<br/>AWS, GCP, Azure SDKs only"] --> B_CCE["cce scan<br/>(tree-sitter AST)"]
+    B_CCE --> B_SCAN["scan.json & esbom.json<br/>(Raw call-site list without per-row<br/>mapping_source or commit)"]
+    B_SCAN --> B_POL["aws-iam.json<br/>gcp-iam.yaml<br/>azure-rbac.json"]
+    B_DOC["5 Rules in Markdown<br/>(CNSC-ESBOM-01..05)"] -.->|"Human checks files by hand"| B_MANUAL["Manual Audit"]
+  end
+
+  subgraph AFTER["WHAT IS NOW (cce v0.0.59 / cce-action v0.6.0: Self-Contained E-SBOM + K8s RBAC + go-gemara Report Card)"]
+    direction LR
+    A_SRC["Source Repo<br/>(Go / Python / Java / JS)<br/>AWS, GCP, Azure + Kubernetes APIs<br/>(client-go, controller-runtime, py/java/js)"] --> A_CCE["cce v0.0.59<br/>(SHA-256 + SLSA-Verified Binary)"]
+    A_CCE --> A_ESBOM["Self-Contained scan.json & esbom.json<br/>+ esbom.intoto.json (in-toto Statement v1)<br/>(Per-row mapping_source, commit, lens_file_sha256)"]
+    A_ESBOM --> A_ROLES["Strict Fail-Closed Roles:<br/>- aws-iam.json<br/>- gcp-iam.yaml<br/>- azure-rbac.json<br/>- k8s-rbac.yaml (K8s Role)"]
+    A_ESBOM --> A_REC["Native CLI: cce reconcile<br/>(--esbom Plane A --granted Plane B --runtime Plane C)"]
+    A_ESBOM --> A_GEM["pkg/policyexport/gemara<br/>(github.com/gemaraproj/go-gemara v0.13.0)"]
+    A_REC --> A_GEM
+    A_GEM --> A_LOG["gemara-log.json<br/>Official OpenSSF Gemara Layer 4<br/>gogemara.EvaluationLog Report Card<br/>(CNSC-ESBOM-01.1 .. 05.1)"]
+  end
+```
+
 <div class="primer-controls">
   <button type="button" class="primer-btn" onclick="document.querySelectorAll('details.primer-step').forEach(d => d.open = true)">Expand All 7 Steps</button>
   <button type="button" class="primer-btn" onclick="document.querySelectorAll('details.primer-step').forEach((d, i) => d.open = (i === 0))">Reset (Step 1 Only)</button>
@@ -54,7 +91,7 @@ Imagine your application is checking into a 500-room hotel (Amazon Web Services,
 
 Suppose your service already uses Amazon S3 to store invoices, so `boto3` is already listed in `requirements.txt`.
 
-On Tuesday morning, a developer (or an AI coding assistant like Copilot or Cursor) adds 4 lines of Python to fetch an API key from **AWS Secrets Manager**:
+On Tuesday morning, a developer adds 4 lines of Python to fetch an API key from **AWS Secrets Manager**:
 
 ```python
 # src/payments_service.py (Line 48)
@@ -465,15 +502,136 @@ sequenceDiagram
 | **`CNSC-ESBOM-05.1`** | *Does our granted IAM policy match our code and runtime logs without deleting cold failover paths?* | **`Passed`** when $$\text{Granted} \setminus \text{Code} = \emptyset$$ and $$\text{Runtime} \setminus \text{Code} = \emptyset$$; **`NeedsReview`** if over-privileged dead permissions or unmapped runtime calls are detected. |
 
 <details class="primer-substep" markdown="1">
-<summary>See a sample OpenSSF Gemara Layer 4 evaluation log &amp; OPA policy</summary>
+<summary>See <code>CNSC-ESBOM</code> + <code>go-gemara</code> in action inside <code>github.com/Code-Context-Engine</code></summary>
 
-Generate a Gemara Layer 4 evaluation log from any scan report:
+You can inspect all five `CNSC-ESBOM` controls running live in GitHub Actions inside the **[`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)** repository:
+
+| Live Artifact in `github.com/Code-Context-Engine` | Direct Link | What It Shows |
+|---|---|---|
+| **1. Layer 2/3 Rulebook (`CNSC-ESBOM` Catalog YAML)** | [`cncf-working-docs/gemara-cnsc-esbom-controls.yaml`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/cncf-working-docs/gemara-cnsc-esbom-controls.yaml) | Defines the 4 threats (`THREAT-ESBOM-01..04`) and 5 control objectives (`CNSC-ESBOM-01..05`). |
+| **2. CI Workflow Running `go-gemara` Evaluation** | [`.github/workflows/esbom-pipeline.yml`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/.github/workflows/esbom-pipeline.yml) | Runs `stackgenhq/cce-action@v1` + `cce policy export --format gemara-log` and verifies `.evaluations | length == 5`. |
+| **3. Live Green GitHub Actions Run (`11s`)** | [`actions/runs/46733235650`](https://github.com/Code-Context-Engine/esbom-reference-demo/actions/runs/46733235650) | Automated CI execution producing `esbom.json`, `k8s-rbac.yaml`, `three-plane-verdict.json`, and `gemara-log.json`. |
+| **4. Layer 4 Report Card #1 (Python App + Pinned Lens)** | [`examples/sample-outputs/gemara-log.json`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/gemara-log.json) | `go-gemara` `EvaluationLog` grading `src/payments_service.py` + `.cce/platform-lens.yaml`. |
+| **5. Layer 4 Report Card #2 (Polyglot Go/Py/Java/JS + K8s RBAC)** | [`examples/polyglot-matrix/gemara-log.json`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/polyglot-matrix/gemara-log.json) | `go-gemara` `EvaluationLog` grading the 16-file polyglot multi-cloud and Kubernetes matrix. |
+
+Generate a Gemara Layer 4 evaluation log locally from any scan report:
 
 ```bash
 cce policy export scan.json --format gemara-log -o gemara-log.json
 ```
 
-Each of the 5 controls (`CNSC-ESBOM-01.1` through `CNSC-ESBOM-05.1`) is graded automatically (`Passed`, `Failed`, or `Needs Review`) with timestamped step execution and inline evidence payloads. You can inspect a complete sample output at [`Code-Context-Engine/esbom-reference-demo/examples/sample-outputs/gemara-log.json`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/gemara-log.json) and the companion OPA / Kyverno admission policies under [`examples/admission-control/`](https://github.com/Code-Context-Engine/esbom-reference-demo/tree/main/examples/admission-control).
+Here is the real `gemara-log.json` emitted by `cce` for [`examples/sample-outputs/gemara-log.json`](https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/gemara-log.json):
+
+```json
+{
+  "metadata": {
+    "id": "cnsc-esbom-evaluation",
+    "type": "EvaluationLog",
+    "gemara-version": "v1.5.0",
+    "description": "Static Code-to-Cloud Entitlement SBOM (E-SBOM) automated Layer 4 evaluation log",
+    "author": {
+      "id": "cce",
+      "name": "cce",
+      "type": "Software",
+      "version": "0.0.59",
+      "uri": "https://github.com/appcd-dev/cce"
+    },
+    "mapping-references": [
+      {
+        "id": "CNSC-ESBOM",
+        "title": "Static Code-to-Cloud Entitlement SBOM (E-SBOM) Controls",
+        "version": "v1.0.0"
+      }
+    ]
+  },
+  "result": "Passed",
+  "evaluations": [
+    {
+      "name": "Pre-Merge Cloud API Call-Site Diffing",
+      "result": "Passed",
+      "message": "Extracted 7 AST call-site entitlement(s) across 1 scanned source file(s)",
+      "control": { "reference-id": "CNSC-ESBOM", "entry-id": "CNSC-ESBOM-01" },
+      "assessment-logs": [
+        {
+          "requirement": { "entry-id": "CNSC-ESBOM-01.1" },
+          "result": "Passed",
+          "steps": ["extract-ast-call-sites"],
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Content-Addressed Custom Lens Pinning",
+      "result": "Passed",
+      "message": "Custom wrapper lens verified with SHA-256 digest ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "control": { "reference-id": "CNSC-ESBOM", "entry-id": "CNSC-ESBOM-02" },
+      "assessment-logs": [
+        {
+          "requirement": { "entry-id": "CNSC-ESBOM-02.1" },
+          "result": "Passed",
+          "steps": ["verify-lens-sha256"],
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Deterministic Lens Regression Verification (Gate 0)",
+      "result": "Passed",
+      "message": "Deterministic lens rule set active with zero regressed operation mappings (regressed_count == 0)",
+      "control": { "reference-id": "CNSC-ESBOM", "entry-id": "CNSC-ESBOM-03" },
+      "assessment-logs": [
+        {
+          "requirement": { "entry-id": "CNSC-ESBOM-03.1" },
+          "result": "Passed",
+          "steps": ["verify-gate-0-regression"],
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Fail-Closed Strict Role Derivation",
+      "result": "Passed",
+      "message": "Strict catalog role derivation enforced (allow_inferred=false; 3 catalog_mapped, 3 sdk_inferred quarantined)",
+      "control": { "reference-id": "CNSC-ESBOM", "entry-id": "CNSC-ESBOM-04" },
+      "assessment-logs": [
+        {
+          "requirement": { "entry-id": "CNSC-ESBOM-04.1" },
+          "result": "Passed",
+          "steps": ["verify-strict-role-derivation"],
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Three-Plane Entitlement Reconciliation",
+      "result": "Passed",
+      "message": "Plane A Static E-SBOM (7 entitlement(s)) ready for Three-Plane (--esbom / --granted / --runtime) reconciliation",
+      "control": { "reference-id": "CNSC-ESBOM", "entry-id": "CNSC-ESBOM-05" },
+      "assessment-logs": [
+        {
+          "requirement": { "entry-id": "CNSC-ESBOM-05.1" },
+          "result": "Passed",
+          "steps": ["reconcile-three-planes"],
+          "confidence-level": "High"
+        }
+      ]
+    }
+  ],
+  "target": {
+    "id": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+    "name": "source-repository",
+    "type": "Software",
+    "version": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+    "description": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984"
+  }
+}
+```
+
+How to read that JSON in 15 seconds:
+- **`metadata.mapping-references`:** Points back to the `CNSC-ESBOM` (`v1.0.0`) Layer 2/3 control catalog.
+- **`result` (`"Passed"`):** The rolled-up overall grade calculated by `gogemara.UpdateAggregateResult(...)` across all five controls.
+- **`evaluations[0..4]`:** The five individual control grades (`CNSC-ESBOM-01` through `CNSC-ESBOM-05`), each containing its `assessment-logs` (`CNSC-ESBOM-01.1` through `05.1`), the exact verification function executed (`extract-ast-call-sites`, `verify-lens-sha256`, `verify-gate-0-regression`, `verify-strict-role-derivation`, `reconcile-three-planes`), and `confidence-level: "High"`.
+- **`target`:** Stamps the exact Git commit SHA (`87f0bad88...`) and custom lens SHA-256 (`ffe3e900...`) that were evaluated.
 </details>
 
 </div>
@@ -511,6 +669,5 @@ Each of the 5 controls (`CNSC-ESBOM-01.1` through `CNSC-ESBOM-05.1`) is graded a
 2. **Click through [Live Pull Request #1 on `Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)** to see a real sticky Cloud API diff where `requirements.txt` had zero changes.
 3. **Read the deeper engineering & standards posts:**
    - [You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/2026/07/05/cce-cloud-entitlements.html)
-   - [The Agent Wrote the Code. Least Privilege Is Still Your Job.](/2026/11/13/coding-agent-least-privilege-cce.html)
    - [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)
    - [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Cloud Native Whitepaper Specification](/blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/)
