@@ -22,18 +22,18 @@ faqs:
     answer: "Token passthrough occurs when an MCP server accepts an OAuth token minted for a different upstream audience (or when a client forwards a broad token without resource binding) and replays it against downstream APIs. If the MCP server is shared across clients, an attacker can trick it into acting as a Confused Deputy. Under MCP's OAuth 2.1 architecture, the MCP server acts as an OAuth 2.1 Resource Server that publishes Protected Resource Metadata at /.well-known/oauth-protected-resource (RFC 9728), and clients must bind tokens to the exact MCP server URI using the RFC 8707 resource= indicator so the JWT's aud claim is strictly verified on every request."
 ---
 
-In **[Post 1 of this series](/blog/multi-tenant-mcp-gateway-architecture-security-go/)**, we split our Model Context Protocol (`MCP`) infrastructure into three distinct doors (`/mcp`, `/mcp/gateway`, and `:8084/mcp/internal`) and built a full-tree **OWASP MCP03 Tool Poisoning** quarantine gate.
+In **[Post 1 of this series](/blog/multi-tenant-mcp-gateway-architecture-security-go/)**, we designed a Three-Door Model Context Protocol (`MCP`) gateway (`/mcp`, `/mcp/gateway`, and `:8084/mcp/internal`) and a full-tree **OWASP MCP03 Tool Poisoning** quarantine gate.
 
-As soon as your MCP gateway serves real enterprise teams, you encounter the next architectural boss fight: **3-Legged OAuth 2.0 / 2.1 in a multi-user, multi-integration agent runtime.**
+As soon as a multi-tenant MCP gateway serves real enterprise teams, you encounter the next architectural challenge: **3-Legged OAuth 2.0 / 2.1 in a multi-user, multi-integration agent runtime.**
 
 When an organization connects shared infrastructure tools (like a read-only Prometheus or a cluster-scoped Kubernetes observer), a shared service principal stored in Vault works fine. But when an agent creates a Linear ticket, comments on a Jira issue, or pushes a GitHub branch, **nobody wants every commit and comment in the company authored by `ai-bot@company.local` using a god-mode service account.** Enterprises want **3-legged OAuth**: the agent acts as a delegate of the signed-in human user, using *that user's* personal OAuth grant.
 
-Implementing 3-legged OAuth across a multi-tenant MCP gateway exposed four production pitfalls that break naive gateways:
+When building 3-legged OAuth across a multi-tenant MCP gateway from scratch, four failure modes break naive implementations:
 
-| Production Scenario | What a Naive MCP Gateway Does | What Our Production Go Gateway Does |
+| Production Scenario | What a Naive MCP Gateway Does | What a Hardened Go Gateway Does |
 |---|---|---|
 | **User Alice's GitHub refresh token expires (`bad_refresh_token`)** | Returns `500 ResolverFailed` during `tools/list`; aborts the **entire turn** across PagerDuty & K8s | **5-State `Grant` Classifier** maps `USER_TOKEN_REFRESH_FAILED` to `OutcomeAuthorizationRequired`: omits *only* GitHub for Alice, emits `AUTH_REQUIRED`, and runs PagerDuty/K8s |
-| **Circuit-breaker / Credential Parking** | Trips an org-wide circuit breaker on Alice's 401, disabling GitHub for Bob & Charlie | Separates personal OAuth consent (never parked) from deleted org Vault refs (`sidecarCredentialPark`, keyed by config fingerprint) |
+| **Circuit-breaker / Credential Parking** | Trips an org-wide circuit breaker on Alice's 401, disabling GitHub for Bob & Charlie | Separates personal OAuth consent (never parked) from deleted org Vault refs (`orgCredentialPark`, keyed by config fingerprint) |
 | **OAuth Scope Consent (`Connect` Flow)** | Always requests the full admin scope list (`repo`, `admin:org`, `workflow`) | **Vault-owned `OAuthScope{Name, Label, Required}`** picker + `/authorize?scopes=` subset validation (`400 SCOPE_NOT_ALLOWED`) |
 | **Streamable HTTP Surface Caching** | Caches `tools/list` by `agent_name`, leaking Alice's OAuth tools to Bob | Filters `authorizedIntegrations(ctx)` **before** cache lookup; keys on `(principal, agent, intg_fingerprints)` without caching secret values |
 
@@ -51,9 +51,9 @@ Implementing 3-legged OAuth across a multi-tenant MCP gateway exposed four produ
 
 ---
 
-## 1. Pitfall #1: How One User's `bad_refresh_token` Took Down Every Agent Surface
+## 1. Pitfall #1: How One User's `bad_refresh_token` Can Take Down Every Agent Surface
 
-Here is the real incident pattern that forced us to redesign our OAuth grant domain model.
+Consider what happens when a first-pass OAuth token resolver uses binary success/error handling.
 
 An on-call SRE agent has five integrations attached: `pagerduty-prod`, `kubernetes-prod`, `prometheus-prod`, `linear-prod`, and `github-prod`. The first three use shared Vault credentials; `linear-prod` and `github-prod` use 3-legged OAuth (`CredentialProviderID != ""`), where the secret vault stores each user's OAuth access and refresh tokens.
 
@@ -61,12 +61,12 @@ One morning, engineer Alice rotates her GitHub password or revokes old OAuth ses
 
 1. The gateway loops over the agent's 5 integrations and asks Vault to resolve Alice's OAuth token for `github-prod`.
 2. Vault sees Alice's access token is expired, attempts a refresh against GitHub, receives `"bad_refresh_token"`, and returns a structured problem error: `USER_TOKEN_REFRESH_FAILED`.
-3. Originally, our gateway only checked for `USER_TOKEN_NOT_FOUND` ("user never clicked Connect"). Because `USER_TOKEN_REFRESH_FAILED` did not match `USER_TOKEN_NOT_FOUND`, it fell through to the default `OutcomeResolverFailed` branch!
-4. Treating `OutcomeResolverFailed` as a fatal platform error, `buildAgentSurface` aborted with HTTP `500`—**so Alice could not even query Kubernetes or PagerDuty because her personal GitHub refresh token had expired!**
+3. If the gateway only checks for `USER_TOKEN_NOT_FOUND` ("user never clicked Connect"), then `USER_TOKEN_REFRESH_FAILED` does not match `USER_TOKEN_NOT_FOUND` and falls through to the default `OutcomeResolverFailed` branch!
+4. Treating `OutcomeResolverFailed` as a fatal platform error, `buildAgentSurface` aborts with HTTP `500`—**so Alice cannot even query Kubernetes or PagerDuty because her personal GitHub refresh token expired!**
 
 ### The Fix: A 5-State Domain `Grant` Classifier (`pkg/delegatedauth`)
 
-To stop every package from re-interpreting stringly typed Vault errors (and either crashing the whole turn or mislabeling a Vault network outage as *"please reconnect"*), we modeled personal OAuth delegation as an explicit 5-state domain value object:
+To stop every package from re-interpreting stringly typed Vault errors (and either crashing the whole turn or mislabeling a Vault network outage as *"please reconnect"*), model personal OAuth delegation as an explicit 5-state domain value object:
 
 ```go
 package delegatedauth
@@ -211,12 +211,12 @@ func (b *Builder) authorizedIntegrations(ctx context.Context, intgs []Integratio
 
 In a high-throughput MCP gateway, every Streamable HTTP frame (`initialize`, `tools/list`, `tools/call`) hits the gateway statelessly. If an administrator deletes a shared AWS or Datadog secret in Vault while leaving the integration attached to 20 agents, you do not want every inbound HTTP frame re-querying Vault and re-attempting container warmup for a secret that no longer exists.
 
-To prevent that, we use a process-wide **`credentialPark`** keyed by the integration's org + config fingerprint:
-- Unlike a transient Kubernetes capacity cooldown (`sidecarCapacityCooldown`, which uses an exponential backoff TTL), **`sidecarCredentialPark` has no TTL** because retrying a confirmed deleted Vault secret (`IsVaultSecretUnresolved(err) && IsSecretNotFound(err)`) will never succeed until an admin rebinds the credential (changing the fingerprint) or triggers an explicit `Refresh` (`X-Refresh-Id`).
+To prevent that, use a process-wide **`orgCredentialPark`** keyed by the integration's org + config fingerprint:
+- Unlike a transient Kubernetes capacity cooldown (`capacityCooldown`, which uses an exponential backoff TTL), **`orgCredentialPark` has no TTL** because retrying a confirmed deleted Vault secret (`IsVaultSecretUnresolved(err) && IsSecretNotFound(err)`) will never succeed until an admin rebinds the credential (changing the fingerprint) or triggers an explicit `Refresh` (`X-Refresh-Id`).
 
 **Here is the critical boundary between shared credentials and 3-legged OAuth:**
 - **Shared org credentials (`CredentialProviderID == ""`):** A confirmed `SecretNotFound` parks the `(org, integration, fingerprint)` key across the gateway replica so no turn wastes latency on a dead reference.
-- **3-legged personal OAuth (`CredentialProviderID != ""`):** Alice's `USER_TOKEN_NOT_FOUND` or `USER_TOKEN_REFRESH_FAILED` is **strictly personal**. It is filtered before surface cache lookup and **never** touches `sidecarCredentialPark` or marks the integration unavailable in PostgreSQL—so Bob and Charlie continue using the integration without interruption.
+- **3-legged personal OAuth (`CredentialProviderID != ""`):** Alice's `USER_TOKEN_NOT_FOUND` or `USER_TOKEN_REFRESH_FAILED` is **strictly personal**. It is filtered before surface cache lookup and **never** touches `orgCredentialPark` or marks the integration unavailable in PostgreSQL—so Bob and Charlie continue using the integration without interruption.
 
 ### The Multi-Tenant Middleware Trap: Longest-Prefix Matching & Missing `ownerID` Guards
 
@@ -248,7 +248,7 @@ Adding a bounded 30-second `singleflight` + TTL `surfaceCache` solves the latenc
    ) string
    ```
    Why include `RuntimeModelProvider` (`model=openai` vs. `model=anthropic`) in the cache key? Because as we saw in [Post 1](/blog/multi-tenant-mcp-gateway-architecture-security-go/), `providerSchemaGate` drops untyped schema nodes for OpenAI while keeping them for Anthropic. If an operator switches an agent's model from Claude to GPT, reusing the cached Claude surface would send an untyped schema to OpenAI and trigger a `400 MODEL_ERROR`!
-3. **One-Read Refresh IDs (`X-Refresh-Id`):** When an operator clicks **Refresh** in the UI after rotating a secret, every MCP frame of that discovery carries one UUID in `X-Refresh-Id` (capped at `128` bytes to prevent cache-key memory exhaustion). The first frame (cache miss) clears `sidecarCredentialPark`, bypasses any 30s launch pin, and reads Vault fresh; subsequent frames sharing that `X-Refresh-Id` reuse the fresh surface so discovery costs **one** Vault read, not one per JSON-RPC frame.
+3. **One-Read Refresh IDs (`X-Refresh-Id`):** When an operator clicks **Refresh** in the UI after rotating a secret, every MCP frame of that discovery carries one UUID in `X-Refresh-Id` (capped at `128` bytes to prevent cache-key memory exhaustion). The first frame (cache miss) clears `orgCredentialPark`, bypasses any 30s launch pin, and reads Vault fresh; subsequent frames sharing that `X-Refresh-Id` reuse the fresh surface so discovery costs **one** Vault read, not one per JSON-RPC frame.
 
 ---
 
@@ -269,7 +269,7 @@ When a user clicked **Connect**, the platform always requested that entire list 
 
 ### The Solution: Vault-Owned `OAuthScope[]` Catalog & `/authorize?scopes=` Subset Validation
 
-We solved both problems by making the secret vault the **sole owner of the structured scope catalog**:
+Solve both problems by making the secret vault the **sole owner of the structured scope catalog**:
 
 ```go
 // OAuthScope is owned by the secret vault and returned on CredentialProvider metadata.
@@ -302,7 +302,7 @@ flowchart LR
 
 ---
 
-## 5. Where Our Architecture Still Needs Hardening (OAuth 2.1 RFC 8707, RFC 9728, RFC 9207 & CIMD)
+## 5. Next-Horizon Hardening When Building From Scratch (OAuth 2.1 RFC 8707, RFC 9728, RFC 9207 & CIMD)
 
 As the MCP authorization specification converges on **OAuth 2.1**, three protocol-level controls are essential for any team operating remote MCP servers and gateways:
 

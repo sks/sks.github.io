@@ -1,6 +1,6 @@
 # Beyond `localhost` `stdio`: Securing Multi-Tenant Model Context Protocol (MCP) Gateways, 3-Legged OAuth 2.1 Delegation, and Ephemeral VPC Runners in Go
 
-**Author:** Sabith K Soopy — Founding Principal Engineer, StackGen  
+**Author:** Sabith K Soopy  
 **Target Conferences (2027):** AGNTCon + MCPCon North America 2027 · BSidesSF 2027 · OWASP BASC 2027 · KCD Texas 2027 · Identiverse 2027 · GopherCon 2027  
 **Canonical Essays:**
 - [Multi-Tenant MCP Gateway Architecture in Go: Three-Door Trust Split, Meta-Tool Unwrapping, and OWASP MCP03 Tool Poisoning Quarantine](/blog/multi-tenant-mcp-gateway-architecture-security-go/)
@@ -67,7 +67,7 @@ When an agent attaches 5 integrations and User Alice's 3-legged GitHub refresh t
 
 Our `delegatedauth.Grant` classifier maps token resolution into five explicit states:
 - `OutcomeNotRequired` & `OutcomeGranted` → Include integration on surface.
-- `OutcomeAuthorizationRequired` (matching **both** `USER_TOKEN_NOT_FOUND` and `USER_TOKEN_REFRESH_FAILED`) → `RequiresUserAction() == true`: silently omit **only** that integration from Alice's surface, emit an `AUTH_REQUIRED` reconnect card, and never touch the organization-wide `sidecarCredentialPark` (so Bob's GitHub tools remain 100% live).
+- `OutcomeAuthorizationRequired` (matching **both** `USER_TOKEN_NOT_FOUND` and `USER_TOKEN_REFRESH_FAILED`) → `RequiresUserAction() == true`: silently omit **only** that integration from Alice's surface, emit an `AUTH_REQUIRED` reconnect card, and never touch the organization-wide `orgCredentialPark` (so Bob's GitHub tools remain 100% live).
 - `OutcomeResolverUnavailable` & `OutcomeResolverFailed` → True Vault/network outage: fail closed and alert SREs without telling users to reconnect.
 
 ### 3.2 Consent-Before-Cache & Vault-Owned `OAuthScope[]` Subset Selection

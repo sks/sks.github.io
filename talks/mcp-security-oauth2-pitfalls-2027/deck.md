@@ -14,7 +14,7 @@ footer: 'Sabith K Soopy · productionnotes.dev · /start/mcp-security-oauth2/'
 
 ## MCP Security, 3-Legged OAuth 2.1 Delegation & Production Pitfalls in Go
 
-Sabith K Soopy · Founding Principal Engineer, StackGen  
+Sabith K Soopy · Principal Systems & Security Engineer  
 AGNTCon + MCPCon · BSidesSF · OWASP BASC · KCD Texas · Identiverse 2027
 
 <!-- SPEAKER 0:45 — Open with the gap between single-user stdio MCP tutorials and multi-tenant Streamable HTTP production -->
@@ -304,7 +304,7 @@ How cloud agents run MCP and CLI tools inside private customer VPCs with **zero 
   3. `/blog/oauth2-token-exchange-rfc8693-openfga-ai-agents/`
   4. `/blog/mcp-stateless-2026-07-28-migration-x25519-vpc-runners-go/`
 - **Companion OPA & AST Guardrails Lab:**  
-  [`github.com/sks/sks.github.io/tree/main/samples/aiden-opa-policies`](https://github.com/sks/sks.github.io/tree/main/samples/aiden-opa-policies)
+  [`productionnotes.dev/start/opa-policies/`](https://productionnotes.dev/start/opa-policies/)
 
 **Thank You! Questions & War Stories Welcome.**
 

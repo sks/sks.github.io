@@ -137,7 +137,20 @@ Here is what one row inside `scan.json` looks like (from `Code-Context-Engine/es
 Every field has a plain-English purpose:
 - **`provider` / `resource` / `operation`:** The normalized cloud capability (`AWS` → `s3` → `get_object`).
 - **`file` / `line` / `parent_function`:** The exact line of code (`payments_service.py:27` inside `load_settlement_batch`) so a reviewer can click straight to it.
-- **`mapping_source`:** How CCE knows what permission this maps to (`catalog_mapped` = verified in CCE's built-in permission catalog; `custom_lens` = mapped by your team's YAML rule; `sdk_inferred` = heuristic match that needs human review).
+- **`mapping_source`:** How the scanner knows what permission this maps to (`catalog_mapped` = verified in the permission catalog; `custom_lens` = mapped by a team YAML rule; `sdk_inferred` = heuristic match that needs human review).
+</details>
+
+<details class="primer-substep" markdown="1">
+<summary>Building Your Own Static Cloud Entitlement Scanner From Scratch (The 3-Pass Algorithm)</summary>
+
+If you want to build a static Code-to-Cloud Entitlement extractor from scratch in Go, Python, or Rust, the core engine takes ~150 lines of code around [tree-sitter](https://tree-sitter.github.io/tree-sitter/):
+
+1. **Pass 1 — Build an Import Map (`alias -> full_package`):**
+   Walk all `import_declaration` / `import_statement` AST nodes. Record `s3 -> "github.com/aws/aws-sdk-go-v2/service/s3"` or `client -> "kubernetes.client"`.
+2. **Pass 2 — Build a Variable & Field Symbol Table (`var_name -> (type_or_factory, service_arg)`):**
+   Walk variable assignments and struct fields. When you see `s3_client = boto3.client("s3")`, record `s3_client -> ("boto3.client", "s3")`. When you see `cs, _ := kubernetes.NewForConfig(cfg)`, record `cs -> ("k8s.io/client-go/kubernetes.NewForConfig", "")`.
+3. **Pass 3 — Resolve Call Sites & Match Declarative YAML Rules:**
+   Walk every `call_expression` node. Rewrite the receiver using Pass 1 and Pass 2 (`s3_client.get_object(...)` becomes `boto3.client("s3").get_object`), then match against declarative regex rules (`^boto3\.client\(['"](?P<resource>[a-z0-9]+)['"]\)\.(?P<operation>[a-z0-9_]+)$`) to emit `(provider, resource, operation, file, line)`.
 </details>
 
 </div>

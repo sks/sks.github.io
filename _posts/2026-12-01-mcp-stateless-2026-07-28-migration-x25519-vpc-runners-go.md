@@ -79,13 +79,13 @@ flowchart TD
    - **Operational gotcha:** Never use unauthenticated probes to check whether a remote vendor has upgraded to `2026-07-28`—an unauthenticated probe simply returns `HTTP 401`, which proves nothing about the protocol era! Record the negotiated version only after an authenticated `server/discover` or `initialize` exchange.
    - When pooling Streamable HTTP sessions for legacy peers, **invalidate the pooled session immediately on any JSON-RPC transport failure** (`InvalidatePooled`) so the next acquire redials cleanly—and **never** place one-shot HITL retry dials (which carry extra `X-Approved-Id` headers) into the shared session pool.
 3. **Phase 3 — Optional Per-Integration Protocol Pin:** Allow operators to pin a specific integration to `force-legacy` or `force-modern` if a third-party vendor ships a buggy `server/discover` rollout.
-4. **Phase 4 — Flip Owned Servers to `Stateless = true` Last:** Only after your dual-era dialer is proven at `99%+` SLO across production and dogfood do you enable `StreamableHTTPOptions.Stateless = true` on your own MCP servers.
+4. **Phase 4 — Flip Owned Servers to `Stateless = true` Last:** Only after your dual-era dialer is proven at `99%+` SLO across staging and production do you enable `StreamableHTTPOptions.Stateless = true` on your own MCP servers.
 
 ---
 
 ## 2. Pitfall #2: Dynamic AWS STS Credential Churn Storms Across Gateway Replicas
 
-Here is a distributed-systems failure mode that took hours to diagnose in staging because every individual component was doing what it was designed to do.
+Here is a subtle distributed-systems failure mode to design against when building an MCP discovery pipeline that integrates with a dynamic secret vault.
 
 When an operator clicks **Refresh** on an integration (or an uncached surface build runs), the MCP gateway performs three sequential steps:
 1. **Prewarm** the integration resource
@@ -101,7 +101,7 @@ Now connect that to a secret vault that mints **dynamic temporary AWS STS creden
 
 ### The Two-Layer Fix: In-Process Bind Snapshots + 30-Second Cross-Replica Launch Pins
 
-We eliminated dynamic credential churn without introducing a long-lived in-memory secret cache by combining two layers:
+You can eliminate dynamic credential churn without introducing a long-lived in-memory secret cache by combining two layers:
 
 1. **Layer 1 — In-Process Bind Snapshot (`WithLaunchSecretsSnapshot`):**
    At the start of an uncached integration surface build, the gateway attaches a request-scoped snapshot container to `ctx`:
@@ -116,7 +116,7 @@ We eliminated dynamic credential churn without introducing a long-lived in-memor
    To stop concurrent `mcp-gateway` pods from fighting each other during a cold burst, `LaunchSecretsCoordinator` writes a short-lived Kubernetes Secret (`launch-pin-<workspace-hash>`, **30-second TTL**) keyed by workspace identity and non-secret launch inputs:
    - Secret values live strictly inside Kubernetes `Secret.Data`; labels and annotations carry only the expiry timestamp and a 12-byte SHA-256 content fingerprint hash—**never credential material**.
    - Concurrent gateway replicas create-or-adopt the active 30-second pin via optimistic concurrency (`ResourceVersion`) so every replica converges on the exact same fingerprint (`fp_1`).
-   - **Crucial Kubernetes Quota Guard:** Because pin names embed the launch hash, a new credential generation after 30 seconds mints a new pin object. If you do not garbage-collect expired pins, leaked `launch-pin-*` Secrets will exhaust the namespace's Kubernetes `ResourceQuota` (`count/secrets`) and block all new launches! Our orphan sweeper lists `launch-pin-` Secrets independently of pod label selectors, deletes pins past `expiry + clockSkewGrace`, and exports `integration_launch_pin_sweep_total{outcome="swept|kept|failed|gone"}`.
+   - **Crucial Kubernetes Quota Guard:** Because pin names embed the launch hash, a new credential generation after 30 seconds mints a new pin object. If you do not garbage-collect expired pins, leaked `launch-pin-*` Secrets will exhaust the namespace's Kubernetes `ResourceQuota` (`count/secrets`) and block all new launches! Run an orphan sweeper that lists `launch-pin-` Secrets independently of pod label selectors, deletes pins past `expiry + clockSkewGrace`, and exports `integration_launch_pin_sweep_total{outcome="swept|kept|failed|gone"}`.
 
 ---
 
@@ -229,10 +229,10 @@ sequenceDiagram
     Runner->>Runner: 8. Unseal in RAM -> execute tool -> POST result back
 ```
 
-### The Six Security Invariants of Our Outbound VPC Runner
+### The Six Security Invariants of an Outbound VPC Runner
 
-1. **Runnertools Sit *Before* the Gateway Policy Wrapper:**
-   A tempting shortcut is to merge remote runner tools on `/mcp/gateway` through the same internal merge point used for read-only platform tools (`:8084/mcp/internal`). **We rejected that on safety grounds:** platform tools are merged *after* `wrapWithPolicy` so customers don't get HITL prompts for knowledge searches. Remote runner tools execute real shell and CLI commands on a customer's machine! Merging runner tools **before** `wrapWithPolicy` guarantees that every remote runner command passes through OPA policy evaluation and pauses for Human-in-the-Loop approval using the single unified approval record.
+1. **Runner Tools Sit *Before* the Gateway Policy Wrapper:**
+   A tempting shortcut is to merge remote runner tools on `/mcp/gateway` through the same internal merge point used for read-only platform tools (`:8084/mcp/internal`). **Reject that shortcut on safety grounds:** platform tools are merged *after* `wrapWithPolicy` so customers don't get HITL prompts for knowledge searches. Remote runner tools execute real shell and CLI commands on a customer's machine! Merging runner tools **before** `wrapWithPolicy` guarantees that every remote runner command passes through OPA policy evaluation and pauses for Human-in-the-Loop approval using the single unified approval record.
 2. **Ephemeral In-Memory `X25519` Keypair (`x25519-aead-v1`) + One-Time Wipe:**
    - Secrets are **never** placed in task JSON arguments.
    - At process startup, the VPC runner generates an **X25519** keypair in memory (never written to disk) and sends its public key on the outbound handshake.
@@ -245,18 +245,18 @@ sequenceDiagram
 5. **Logical Call Idempotency (`(turn_id, tool_call_id)`):**
    Network retries between the LLM runtime and `/mcp/gateway` must never execute a mutating shell command twice. The gateway keys task creation in PostgreSQL on `(turn_id, tool_call_id)` (or `call_id`) as an atomic get-or-create, so a retry after a dropped connection returns the existing task row.
 6. **Honest Egress Boundaries (What Stays in the VPC vs. What Leaves):**
-   As we document in our enterprise data-egress reviews, "outbound-only runner" does **not** mean "nothing leaves the VPC." Secrets mounted on the runner and tool *execution* stay inside the customer VPC, but **tool *outputs* (stdout/results) are posted back to the control plane so the LLM can read them on the next reasoning turn**—where they pass through our EGRESS PII redaction pipeline before reaching the model provider.
+   In enterprise data-egress reviews, be transparent that "outbound-only runner" does **not** mean "nothing leaves the VPC." Secrets mounted on the runner and tool *execution* stay inside the customer VPC, but **tool *outputs* (stdout/results) are posted back to the control plane so the LLM can read them on the next reasoning turn**—where they should pass through an egress PII redaction pipeline before reaching the model provider.
 
 ---
 
-## 5. Where Our Architecture Still Needs Hardening (Next-Horizon Controls)
+## 5. Next-Horizon Hardening When Building From Scratch
 
-Auditing our transport and remote-runner stack surfaced two concrete engineering improvements we are actively implementing:
+When designing your transport and remote-runner stack from scratch, build in two additional safeguards early:
 
 1. **Sub-Second Turn Cancellation Propagation to Outbound VPC Runners:**
-   When a user clicks **Stop** on an active chat turn, cancelling the HTTP context immediately aborts in-cluster work, but a long-running command already claimed by a remote VPC runner historically kept running until the runner's next heartbeat poll (up to 90s) or the task's wall-clock budget expired. Publishing an immediate cancellation signal over our pub/sub backbone (`runner.cancel.{owner}.{runner}`) subscribed by the runner's control loop lets the runner send `SIGTERM → SIGKILL` to the active process group within `<500ms` of turn cancellation.
+   When a user clicks **Stop** on an active chat turn, cancelling the HTTP context immediately aborts in-cluster work, but a long-running command already claimed by a remote VPC runner will keep running until the runner's next heartbeat poll (up to 90s) unless notified. Publishing an immediate cancellation signal over your pub/sub backbone (`runner.cancel.{owner}.{runner}`) subscribed by the runner's control loop lets the runner send `SIGTERM → SIGKILL` to the active process group within `<500ms` of turn cancellation.
 2. **Eliminating Predictable At-Rest Key Derivation Fallbacks:**
-   While every task credential blob is end-to-end sealed to the runner's in-memory X25519 public key (`x25519-aead-v1`), the database column also applies an AES-256 at-rest encryption wrapper (`DATA_ENCRYPTION_KEY`). In early self-hosted convenience builds, if `DATA_ENCRYPTION_KEY` was omitted, the serializer fell back to deriving an HKDF key from a static installation identifier (`PLATFORM_INSTALLATION_IDENTIFIER`). In production deployments, anyone who can read the installation identifier could recompute that derived at-rest key—so production mode must **fail closed at boot** unless an explicit, independently rotatable 256-bit `DATA_ENCRYPTION_KEY` (or Cloud KMS envelope key, as covered in our [Go multi-cloud envelope encryption guide](/blog/gocloud-secrets-keeper-vs-database-envelope-encryption-go/)) is provided.
+   While every task credential blob is end-to-end sealed to the runner's in-memory X25519 public key (`x25519-aead-v1`), the database column should also apply an AES-256 at-rest encryption wrapper (`DATA_ENCRYPTION_KEY`). Never fall back to deriving an HKDF key from a static installation identifier (`STATIC_INSTALLATION_ID`) in production—anyone who can read the installation identifier could recompute that derived at-rest key. Production mode must **fail closed at boot** unless an explicit, independently rotatable 256-bit `DATA_ENCRYPTION_KEY` (or Cloud KMS envelope key, as covered in our [Go multi-cloud envelope encryption guide](/blog/gocloud-secrets-keeper-vs-database-envelope-encryption-go/)) is provided.
 
 ---
 
@@ -265,7 +265,7 @@ Auditing our transport and remote-runner stack surfaced two concrete engineering
 Across this 4-part MCP Security & OAuth2 arc, we covered 16 production pitfalls and their Go reference defenses:
 
 1. **[Post 1 — Multi-Tenant MCP Gateway Architecture](/blog/multi-tenant-mcp-gateway-architecture-security-go/):** Three-Door split (`/mcp`, `/mcp/gateway`, `:8084/mcp/internal`), `go list -deps` RBAC boundary tests, single-level `ToolCall.Resolve()` meta-tool unwrapping, and full-tree `checkNodePoisoning` (`description`, `default`, `enum`) quarantine + `99.9%` Sloth/OpenSLO alerting.
-2. **[Post 2 — 3-Legged OAuth2 for MCP Servers](/blog/mcp-oauth2-three-legged-pitfalls-blast-radius-go/):** 5-state `delegatedauth.Grant` classification (isolating `bad_refresh_token` from platform outages), separating personal consent from org-wide `sidecarCredentialPark`, principal-scoped surface caching, Vault-owned `OAuthScope[]` subset pickers, and OAuth 2.1 RFC 8707 / RFC 9728 / RFC 9207 / CIMD.
+2. **[Post 2 — 3-Legged OAuth2 for MCP Servers](/blog/mcp-oauth2-three-legged-pitfalls-blast-radius-go/):** 5-state `delegatedauth.Grant` classification (isolating `bad_refresh_token` from platform outages), separating personal consent from org-wide `orgCredentialPark`, principal-scoped surface caching, Vault-owned `OAuthScope[]` subset pickers, and OAuth 2.1 RFC 8707 / RFC 9728 / RFC 9207 / CIMD.
 3. **[Post 3 — OAuth 2.0 Token Exchange (RFC 8693) & OpenFGA ReBAC](/blog/oauth2-token-exchange-rfc8693-openfga-ai-agents/):** Trading user tokens for down-scoped `act` JWTs, intersecting OpenFGA ReBAC delegation graphs with project-scoped OPA ABAC role matrices, banning `http.send` / `net.lookup_ip_addr` / `opa.runtime` in Rego, and bridging Slack `@mentions` and offline cron jobs.
 4. **Post 4 (this post):** Client-first dual-era MCP `2026-07-28` negotiation, 30-second launch pins against dynamic STS churn storms, out-of-band `params._meta` governance verification, and outbound customer-VPC runners with ephemeral `X25519` sealed secrets.
 

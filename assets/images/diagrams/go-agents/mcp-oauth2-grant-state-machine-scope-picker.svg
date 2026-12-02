@@ -73,7 +73,7 @@
     <text x="606" y="260" font-size="10" font-family="monospace" fill="#b45309">  (RequiresUserAction() == true → Omit ONLY this integration; emit AUTH_REQUIRED)</text>
     <text x="606" y="278" font-size="10" font-family="monospace" fill="#b43c3c">• OutcomeResolverUnavailable / OutcomeResolverFailed → Vault outage → FAIL CLOSED</text>
     <text x="594" y="314" font-size="10.5" font-weight="700" fill="#1f6f50">✓ Alice's expired GitHub refresh token drops only GitHub; PagerDuty &amp; K8s keep working!</text>
-    <text x="594" y="334" font-size="10" fill="#465a6e">✓ Personal consent never trips org-wide sidecarCredentialPark (which parks only deleted Vault refs).</text>
+    <text x="594" y="334" font-size="10" fill="#465a6e">✓ Personal consent never trips org-wide orgCredentialPark (which parks only deleted Vault refs).</text>
 
     <!-- Block 2: Vault-Owned OAuthScope Picker -->
     <rect x="578" y="366" width="494" height="162" rx="10" fill="#ffffff" stroke="#1e4e68" stroke-width="1.6"/>

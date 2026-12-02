@@ -6,7 +6,7 @@
 
 ## Slide 1 — Title: Beyond `localhost` `stdio`
 
-Hi everyone. I'm Sabith, Founding Principal Engineer at StackGen. Today we're going to talk about what happens when you take the Model Context Protocol—MCP—off a single developer's laptop running `localhost` `stdio`, and put it into multi-tenant enterprise production over Streamable HTTP.
+Hi everyone. I'm Sabith. Today we're going to talk about what happens when you take the Model Context Protocol—MCP—off a single developer's laptop running `localhost` `stdio`, and build a multi-tenant enterprise MCP gateway from scratch over Streamable HTTP.
 
 Every single architectural pattern and pitfall in this deck comes from real incidents, code reviews, and red-team findings we hit building and operating a multi-tenant Go agent platform.
 
@@ -103,7 +103,7 @@ An SRE agent has five integrations attached: PagerDuty, Kubernetes, Prometheus, 
 
 When Alice asks the SRE agent *"What pods are crash-looping in payments?"*, the gateway loops over the 5 integrations and asks Vault for Alice's GitHub token. Vault tries to refresh, gets `bad_refresh_token`, and returns `USER_TOKEN_REFRESH_FAILED`.
 
-Originally, our gateway only checked for `USER_TOKEN_NOT_FOUND` ("never connected"). Because `USER_TOKEN_REFRESH_FAILED` didn't match, it fell through to `500 OutcomeResolverFailed` and **aborted the entire `tools/list` build—so Alice couldn't even query Kubernetes or PagerDuty!** And if that failure trips a process-wide circuit breaker, Alice's expired personal token disables GitHub for Bob and Charlie too.
+If a naive gateway only checks for `USER_TOKEN_NOT_FOUND` ("never connected"), then `USER_TOKEN_REFRESH_FAILED` doesn't match, falls through to `500 OutcomeResolverFailed`, and **aborts the entire `tools/list` build—so Alice can't even query Kubernetes or PagerDuty!** And if that failure trips a process-wide circuit breaker, Alice's expired personal token disables GitHub for Bob and Charlie too.
 
 ---
 
@@ -111,7 +111,7 @@ Originally, our gateway only checked for `USER_TOKEN_NOT_FOUND` ("never connecte
 
 We replaced binary token checks with a 5-state domain `Grant` classifier:
 - `OutcomeNotRequired` and `OutcomeGranted` proceed normally.
-- `OutcomeAuthorizationRequired` matches **both** `USER_TOKEN_NOT_FOUND` ("never connected") and `USER_TOKEN_REFRESH_FAILED` ("stored grant can no longer be refreshed"). Why? Because to the caller, both mean the exact same thing: **skip only this integration on this user's surface, emit an `AUTH_REQUIRED` reconnect card,keep the other 4 integrations running, and never touch the org-wide `sidecarCredentialPark`!**
+- `OutcomeAuthorizationRequired` matches **both** `USER_TOKEN_NOT_FOUND` ("never connected") and `USER_TOKEN_REFRESH_FAILED` ("stored grant can no longer be refreshed"). Why? Because to the caller, both mean the exact same thing: **skip only this integration on this user's surface, emit an `AUTH_REQUIRED` reconnect card, keep the other 4 integrations running, and never touch the org-wide `orgCredentialPark`!**
 - `OutcomeResolverUnavailable` and `OutcomeResolverFailed` represent true Vault or network outages—they fail closed and page SREs without falsely telling users to reconnect their accounts.
 
 ---
