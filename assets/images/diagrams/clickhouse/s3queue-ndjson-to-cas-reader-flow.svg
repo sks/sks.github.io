@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomy of an S3Queue NDJSON Insert into Altinity ClickHouse with Content-Addressed Storage (CAS)</title>
+  <desc id="desc">End-to-end architecture showing how an NDJSON file in S3 is claimed via ClickHouse Keeper by S3Queue, parsed into vectorized columnar blocks by JSONEachRowRowInputFormat, published by a Writer replica into a shared S3 CAS pool via Cas::PartWriteTxn (inlining small metadata/index files inside the .zst manifest while content-addressing large column .bin blobs), coordinated via Keeper without zero-copy blob locks, relinked by a Reader replica with zero data-byte transfer (CA_RELINK_COOKIE), and queried via ranged GETs at fixed 256-byte offset.</desc>
+  <defs>
+    <marker id="arrow-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b57c1e"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="780" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="600" y="34" text-anchor="middle" font-size="21" font-weight="700">From S3Queue NDJSON to Reader SELECT on Altinity ClickHouse (Antalya CAS)</text>
+    <text x="600" y="56" text-anchor="middle" font-size="13" fill="#465a6e">How NDJSON is parsed into columns, split into inline manifest bytes + content-hashed S3 blobs, coordinated by Keeper, and relinked in 0 data bytes</text>
+
+    <!-- ROW 1: WRITER INSTANCE (LEFT) + CLICKHOUSE KEEPER (CENTER-RIGHT) -->
+    <rect x="24" y="76" width="730" height="295" rx="12" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="40" y="90" width="250" height="24" rx="5" fill="#1e4e68"/>
+    <text x="165" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">WRITER INSTANCE (writer-0)</text>
+
+    <!-- Act 1: S3Queue + NDJSON Parser -->
+    <rect x="40" y="124" width="215" height="230" rx="9" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <rect x="52" y="136" width="191" height="22" rx="4" fill="#1e4e68"/>
+    <text x="147" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1. S3Queue &amp; NDJSON Parse</text>
+    <text x="54" y="174" font-size="10.5" font-weight="700" fill="#17283c">Raw Ingest Bucket:</text>
+    <text x="54" y="190" font-size="9.5" font-family="monospace" fill="#465a6e">s3://ingest/batch_42.ndjson.zst</text>
+    <text x="54" y="212" font-size="10" fill="#17283c">• Claims file in Keeper (/processing)</text>
+    <text x="54" y="228" font-size="10" fill="#17283c">• ReadBufferFromS3 + Zstd inflate</text>
+    <text x="54" y="244" font-size="10" font-weight="700" fill="#1e4e68">• JSONEachRowRowInputFormat:</text>
+    <text x="62" y="260" font-size="9.5" fill="#465a6e">Splits '\n', parses JSON keys into</text>
+    <text x="62" y="274" font-size="9.5" fill="#465a6e">vectorized IColumn buffers</text>
+    <text x="62" y="288" font-size="9.5" fill="#465a6e">(1,048,545 rows/Block)</text>
+    <text x="54" y="310" font-size="10" font-weight="700" fill="#1f6f50">• Pushes Block to Materialized View</text>
+    <text x="62" y="326" font-size="9.5" fill="#465a6e">Sorts by ORDER BY, slices into</text>
+    <text x="62" y="340" font-size="9.5" fill="#465a6e">8,192-row granules &amp; ZSTD blocks</text>
+
+    <path d="M255 238 L275 238" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <!-- Act 2: CAS Transaction Overlay -->
+    <rect x="278" y="124" width="218" height="230" rx="9" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <rect x="290" y="136" width="194" height="22" rx="4" fill="#1e4e68"/>
+    <text x="387" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2. CAS Part Overlay (Phase A)</text>
+    <text x="292" y="174" font-size="10.5" font-weight="700" fill="#17283c">Classifies Part Files by Size:</text>
+    <rect x="292" y="184" width="190" height="72" rx="6" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="300" y="200" font-size="10" font-weight="700" fill="#164231">A. Inline Candidates (≤ 1 MiB):</text>
+    <text x="300" y="215" font-size="9.5" font-family="monospace" fill="#17283c">count.txt, columns.txt, checksums</text>
+    <text x="300" y="229" font-size="9.5" font-family="monospace" fill="#17283c">primary.idx, small .cmrk2 marks</text>
+    <text x="300" y="245" font-size="9.5" font-weight="700" fill="#1f6f50">→ Packed INSIDE manifest (.zst)!</text>
+
+    <rect x="292" y="264" width="190" height="80" rx="6" fill="#fff8eb" stroke="#b57c1e" stroke-width="1.2"/>
+    <text x="300" y="280" font-size="10" font-weight="700" fill="#7c5110">B. Blob Files (&gt; 1 MiB / columns):</text>
+    <text x="300" y="295" font-size="9.5" font-family="monospace" fill="#17283c">ts.bin, user_id.bin, payload.bin</text>
+    <text x="300" y="310" font-size="9.5" fill="#17283c">Hashed with XXH3-128 / SHA-256</text>
+    <text x="300" y="325" font-size="9.5" font-weight="700" fill="#b57c1e">→ 256B header + raw payload</text>
+    <text x="300" y="338" font-size="9" font-family="monospace" fill="#465a6e">blobs/&lt;algo&gt;/&lt;hex[0:2]&gt;/&lt;hex&gt;</text>
+
+    <path d="M496 238 L516 238" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+    <!-- Act 3: PartWriteTxn 4-Step Publish -->
+    <rect x="519" y="124" width="220" height="230" rx="9" fill="#ffffff" stroke="#1f6f50" stroke-width="1.8"/>
+    <rect x="531" y="136" width="196" height="22" rx="4" fill="#1f6f50"/>
+    <text x="629" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3. PartWriteTxn (Phase B)</text>
+    <text x="531" y="174" font-size="10" font-weight="700" fill="#164231">Strict 4-Step Durable Order:</text>
+    <text x="531" y="194" font-size="10" font-weight="700" fill="#17283c">① stageManifest (putIfAbsent):</text>
+    <text x="541" y="208" font-size="9.5" fill="#465a6e">Writes .zst manifest + inline files</text>
+    <text x="531" y="228" font-size="10" font-weight="700" fill="#17283c">② precommitAdd (+1 ref-log):</text>
+    <text x="541" y="242" font-size="9.5" fill="#465a6e">Protects blobs BEFORE upload!</text>
+    <text x="531" y="262" font-size="10" font-weight="700" fill="#17283c">③ putBlob Fan-Out (64 threads):</text>
+    <text x="541" y="276" font-size="9.5" fill="#465a6e">HEAD blob → adopt if present &amp;</text>
+    <text x="541" y="290" font-size="9.5" fill="#465a6e">no GC intent, else PUT once</text>
+    <text x="531" y="310" font-size="10" font-weight="700" fill="#17283c">④ promote (ref-log commit):</text>
+    <text x="541" y="324" font-size="9.5" fill="#465a6e">Precommit → Committed in S3</text>
+    <text x="541" y="340" font-size="9.5" font-weight="700" fill="#1f6f50">Then registers part in Keeper →</text>
+
+    <!-- KEEPER BOX (TOP RIGHT) -->
+    <rect x="776" y="76" width="400" height="295" rx="12" fill="#fff8eb" stroke="#b57c1e" stroke-width="2"/>
+    <rect x="792" y="90" width="270" height="24" rx="5" fill="#b57c1e"/>
+    <text x="927" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4. CLICKHOUSE KEEPER (3-Node Raft)</text>
+
+    <rect x="792" y="124" width="368" height="132" rx="8" fill="#ffffff" stroke="#b57c1e" stroke-width="1.4"/>
+    <text x="804" y="143" font-size="11" font-weight="700" fill="#7c5110">What Keeper Coordinates (Control Plane Only):</text>
+    <text x="804" y="162" font-size="10" fill="#17283c">1. <tspan font-weight="700">S3Queue File Locks:</tspan> /s3queue/processing → /processed</text>
+    <text x="804" y="180" font-size="10" fill="#17283c">2. <tspan font-weight="700">Insert Deduplication:</tspan> /blocks/&lt;dedup_hash&gt; (idempotent retry)</text>
+    <text x="804" y="198" font-size="10" fill="#17283c">3. <tspan font-weight="700">Block Numbering:</tspan> /block_numbers/202612 → part 202612_1_1_0</text>
+    <text x="804" y="216" font-size="10" fill="#17283c">4. <tspan font-weight="700">Replication Queue:</tspan> /replicas/writer-0/parts/202612_1_1_0</text>
+    <text x="816" y="232" font-size="10" font-family="monospace" fill="#1e4e68">+ /log/log-000001: GET_PART 202612_1_1_0</text>
+    <text x="816" y="247" font-size="9.5" fill="#465a6e">(Wakes reader-0..N ReplicatedMergeTreeQueue watches)</text>
+
+    <rect x="792" y="266" width="368" height="90" rx="8" fill="#fdf2f2" stroke="#c05c5c" stroke-width="1.4"/>
+    <text x="804" y="285" font-size="11" font-weight="700" fill="#b43c3c">What Keeper NEVER Stores in CAS (vs. Legacy Zero-Copy):</text>
+    <text x="804" y="303" font-size="10" fill="#17283c">✗ Zero S3 blob paths or per-file reference counts in Keeper</text>
+    <text x="804" y="320" font-size="10" fill="#17283c">✗ Zero /zero_copy_locks/* znodes (no O(parts × files) znode explosion!)</text>
+    <text x="804" y="337" font-size="10" font-weight="700" fill="#1f6f50">✓ All blob refcounts, manifests, leases &amp; GC live natively in S3</text>
+
+    <path d="M739 336 L790 225" fill="none" stroke="#b57c1e" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+    <!-- ROW 2: SHARED S3 CAS POOL (LEFT) + READER INSTANCE (RIGHT) -->
+    <rect x="24" y="400" width="540" height="356" rx="12" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <rect x="40" y="414" width="310" height="24" rx="5" fill="#1f6f50"/>
+    <text x="195" y="430" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">SHARED S3 CAS POOL BUCKET (1.00× Storage)</text>
+
+    <rect x="40" y="448" width="508" height="86" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="52" y="467" font-size="11" font-weight="700" fill="#164231">Content-Addressed Column Blobs (Written ONCE by Writer, Read by All):</text>
+    <text x="52" y="485" font-size="10" font-family="monospace" fill="#17283c">s3://cas-pool/blobs/xxh3/a1/a1b2c3d4e5f60708b1c2d3e4f5061728</text>
+    <text x="52" y="503" font-size="10" fill="#465a6e">• Bytes [0..255]: Fixed 256-byte padded JSON envelope ({"type":"cas_blob","v":1}...\n)</text>
+    <text x="52" y="520" font-size="10" font-weight="700" fill="#1f6f50">• Bytes [256..N]: Raw compressed column file (.bin / large .cmrk2) — Ranged GET at offset 256!</text>
+
+    <rect x="40" y="544" width="508" height="96" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="52" y="563" font-size="11" font-weight="700" fill="#164231">Per-Replica Manifests &amp; Append-Only Ref-Logs (Metadata Only, Few KiB):</text>
+    <text x="52" y="581" font-size="9.5" font-family="monospace" fill="#17283c">cas/manifests/&lt;srid&gt;/store/.../&lt;epoch&gt;-&lt;seq&gt;/000001.zst</text>
+    <text x="52" y="597" font-size="10" fill="#465a6e">→ Holds sorted BlobRefs + raw payload zone of INLINED files (primary.idx, count.txt, columns.txt)</text>
+    <text x="52" y="615" font-size="9.5" font-family="monospace" fill="#17283c">cas/ns/stream/&lt;life_id&gt;/_log/&lt;epoch&gt;-&lt;seq&gt;.zst</text>
+    <text x="52" y="630" font-size="10" fill="#465a6e">→ Binds logical part name (202612_1_1_0) → ManifestRef (Precommit +1 → Committed)</text>
+
+    <rect x="40" y="650" width="508" height="90" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.4"/>
+    <text x="52" y="669" font-size="11" font-weight="700" fill="#164231">Mount Leases &amp; GC State (Self-Describing S3 Coordination):</text>
+    <text x="52" y="687" font-size="9.5" font-family="monospace" fill="#17283c">gc/server-roots/&lt;srid&gt;/mount  |  gc/state  |  gc/hb  |  cas/ref_catalog</text>
+    <text x="52" y="705" font-size="10" fill="#465a6e">• Writer renews its mount lease with its persistent /var/lib/clickhouse/uuid (ServerUUID)</text>
+    <text x="52" y="722" font-size="10" fill="#465a6e">• Verified during Relink Phase T2 (confirmExactRef) so a fenced writer never confirms stale refs</text>
+
+    <path d="M629 354 L320 448" fill="none" stroke="#1f6f50" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+    <!-- READER INSTANCE (BOTTOM RIGHT) -->
+    <rect x="588" y="400" width="588" height="356" rx="12" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="604" y="414" width="280" height="24" rx="5" fill="#1e4e68"/>
+    <text x="744" y="430" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5. READER INSTANCE (reader-0)</text>
+
+    <!-- Relink Handshake Box -->
+    <rect x="604" y="448" width="556" height="142" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="616" y="468" font-size="11" font-weight="700" fill="#1e4e68">A. 3-Phase Fetch-by-Relink (CA_RELINK_COOKIE — Zero Data Bytes Copied!):</text>
+    <text x="616" y="487" font-size="10" fill="#17283c">• <tspan font-weight="700">Offer:</tspan> Reader calls Writer DataPartsExchange with <tspan font-family="monospace">cas_pool_uuid</tspan> &amp; <tspan font-family="monospace">cas_capabilities=relink_confirm</tspan>.</text>
+    <text x="626" y="503" font-size="10" fill="#465a6e">Writer returns <tspan font-family="monospace">cas_relink=part_manifest_v2</tspan> cookie + manifest bytes ONLY (no .bin column files streamed!).</text>
+    <text x="616" y="522" font-size="10" fill="#17283c">• <tspan font-weight="700">T1 (Publish +1):</tspan> Reader adopts entry list by evidence (0 blob HEADs!), stages local manifest &amp; precommitAdd.</text>
+    <text x="616" y="540" font-size="10" fill="#17283c">• <tspan font-weight="700">T2 (Confirm):</tspan> Reader POSTs <tspan font-family="monospace">cas_confirm=token</tspan>; Writer checks its S3 mount slot once &amp; answers <tspan font-family="monospace">yes</tspan>.</text>
+    <text x="616" y="558" font-size="10" fill="#17283c">• <tspan font-weight="700">T3 (Promote):</tspan> Reader promotes ref in <tspan font-family="monospace">refs/&lt;reader_srid&gt;</tspan> &amp; registers <tspan font-family="monospace">/replicas/reader-0/parts/202612_1_1_0</tspan>.</text>
+    <text x="616" y="576" font-size="10" font-weight="700" fill="#1f6f50">→ Part is immediately queryable on reader-0 in milliseconds with 0 bytes duplicated in S3!</text>
+
+    <!-- SELECT Query Box -->
+    <rect x="604" y="602" width="556" height="138" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.5"/>
+    <text x="616" y="622" font-size="11" font-weight="700" fill="#164231">B. How reader-0 Executes a SELECT Query on the Relinked Part:</text>
+    <text x="616" y="642" font-size="10" fill="#17283c">1. <tspan font-weight="700">In-Memory Caches (0 S3 Requests):</tspan> <tspan font-family="monospace">ManifestDecodeCache</tspan> (128 MiB) &amp; <tspan font-family="monospace">CachedPartFolderAccess</tspan> (64 MiB)</text>
+    <text x="628" y="658" font-size="10" fill="#465a6e">serve all directory probes and inline files (<tspan font-family="monospace">count.txt, columns.txt, primary.idx, small .cmrk2</tspan>) from RAM!</text>
+    <text x="616" y="678" font-size="10" fill="#17283c">2. <tspan font-weight="700">Granule Pruning:</tspan> Evaluates <tspan font-family="monospace">WHERE</tspan> against inlined <tspan font-family="monospace">primary.idx</tspan> &amp; marks → computes exact compressed byte range.</text>
+    <text x="616" y="698" font-size="10" fill="#17283c">3. <tspan font-weight="700">Direct Ranged GET at Offset 256:</tspan> Fetches <tspan font-family="monospace">[256 + mark_offset, 256 + end)</tspan> from <tspan font-family="monospace">s3://cas-pool/blobs/...</tspan></text>
+    <text x="628" y="714" font-size="10" font-weight="700" fill="#1f6f50">(and populates local NVMe filesystem cache so hot queries hit local disk at 0 S3 cost).</text>
+
+    <path d="M976 256 L880 448" fill="none" stroke="#b57c1e" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <path d="M548 665 L604 665" fill="none" stroke="#1f6f50" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  </g>
+</svg>
