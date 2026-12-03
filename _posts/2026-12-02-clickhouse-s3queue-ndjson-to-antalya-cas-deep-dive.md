@@ -51,13 +51,14 @@ Below is the complete, byte-level walkthrough—with end-to-end architecture dia
 
 ---
 
-## The "Lifecycle of Data in ClickHouse CAS" 3-Part Arc
+## The "Lifecycle of Data in ClickHouse CAS" 4-Part Arc
 
-This post kicks off a 3-part source-code-grounded mini-series inside [ClickHouse on AWS: Self-Managed from First Principles](/series/clickhouse-on-aws/) that serves both as a **ClickHouse primer from scratch** and a **C++ internals guide to Altinity Antalya's Content-Addressed Storage (`CAS`)**:
+This post kicks off a 4-part source-code-grounded mini-series inside [ClickHouse on AWS: Self-Managed from First Principles](/series/clickhouse-on-aws/) that serves both as a **ClickHouse primer from scratch** and a **C++ internals guide to Altinity Antalya's Content-Addressed Storage (`CAS`)**:
 
 1. **Part 1 (This Post) — Interactive `t=0 → t=9` D3 Primer: From `S3Queue` NDJSON & Materialized Views to Data Parts, Engine Types, Multi-Writer/Multi-Reader Relink, and Latency Bottlenecks**
 2. **[Part 2 — Inside `Cas::PartWriteTxn`, `PayloadHybrid` Manifests, `CA_RELINK_COOKIE`, `ServerUUID` Mount Leases, and Why Single-Replica Merge Waiting Stalls Queues](/blog/clickhouse-cas-part-write-relink-source-code-lifecycle/)** *(based on `CasPartWriteTxn.cpp`, `DataPartsExchange.cpp`, `Altinity/ClickHouse#2916`, and `Altinity/ClickHouse#2995`)*
 3. **[Part 3 — Background Merges, Zero-Byte Mutations, the 18-Phase CAS Garbage Collector (`CasGc`), Multi-Node Lease Drift, and S3 Request Math](/blog/clickhouse-cas-merges-mutations-18-phase-gc-lifecycle/)** *(based on `CasGc.cpp`, `CasGcScheduler.cpp`, `Altinity/ClickHouse#2920`, and `Altinity/ClickHouse#2996`)*
+4. **[Part 4 — What Actually Speeds Up `S3Queue` & CAS, What Regressed in Benchmarks, and Lessons from OpenObserve](/blog/clickhouse-cas-speedups-lessons-from-openobserve/)** *(based on `Altinity/ClickHouse#2534`, `#2542`, `#2800`, `#2969`, `#2974`, `#2980`, and `openobserve/openobserve#12121`, `#15296`, `#16396`, `#17201`)*
 
 ---
 

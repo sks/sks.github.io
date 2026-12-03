@@ -272,9 +272,10 @@ To see how cheap settled CAS GC already is after [`Altinity/ClickHouse#2800`](ht
 
 ---
 
-## Recap of the 3-Part "Lifecycle of Data in ClickHouse CAS" Arc
+## Recap of the 4-Part "Lifecycle of Data in ClickHouse CAS" Arc
 
 - **[Part 1 — Interactive `t=0 → t=9` D3 Primer: From `S3Queue` NDJSON & Materialized Views to Data Parts, Engine Types, Multi-Writer/Multi-Reader Relink, and Latency Bottlenecks](/blog/clickhouse-s3queue-ndjson-to-antalya-cas-deep-dive/)**
 - **[Part 2 — Inside `Cas::PartWriteTxn`, `PayloadHybrid` Manifests, `CA_RELINK_COOKIE`, `ServerUUID` Mount Leases, and Why Single-Replica Merge Waiting Stalls Queues](/blog/clickhouse-cas-part-write-relink-source-code-lifecycle/)**
 - **Part 3 (This Post) — Zero-Byte Mutations, the 18-Phase Garbage Collector (`CasGc`), Multi-Node Lease Drift, and S3 Request Math**
+- **[Part 4 — What Actually Speeds Up `S3Queue` & CAS, What Regressed in Benchmarks, and Lessons from OpenObserve](/blog/clickhouse-cas-speedups-lessons-from-openobserve/)**
 - Full Series Index: **[ClickHouse on AWS: Self-Managed from First Principles](/series/clickhouse-on-aws/)**
