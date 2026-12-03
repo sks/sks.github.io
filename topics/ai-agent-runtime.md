@@ -51,6 +51,8 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [Cache-Aware Context Compaction: Keeping KV-Cache Prefixes Byte-Stable with CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) | Why dynamic tool shrinking busts KV caches, and how content-addressed `⟦ccr:sha256⟧` handles + `tidwall/gjson` shapers cut tokens `2.6×` |
 | [Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) & 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/) | Walking POSIX/Bash syntax trees in Go, `TurnOrigin` webhook escalation, rolling action budgets, and forced one-time HITL |
 | [Building a Native VS Code Agent Harness in Go: Agent Host Protocol (AHP) & Stateful Subagents](/blog/vscode-agent-harness-protocol-go-subagents/) | Microsoft's JSON-RPC 2.0 AHP wire protocol, typed subagent archetypes (`explore`, `task`), `running → idle` follow-ups, and Git worktree isolation |
+| [Why Coding Harnesses Stopped Building 'Multi-Agent by Default': 15× Tax & Reason → Probe → Delegate](/blog/why-coding-agents-stopped-multi-agent-by-default/) | 10-harness teardown (Claude Code, Codex CLI, Cursor, Cognition, MAST), 6 subagent failure modes, `-46.9%` filesystem offload, and the 4-way routing matrix |
+| [Engineering Plan Mode & Prefix-Cached Fork Subagents in Go: PlanModeGuard & ContextFork](/blog/plan-mode-guard-context-fork-subagents-go/) | Deterministic `PlanModeGuard` (`mvdan/sh` AST + `.aiden/plans/` + context wipe on approve), byte-identical `ContextFork` (~90% KV cache), child output sanitization, and worktrees |
 
 ## Related on this site
 

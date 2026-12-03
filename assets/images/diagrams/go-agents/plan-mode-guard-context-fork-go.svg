@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 770" role="img" aria-labelledby="title desc">
+  <title id="title">Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: PlanModeGuard, ContextFork, and Safe Teardown</title>
+  <desc id="desc">Architecture of a production Go agent harness implementing a two-layer PlanModeGuard state machine (mvdan/sh read-only AST validation, regex-scoped plan artifacts, turn-boundary exit_plan_mode, and ClearContextOnPlanAccept), paired with lean ContextIsolated explore subagents versus byte-identical ContextFork KV-cache-sharing subagents, prompt-injection output scanning, and cancellation-safe errgroup worktree isolation.</desc>
+  <defs>
+    <marker id="g-navy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1e4e68"/>
+    </marker>
+    <marker id="g-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1f6f50"/>
+    </marker>
+    <marker id="g-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#b43c3c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="770" fill="#fffdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#17283c">
+    <text x="560" y="34" text-anchor="middle" font-size="21.5" font-weight="700">Go Harness Blueprint: Deterministic PlanModeGuard &amp; Prefix-Cached ContextFork</text>
+    <text x="560" y="55" text-anchor="middle" font-size="13" fill="#465a6e">Enforcing read-only planning in middleware, reclaiming exploration context on approval, and sharing parent KV caches across subagents</text>
+
+    <!-- LEFT COLUMN: TWO-LAYER PLAN MODE STATE MACHINE -->
+    <rect x="28" y="76" width="486" height="664" rx="14" fill="#f4f8fc" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="46" y="92" width="328" height="26" rx="6" fill="#1e4e68"/>
+    <text x="210" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1. TWO-LAYER PLAN MODE STATE MACHINE</text>
+    <text x="46" y="136" font-size="11.2" fill="#465a6e">Prompt instructions decay over 15+ turns; Go middleware enforces invariants</text>
+
+    <!-- 3-Phase Prompt Protocol -->
+    <rect x="46" y="150" width="450" height="96" rx="9" fill="#ffffff" stroke="#1e4e68" stroke-width="1.5"/>
+    <text x="62" y="170" font-size="12.2" font-weight="700" fill="#1e4e68">Layer A: 3-Phase Conversational Protocol</text>
+    <text x="62" y="190" font-size="11" fill="#17283c">• <tspan font-weight="700">Phase 1 (Ground):</tspan> Non-mutating probe of discoverable repo facts</text>
+    <text x="62" y="208" font-size="11" fill="#17283c">• <tspan font-weight="700">Phase 2 (Clarify):</tspan> Structured <tspan font-family="monospace">ask_user</tspan> only for non-discoverable intent</text>
+    <text x="62" y="226" font-size="11" fill="#17283c">• <tspan font-weight="700">Phase 3 (Synthesize):</tspan> Decision-complete plan (zero open design forks)</text>
+
+    <path d="M271 246 L271 268" fill="none" stroke="#1e4e68" stroke-width="2" marker-end="url(#g-navy)"/>
+
+    <!-- Deterministic PlanModeGuard -->
+    <rect x="46" y="272" width="450" height="256" rx="9" fill="#ffffff" stroke="#1e4e68" stroke-width="1.8"/>
+    <text x="62" y="294" font-size="12.2" font-weight="700" fill="#17283c">Layer B: Deterministic Go <tspan font-family="monospace">PlanModeGuard</tspan> Interceptor</text>
+
+    <rect x="62" y="308" width="418" height="38" rx="6" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="74" y="331" font-size="11" fill="#164231"><tspan font-family="monospace" font-weight="700">view | grep | glob | ask_user</tspan> → Allowed unconditionally</text>
+
+    <rect x="62" y="354" width="418" height="48" rx="6" fill="#fff8eb" stroke="#b57c1e" stroke-width="1.2"/>
+    <text x="74" y="373" font-size="11" font-weight="700" fill="#5c3d09"><tspan font-family="monospace">create | edit</tspan> → Scoped Plan-Artifact Regex Only</text>
+    <text x="74" y="391" font-size="10.5" font-family="monospace" fill="#465a6e">ALLOW ^\.aiden/plans/[a-z0-9_-]+\.md$  |  DENY *.go, *.ts, …</text>
+
+    <rect x="62" y="410" width="418" height="56" rx="6" fill="#fdf2f2" stroke="#b43c3c" stroke-width="1.2"/>
+    <text x="74" y="429" font-size="11" font-weight="700" fill="#7a1f1f"><tspan font-family="monospace">bash</tspan> → <tspan font-family="monospace">mvdan.cc/sh/v3/syntax</tspan> Read-Only AST Gate</text>
+    <text x="74" y="446" font-size="10.4" fill="#465a6e">ALLOW git diff/log, rg, go test (no repo writes)</text>
+    <text x="74" y="460" font-size="10.4" fill="#b43c3c">BLOCK redirects (&gt; &gt;&gt;), $() mutators, rm, mv, sed -i, git commit</text>
+
+    <rect x="62" y="474" width="418" height="42" rx="6" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.2"/>
+    <text x="74" y="492" font-size="11" font-weight="700" fill="#1e4e68"><tspan font-family="monospace">exit_plan_mode</tspan> → Hard Turn-Boundary Stop</text>
+    <text x="74" y="508" font-size="10.4" fill="#465a6e">Ends turn immediately; blocks &quot;propose &amp; mutate in same turn&quot; race</text>
+
+    <path d="M271 528 L271 554" fill="none" stroke="#1f6f50" stroke-width="2.2" marker-end="url(#g-green)"/>
+
+    <!-- Approve & Clear Planning Context -->
+    <rect x="46" y="558" width="450" height="162" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="2"/>
+    <rect x="62" y="572" width="292" height="22" rx="5" fill="#1f6f50"/>
+    <text x="208" y="587" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">APPROVE &amp; CLEAR PLANNING CONTEXT</text>
+    <text x="62" y="612" font-size="11.2" font-weight="700" fill="#164231">Reclaiming 100% of Exploration Token Budget</text>
+    <text x="62" y="632" font-size="10.8" fill="#17283c">• Exploration turns (grep misses, dead ends) discarded on approval</text>
+    <text x="62" y="650" font-size="10.8" fill="#17283c">• Fresh execution loop boots with compact 3-block seed:</text>
+    <rect x="62" y="662" width="418" height="44" rx="6" fill="#ffffff" stroke="#1f6f50" stroke-width="1.2"/>
+    <text x="271" y="681" text-anchor="middle" font-size="10.6" font-family="monospace" fill="#164231">[Original User Prompt] + [Approved Plan.md] + [Top 5 File Paths]</text>
+    <text x="271" y="698" text-anchor="middle" font-size="10.2" fill="#465a6e">Clean attention window · Zero mid-implementation compaction drift</text>
+
+    <!-- Arrow from Plan Mode child propagation to Right Column -->
+    <path d="M514 340 L552 340" fill="none" stroke="#1e4e68" stroke-width="2.2" marker-end="url(#g-navy)"/>
+
+    <!-- RIGHT COLUMN: SUBAGENT CONTEXT INHERITANCE, SANITIZATION & WORKTREES -->
+    <rect x="556" y="76" width="536" height="664" rx="14" fill="#ffffff" stroke="#1e4e68" stroke-width="2"/>
+    <rect x="574" y="92" width="380" height="26" rx="6" fill="#1f6f50"/>
+    <text x="764" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2. SUBAGENT PRESETS, KV-FORK &amp; LIFECYCLE SAFETY</text>
+
+    <!-- ContextIsolated vs ContextFork -->
+    <rect x="574" y="132" width="500" height="252" rx="10" fill="#f4f8fc" stroke="#1e4e68" stroke-width="1.6"/>
+    <text x="590" y="154" font-size="12.5" font-weight="700" fill="#1e4e68">Two Context Modes: Lean <tspan font-family="monospace">ContextIsolated</tspan> vs. KV-Shared <tspan font-family="monospace">ContextFork</tspan></text>
+
+    <!-- Isolated box -->
+    <rect x="590" y="166" width="226" height="204" rx="8" fill="#ffffff" stroke="#1e4e68" stroke-width="1.4"/>
+    <text x="703" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e4e68">ContextIsolated (<tspan font-family="monospace">explore</tspan>)</text>
+    <text x="602" y="206" font-size="10.4" fill="#465a6e">For Cold Orthogonal Searches</text>
+    <rect x="602" y="216" width="202" height="24" rx="4" fill="#e8f3ee"/>
+    <text x="703" y="232" text-anchor="middle" font-size="10" font-family="monospace" fill="#164231">[5 Read Tools] + [Lean Prompt]</text>
+    <rect x="602" y="246" width="202" height="24" rx="4" fill="#fdf2f2"/>
+    <text x="703" y="262" text-anchor="middle" font-size="10" fill="#b43c3c">Omits AGENTS.md &amp; 45 MCP tools</text>
+    <text x="602" y="290" font-size="10.4" fill="#17283c">• Zero history carryover</text>
+    <text x="602" y="307" font-size="10.4" fill="#17283c">• Fast lightweight model tier</text>
+    <text x="602" y="324" font-size="10.4" fill="#17283c">• <tspan font-family="monospace">MaxTurns: 15</tspan>, <tspan font-family="monospace">ReadOnly: true</tspan></text>
+    <text x="602" y="352" font-size="10.4" font-weight="700" fill="#1f6f50">Avoids 25K cold-start bloat</text>
+
+    <!-- Fork box -->
+    <rect x="832" y="166" width="226" height="204" rx="8" fill="#ffffff" stroke="#1f6f50" stroke-width="1.6"/>
+    <text x="945" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164231">ContextFork (<tspan font-family="monospace">fork</tspan>)</text>
+    <text x="844" y="206" font-size="10.4" fill="#465a6e">For History-Aware Disposable Runs</text>
+    <rect x="844" y="216" width="202" height="24" rx="4" fill="#e8f3ee"/>
+    <text x="945" y="232" text-anchor="middle" font-size="9.8" font-family="monospace" fill="#164231">[Exact Tools ‖ Sys ‖ Turns 1..N-1]</text>
+    <rect x="844" y="246" width="202" height="24" rx="4" fill="#fff8eb"/>
+    <text x="945" y="262" text-anchor="middle" font-size="9.8" font-family="monospace" fill="#5c3d09">+ Tail UserMsg [Fork Directive]</text>
+    <text x="844" y="290" font-size="10.4" fill="#17283c">• Never mutates SystemMessage!</text>
+    <text x="844" y="307" font-size="10.4" fill="#17283c">• Strips <tspan font-family="monospace">create_agent</tspan> (no recursion)</text>
+    <text x="844" y="324" font-size="10.4" fill="#17283c">• Strips non-reducible <tspan font-family="monospace">todos</tspan> state</text>
+    <text x="844" y="352" font-size="10.4" font-weight="700" fill="#1f6f50">~90% KV-Cache Hit (0.1× cost)</text>
+
+    <!-- Authority Monotonicity + ClosureCard + Sanitizer -->
+    <rect x="574" y="400" width="500" height="156" rx="10" fill="#fff8eb" stroke="#b57c1e" stroke-width="1.6"/>
+    <text x="590" y="422" font-size="12.5" font-weight="700" fill="#5c3d09">Monotonic Authority, Bounded <tspan font-family="monospace">ClosureCard</tspan>, &amp; Output Sanitizer</text>
+    <text x="590" y="444" font-size="10.8" fill="#17283c">• <tspan font-weight="700">Authority Clamp:</tspan> <tspan font-family="monospace">child.Mode = min(parent.Mode, preset.Mode)</tspan> — a Plan-mode</text>
+    <text x="602" y="460" font-size="10.8" fill="#17283c">parent forces every child read-only; <tspan font-family="monospace">depth == MaxSpawnDepth</tspan> drops <tspan font-family="monospace">create_agent</tspan>.</text>
+    <text x="590" y="480" font-size="10.8" fill="#17283c">• <tspan font-weight="700">Bounded Handoff:</tspan> Verified <tspan font-family="monospace">file:line</tspan> citations + ruled-out dead ends + CCR handle</text>
+    <text x="602" y="496" font-size="10.8" fill="#17283c">keys capped at ≤ 3,000 runes inline (eliminating &quot;game of telephone&quot; loss).</text>
+    <text x="590" y="516" font-size="10.8" fill="#b43c3c">• <tspan font-weight="700">Prompt-Injection Scanner:</tspan> Escapes <tspan font-family="monospace">&lt;system-reminder&gt;</tspan>, <tspan font-family="monospace">Human:</tspan>, <tspan font-family="monospace">Assistant:</tspan>,</text>
+    <text x="602" y="532" font-size="10.8" fill="#b43c3c">and <tspan font-family="monospace">bypassPermissions</tspan> in child output; wraps in non-authoritative boundary tag.</text>
+
+    <!-- Cancellation-Safe Lifecycle & Worktree Invariant -->
+    <rect x="574" y="572" width="500" height="148" rx="10" fill="#e8f3ee" stroke="#1f6f50" stroke-width="1.8"/>
+    <text x="590" y="594" font-size="12.5" font-weight="700" fill="#164231">Cancellation-Safe Teardown &amp; Single-Writer Worktree Invariant</text>
+    <text x="590" y="616" font-size="10.8" fill="#17283c">• <tspan font-weight="700">Go Drop-Guard Equivalent:</tspan> <tspan font-family="monospace">errgroup.WithContext</tspan> + <tspan font-family="monospace">semaphore.Weighted</tspan> slots</text>
+    <text x="602" y="632" font-size="10.8" fill="#17283c">+ atomic <tspan font-family="monospace">RunTokenBudget</tspan> + <tspan font-family="monospace">defer child.Cleanup(context.WithoutCancel(ctx))</tspan></text>
+    <text x="602" y="648" font-size="10.8" fill="#17283c">so cancelled parent turns deterministically kill orphan subprocesses.</text>
+    <text x="590" y="670" font-size="10.8" fill="#17283c">• <tspan font-weight="700">Hard Write Invariant:</tspan> At most <tspan font-weight="700">1 write-capable agent per directory</tspan>. Parallel</text>
+    <text x="602" y="686" font-size="10.8" fill="#17283c">writers auto-mount <tspan font-family="monospace">git worktree add --detach .worktrees/&lt;id&gt;</tspan>; lead merges</text>
+    <text x="602" y="702" font-size="10.8" fill="#17283c">verified diffs and runs final integration suite.</text>
+  </g>
+</svg>

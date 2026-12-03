@@ -2,6 +2,7 @@
 layout: post
 title: "Cache-Aware Context Compaction: Keeping LLM KV-Cache Prefixes Byte-Stable While Replacing Truncation with CCR Handles"
 date: 2026-11-20 09:00:00 -0800
+last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 87
 mermaid: true
@@ -22,6 +23,8 @@ faqs:
   - question: "How do CLI and enterprise agent platforms differ on artifact storage retention, access controls, and retrieval APIs?"
     answer: "Production agent runtimes separate inline transcript state from offloaded artifacts: in-session CCR handles live in a thread-safe expirable LRU (hashicorp/golang-lru/v2/expirable) backed by content-addressed disk/blob storage with workspace path containment, PII scrubbing (aragossa/pii-shield), and structured retrieval APIs (JSON path, regex, UAX#29 BM25, and line-range slices) rather than dumping raw files into the prompt."
 ---
+
+> **[updated 2026-Dec-03 — linked follow-up architecture on extending byte-stable KV-cache prefixes to `ContextFork` subagents and routing between CCR scratch offload vs. subagent spawns (`#94` & `#95`).]**
 
 The most expensive optimization in our Go agent runtime was a feature designed to save tokens.
 
@@ -214,3 +217,5 @@ You keep the **core tool surface fixed and cache-stable** (including a `search_t
 - **Payloads under `4–8 KB`:** Never wrap a 900-byte output in a `⟦ccr:sha256⟧` handle. If the full output fits comfortably inline, indirection only costs an extra turn.
 
 For every multi-turn production agent running on frontier models, however, the rule holds: **freeze the prefix, push dynamic context to the ephemeral tail, and compact tool outputs at birth into content-addressed handles.**
+
+*([updated 2026-Dec-03 — added `ContextFork` & subagent routing follow-up] To see how byte-identical KV-cache prefixes extend to **`ContextFork` subagents**—so forked helper agents reuse ~90% of the parent's warm prompt cache without mutating `SystemMessage`—and when `⟦ccr:sha256⟧` scratch offload beats spawning a subagent altogether, read [`#94`](/blog/why-coding-agents-stopped-multi-agent-by-default/) and [`#95`](/blog/plan-mode-guard-context-fork-subagents-go/).)*

@@ -2,6 +2,7 @@
 layout: post
 title: "Single-Agent vs Multi-Agent Orchestration: How to Choose"
 date: 2026-08-09 15:00:00 -0700
+last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 40
 description: "Single-agent vs multi-agent for SRE triage: a fair A/B, what each shape wins at, and a decision framework so you stop defaulting to either."
@@ -20,6 +21,8 @@ faqs:
   - question: "How much slower was multi-agent on a single-plane triage A/B?"
     answer: "On our fair run, multi-agent took about 1.6× the wall time (~95s vs ~58s) and about 3.9× the tool calls (27 vs 7), with the same findings — extra cost was coordination and gate retries, not more inspection depth."
 ---
+
+> **[updated 2026-Dec-03 — added follow-up links to the 10-harness multi-agent teardown & `Reason → Probe → Delegate` matrix (`#94`) and Go `PlanModeGuard` / `ContextFork` blueprint (`#95`).]**
 
 For an artificial intelligence (AI) agent that investigates incidents—software that uses a model to select tools and examine results—one design decision is **single-agent vs multi-agent orchestration**: one loop with tools, or a planner coordinating several loops. More loops can enable parallel work, but they also add handoffs and cost.
 
@@ -173,6 +176,8 @@ We keep both shapes. This A/B supports using the simpler loop for narrow triage 
 
 ## Where to go next
 
+- [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax & `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/) — 10-harness industry teardown and routing matrix
+- [Engineering Plan Mode and Prefix-Cached `Fork` Subagents in Go](/blog/plan-mode-guard-context-fork-subagents-go/) — deterministic `PlanModeGuard`, `ContextFork` KV reuse, and Git worktrees
 - [Fair Agent Evaluations (Evals): Tools Must Match](/blog/fair-agent-evals-before-performance/) — eval sequel: fix handoff before you compare modes
 - [ReAcTree production bugs](/blog/reactree-bugs/) — why trees need hard depth and shared governance
 - [Is the task actually done?](/blog/is-the-task-actually-done/) — completion that is not prose

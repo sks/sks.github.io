@@ -2,6 +2,7 @@
 layout: post
 title: "Simple vs Plan: When to Use Which (AppWorld smoke cohort)"
 date: 2026-08-24 20:00:00 -0700
+last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 53
 description: "Simple vs plan on AppWorld skills smoke: plan scores higher on some tasks, ties on another, and costs more in this three-task sample. Choose the mode that fits the job — both belong in the toolkit."
@@ -20,6 +21,8 @@ faqs:
   - question: "What AppWorld series are these numbers from?"
     answer: "Series simple-vs-plan-3-20260824T213004Z — three skills_smoke_3 tasks (Spotify rate liked songs, Venmo like roommate txs, Spotify most-recommended artist Q&A). Directional n=3; not a product scorecard."
 ---
+
+> **[updated 2026-Dec-03 — added Related reading links to our 10-harness Plan Mode & subagent teardown (`#94`) and deterministic Go `PlanModeGuard` + `ContextFork` implementation (`#95`).]**
 
 Earlier this week, [planning beat reacting](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/) on a couple of AppWorld tasks — and paid the [orchestration tax](/blog/agent-orchestration-tax-evals/) for it. That could suggest planning always wins, but this three-task follow-up does not support a general rule.
 
@@ -103,6 +106,8 @@ For the earlier cohort where plan moved failure classes (mutations vs wording) a
 
 ## Related reading
 
+- [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax & `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
+- [Engineering Plan Mode and Prefix-Cached `Fork` Subagents in Go (`PlanModeGuard` & `ContextFork`)](/blog/plan-mode-guard-context-fork-subagents-go/)
 - [Multi-Agent vs Single-Agent: MCP Tool Tax + pass@k](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/)
 - [Agent orchestration tax](/blog/agent-orchestration-tax-evals/)
 - [Single-Agent vs Multi-Agent Orchestration: How to Choose](/blog/single-agent-vs-multi-agent/)

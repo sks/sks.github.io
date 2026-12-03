@@ -54,6 +54,8 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [How to Evaluate AI Agents: Clarify + Zero-Tool Failures](/blog/how-to-evaluate-ai-agents-clarifying-questions-zero-tool-calls/) | Unattended eval harness rules: deny clarify, fail zero-tool workers, MCP vs plan layers, policy in TOML (pt. 6) |
 | [Multi-Agent vs Single-Agent: MCP Tool Tax + pass@k](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/) | When planning beats reacting; 453-tool catalog tax; 292-byte handoffs; pass@1 vs pass@3 (pt. 7) |
 | [Simple vs Plan: When to Use Which](/blog/simple-vs-plan-when-to-use-which/) | Smoke cohort: plan wins some, ties some; cost tax vs fit — both modes stay in the toolkit (pt. 8) |
+| [Why Coding Harnesses Stopped Building 'Multi-Agent by Default'](/blog/why-coding-agents-stopped-multi-agent-by-default/) | 10-harness synthesis (Claude Code, Codex, Cursor, Cognition, MAST): `Reason → Lightweight Probe → Selective Delegation` |
+| [Engineering Plan Mode & Prefix-Cached Fork Subagents in Go](/blog/plan-mode-guard-context-fork-subagents-go/) | Deterministic `PlanModeGuard`, `ClearContextOnPlanAccept`, `ContextIsolated` vs. KV-cached `ContextFork`, and single-writer Git worktrees |
 | [From Vibes to Contracts](/blog/from-vibes-to-contracts-agent-evals/) | Eval sets, rubrics vs criteria, grader stack, pass^k |
 | [AI Agent Evaluation: Why the Grader Must Be Separate](/blog/ai-agent-evaluation-separate-grader/) | Agent model ≠ judge model; build for the trial OS |
 | [The AI Agent Testing Pyramid](/blog/ai-agent-testing-pyramid/) | What belongs in CI vs weekly live trials |

@@ -2,6 +2,7 @@
 layout: post
 title: "Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) and 5-Tier Tool Approvals in Go"
 date: 2026-11-22 09:30:00 -0800
+last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 88
 mermaid: true
@@ -22,6 +23,8 @@ faqs:
   - question: "How do AST shell classification and expr-lang/expr rules relate to OPA policy-as-code?"
     answer: "They are complementary layers in the Policy Enforcement Point (PEP). The in-process Go classifier (mvdan.cc/sh/v3/syntax + doublestar/v4 + expr-lang/expr) extracts structured facts — every invoked binary, target path, redirect, SQL verb, and computed SeverityLevel — in microseconds with zero CGO, and feeds those structured facts into local 3-layer ToolRules or enterprise OPA Rego policies."
 ---
+
+> **[updated 2026-Dec-03 — added follow-up reference showing how the `mvdan.cc/sh/v3/syntax` AST walker powers deterministic read-only Plan Mode enforcement inside `PlanModeGuard` (`#95`).]**
 
 Every team that gives an AI agent a shell tool starts with the same guardrail: a prefix allowlist and a regex denylist.
 
@@ -249,3 +252,5 @@ What if an agent in `autonomous` mode enters a Subtle Remediation Loop—executi
 
 - **Sandboxed throwaway containers with zero credentials or network egress:** If the agent is running inside an ephemeral microVM with no mounted cloud credentials, no SSH keys, and no external network route (for example, an isolated LeetCode/benchmark grading container), a 5-tier severity gate is unnecessary ceremony.
 - **Replacing real IAM/K8s RBAC with agent-side AST checks:** An AST classifier is an **application-level seatbelt**, not a security boundary against a compromised binary. Always pair agent-side severity gates with least-privilege cloud IAM roles ([CCE entitlement analysis](/blog/coding-agent-least-privilege-cce/)) and out-of-process policy enforcement ([OPA guardrails](/blog/why-opa-for-ai-agent-guardrails/)).
+
+*([updated 2026-Dec-03 — added `PlanModeGuard` follow-up] For how we reuse this exact `mvdan.cc/sh/v3/syntax` AST walker inside **`PlanModeGuard`**—permitting non-mutating `git diff` and `rg` checks during Plan Mode while deterministically blocking redirects, unquoted heredoc `$(...)` mutators, and premature source edits—see [`#95`: Engineering Plan Mode and Prefix-Cached `Fork` Subagents in Go](/blog/plan-mode-guard-context-fork-subagents-go/).)*

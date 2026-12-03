@@ -104,6 +104,7 @@ URLs: `permalink: /blog/:title/` — no dates in paths.
 - Check whether the default social image is sufficient or whether the post needs its own `image` value.
 - Proofread the post body for broken links, unfinished placeholders, and formatting issues in headings, lists, and code fences.
 - Make sure the post is ready to publish on its intended date/time, since the existing GitHub Pages workflow will build and deploy from `main` after push.
+- When updating an existing published post, add a reader-visible `[updated <YYYY-mmm-DD> — <reason>]` callout (and bump `last_modified_at` in front matter) so readers and search engines see what changed.
 
 ## License
 
