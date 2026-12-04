@@ -5,8 +5,6 @@ permalink: /topics/ai-agents-sre/
 description: "Every post on AI agents for SRE work in one place: incident triage, RCA, on-call, observability, evals and evidence gates. Start with What Is an AI SRE?"
 hub: ai-agents-sre
 faqs:
-  - question: "What are SRE AI agents?"
-    answer: "AI agents that help site reliability and on-call teams triage incidents, query observability and change planes, and draft evidence-backed next steps — with budgets and human review, not open-ended auto-remediation theater."
   - question: "What actually helps on-call SRE teams with AI agents?"
     answer: "Parallel context gathering with bounded tool loops, evidence from observability planes, and human-reviewable outputs — not open-ended autonomous remediation in the first iteration."
   - question: "How do you observe AI agent workloads in production?"

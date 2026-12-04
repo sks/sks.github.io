@@ -3,7 +3,7 @@ layout: post
 title: "Same Incident, Five Models: Rank Investigators Without Mixing the Exam"
 date: 2026-09-18 15:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 71
+series_order: 67
 description: "Random CI reruns mix model skill with incident difficulty. Freeze one checkout outage, swap only the bound model, and rank on Correct first, then wall time and new input tokens."
 image: /assets/images/og-default.png
 tags: [ai-agents, sre, benchmarking, evaluation, tokenomics, rca, aiden]

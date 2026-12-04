@@ -4,7 +4,7 @@ title: "How to Evaluate an AI Agent for Root Cause Analysis"
 date: 2026-09-09 18:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 66
+series_order: 62
 description: "Evaluate AI agent root cause analysis with a 13-point evidence scorecard. Catch unsupported claims, reward honest unknowns, then compare latency and cost."
 image: /assets/images/diagrams/sept/rca-eval.svg
 tags: [ai-agents, evaluation, sre, incident-response, rca, benchmarking, reactree, aiden]

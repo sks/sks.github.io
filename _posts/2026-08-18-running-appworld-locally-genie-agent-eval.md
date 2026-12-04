@@ -3,7 +3,7 @@ layout: post
 title: "Running AppWorld Locally for Aiden Agent Evals: Docker Compose, MCP, and Things We Wish We Knew Upfront"
 date: 2026-08-18 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 50
+series_order: 48
 description: "Run AppWorld locally with the Aiden agent runtime: docker-compose, MCP HTTP wiring, health gates, and lessons from replacing custom shims with the official three-server stack."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, benchmarking, appworld, mcp, docker, workflows, orchestration, production]

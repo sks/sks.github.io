@@ -3,7 +3,7 @@ layout: post
 title: "Aiden the Hard Way: Vague GitHub Issues to Review PRs"
 date: 2026-08-07 18:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 38
+series_order: 36
 description: "Aiden the hard way: turn a vague GitHub issue into a review PR — GitHub integration, agent, workflow, webhook, and status poll wired by hand."
 image: /assets/images/og-default.png
 tags: [ai-agents, github, workflows, aiden, terraform, opentofu, sdlc, beginners]

@@ -1,18 +1,14 @@
 ---
 layout: page
-title: "AI Agent Runtime Reading List: Architecture, Debugging and Go"
+title: "AI Agent Runtime Reading List: Architecture and Debugging"
 permalink: /topics/ai-agent-runtime/
 description: "A reading map for AI agent runtimes: definitions, Go architecture, debugging, evaluation, observability, and production testing guides."
 hub: ai-agent-runtime
 faqs:
-  - question: "What is an AI agent runtime?"
-    answer: "The long-running loop that plans, calls tools, manages context, and returns a result. It is the execution engine — not the multi-tenant control plane, policy catalog, or chat UI around it."
   - question: "How is an agent runtime different from a GenAI platform?"
     answer: "A runtime owns one agent's turn-taking and tool use. A platform adds tenancy, policy, durable workflows, budgets, and IaC-configured agents for many teams. We keep the Go runtime embeddable and put enterprise concerns in Aiden."
   - question: "What should you look for in a production agent runtime?"
     answer: "Bounded tool loops, observable sessions, mid-run steerability, memory that does not blow the context budget, and clear failure modes when tools or models misbehave — not just a prompt wrapper."
-  - question: "Why build an AI agent runtime in Go?"
-    answer: "Concurrency, single-binary deployment, and typed middleware for tools and gates. Python still wins for research notebooks; Go wins for long-running production runtimes."
 ---
 
 An **AI agent runtime** runs an agent’s plan, tool calls, context, and completion or failure. Use this reading map to move from that definition to architecture, debugging, evaluation, and production operations. Each guide below answers a different question; start with the decision you need to make rather than reading chronologically.

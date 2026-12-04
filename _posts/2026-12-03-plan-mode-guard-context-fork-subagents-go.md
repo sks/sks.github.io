@@ -3,7 +3,7 @@ layout: post
 title: "Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: Deterministic PlanModeGuard, Byte-Identical ContextFork, and Prompt-Injection Sanitization"
 date: 2026-12-03 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 95
+series_order: 88
 mermaid: true
 math: true
 description: "Prompts decay over long agent trajectories; Go middleware does not. Here is how to build a deterministic PlanModeGuard (with mvdan/sh AST checks and context wipe on plan approval), lean ContextIsolated vs. KV-cached ContextFork subagents, child prompt-injection sanitizers, and cancellation-safe Git worktrees in Go."

@@ -3,7 +3,7 @@ layout: post
 title: "Production MCP Transport & VPC Pitfalls in Go: Stateless 2026-07-28 Migration, Dynamic STS Churn Storms, Out-of-Band _meta Governance, and Ephemeral X25519 Runners"
 date: 2026-12-01 11:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 93
+series_order: 86
 mermaid: true
 description: "Four distributed-systems and security pitfalls that hit production Model Context Protocol (MCP) platforms at scale: (1) surviving the stateless MCP 2026-07-28 protocol transition without readiness outages via client-first dual-era negotiation, (2) stopping dynamic AWS STS credential churn storms across gateway replicas with 30-second launch pins, (3) defeating prompt-injected HITL approval and session spoofing with out-of-band params._meta verification, and (4) executing MCP tools inside private customer VPCs with zero inbound ports using ephemeral X25519 (x25519-aead-v1) sealed secrets."
 image: /assets/images/diagrams/go-agents/mcp-dual-era-launch-pins-x25519-runner.svg

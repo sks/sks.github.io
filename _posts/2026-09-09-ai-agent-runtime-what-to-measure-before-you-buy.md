@@ -3,7 +3,7 @@ layout: post
 title: "AI Agent Runtime: What to Measure Before You Buy"
 date: 2026-09-09 20:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 67
+series_order: 63
 description: "Buyer checklist for an AI agent runtime: loop, tools, gates, and an eval receipt — with numbers from a real multi-model triage bench."
 image: /assets/images/og-default.png
 tags: [ai-agents, runtime, evaluation, production, sre, golang, reactree, aiden]

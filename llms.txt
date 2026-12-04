@@ -21,7 +21,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 - [Service Rendered Efficiently]({{ "/series/service-rendered-efficiently/" | absolute_url }}): Sibling series on service culture, investigation product decisions, and operator outcomes.
 - [What Is an AI Agent Runtime?]({{ "/blog/what-is-an-ai-agent-runtime/" | absolute_url }}): Plain definition of the production agent loop vs platform, chatbot, or notebook demo.
 - [What Is an AI SRE?]({{ "/blog/what-are-sre-ai-agents/" | absolute_url }}): What an AI SRE is, what it can do on call, how it shows confidence, and how to evaluate one.
-- [Go vs Python for AI Agents: Concurrency, Deployment & Tools]({{ "/blog/why-go/" | absolute_url }}): Go vs Python for production agent runtimes: concurrency, deployment, and when Python still wins.
+- [Go vs Python for AI Agents: When Go Wins, When Python Does]({{ "/blog/why-go/" | absolute_url }}): Go vs Python for production agent runtimes: concurrency, deployment, and when Python still wins.
 
 ## Featured arcs
 

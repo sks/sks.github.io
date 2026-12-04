@@ -3,7 +3,7 @@ layout: post
 title: "How to Test AI Agent Loops Without Overfitting"
 date: 2026-10-07 08:30:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 75
+series_order: 71
 description: "Detect stalled agent loops from outcomes and evidence, not repeated tool names; test the stop rule with stubbed calls."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, testing, debugging, reliability, loops, aiden]

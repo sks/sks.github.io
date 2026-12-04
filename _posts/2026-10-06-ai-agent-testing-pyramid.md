@@ -3,7 +3,7 @@ layout: post
 title: "The AI Agent Testing Pyramid: What Belongs in CI?"
 date: 2026-10-06 15:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 73
+series_order: 69
 description: "Use fast tests for agent bounds, contract checks for facts, and a small number of live trials for whole jobs."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, testing, ci-cd, reliability, benchmarking, aiden]

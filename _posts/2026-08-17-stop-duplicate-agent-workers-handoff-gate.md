@@ -3,7 +3,7 @@ layout: post
 title: "Stop Spawning Duplicate Workers: What a Handoff Gate Changed in Agent Evals"
 date: 2026-08-17 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 49
+series_order: 47
 description: "Stop duplicate agent workers: combined handoff and tool-registration fixes improved fairness to 5/5 and reduced measured planner tokens on one AppWorld slice — partial pass% rose while strict TGC remains a separate harness goal."
 image: /assets/images/og-appworld-handoff-gate.jpg
 tags: [ai-agents, evaluation, multi-agent, orchestration, workflows, handoff, subagent, aiden, production]

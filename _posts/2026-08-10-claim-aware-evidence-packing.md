@@ -3,7 +3,7 @@ layout: post
 title: "Claim-Aware Evidence Packing — Don't Accuse Agents of Inventing What You Truncated"
 date: 2026-08-10 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 41
+series_order: 39
 description: "Claim-aware evidence packing: don't accuse AI agents of inventing what you truncated. Why hallucination guards fail when they drop the receipts."
 image: /assets/images/og-default.png
 tags: [ai-agents, golang, runtime, hallucination, evidence, production]

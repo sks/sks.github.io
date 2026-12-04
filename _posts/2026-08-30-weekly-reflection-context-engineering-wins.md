@@ -3,7 +3,7 @@ layout: post
 title: "Weekly Reflection: Context Engineering Beat the Language Wars"
 date: 2026-08-30 11:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 55
+series_order: 53
 description: "Weekly reflection: context engineering over language wars, plus public libraries and servers for write/select/compress/isolate with multi-language or MCP clients."
 last_modified_at: 2026-08-30 12:00:00 -0700
 image: /assets/images/og-default.png

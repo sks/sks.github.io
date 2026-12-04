@@ -1,11 +1,11 @@
 ---
 layout: post
-title: "Benchmarking AI SRE Agents: Six Model and Orchestration Combos on One Incident"
+title: "Benchmarking AI SRE Agents on One Incident, Six Ways"
 date: 2026-09-08 12:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 58
-description: "Three model classes, single-agent vs hierarchical, one alert-and-logs incident: wall time, tokens, cost, correctness, how each model wrote its diagnosis, and why relative scores mislead."
+series_order: 56
+description: "Three model classes, single-agent vs hierarchical, one alert-and-logs incident: wall time, tokens, cost, correctness, and why relative scores mislead."
 image: /assets/images/og-default.png
 tags: [ai-agents, benchmarking, evaluation, tokenomics, sre, observability, reactree, react, reasoning, aiden]
 permalink: /blog/six-model-mode-combos-alert-logs-bench/

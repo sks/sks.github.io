@@ -3,7 +3,7 @@ layout: post
 title: "How to Evaluate AI Agents: Ban Clarifying Questions and Zero-Tool \"Success\""
 date: 2026-08-24 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 51
+series_order: 49
 description: "Unattended AI agent evaluation fails when the model asks the user or reports done with zero MCP calls. Put those rules in the harness, not the framework."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, benchmarking, appworld, mcp, multi-agent, workflows, production]

@@ -3,7 +3,7 @@ layout: post
 title: "Session Efficiency Should Not Beat Accuracy"
 date: 2026-09-16 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 70
+series_order: 66
 description: "We labeled a score 0-100 and watched a perfect, cheap, fast agent run print 125. Cap budget bonuses at 1.0 so efficiency never grades above how often you were Correct."
 image: /assets/images/og-default.png
 tags: [ai-agents, benchmarking, evaluation, tokenomics, metrics, sre, aiden]

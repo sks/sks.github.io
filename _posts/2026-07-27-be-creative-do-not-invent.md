@@ -1,7 +1,8 @@
 ---
 layout: post
-title: "When an AI Agent Gets No Data: Broaden the Search, Don't Invent the Metric"
+title: "AI Agent Got No Data? Broaden the Search, Don't Invent"
 date: 2026-07-27 10:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 27
 description: "When an incident agent reaches an empty result, broaden searches using recorded identifiers instead of guessing rule IDs or measurements."

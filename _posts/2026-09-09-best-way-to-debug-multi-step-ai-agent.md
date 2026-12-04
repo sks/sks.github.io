@@ -2,9 +2,9 @@
 layout: post
 title: "Best Way to Debug a Multi-Step AI Agent: A Trace-First Checklist"
 date: 2026-09-09 14:00:00 -0700
-last_modified_at: 2026-11-13 14:20:00 -0800
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 64
+series_order: 60
 description: "Debug a multi-step AI agent in 5 steps: freeze one prompt, export one trace, grade each step's tool evidence, fix the harness, then rematch. Edit the prompt last."
 image: /assets/images/og-debug.png
 tags: [ai-agents, debugging, workflows, production, evaluation, observability, reactree, aiden]

@@ -3,7 +3,7 @@ layout: post
 title: "AI Agent Eval Failure Modes: Budget, PII Placeholders, and Self-Reported Passes"
 date: 2026-08-16 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 48
+series_order: 46
 description: "AI agent eval failure modes on AppWorld: budget stops before evaluate, PII placeholders poison tool calls, 422 wrong methods, and prose PASS vs judge FAIL."
 image: /assets/images/og-appworld-failure-modes.jpg
 tags: [ai-agents, evaluation, reliability, pii, redaction, verification, workflows, aiden, production]

@@ -2,7 +2,7 @@
 layout: post
 title: "How to Interrupt, Redirect, or Contain an AI Agent Mid-Run"
 date: 2026-08-03 10:00:00 -0700
-last_modified_at: 2026-11-13 14:20:00 -0800
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 31
 description: "How to stop, redirect or contain an AI agent mid-run: deliver the correction at the next tool boundary, keep valid evidence, and block \"done\" until the change shows."

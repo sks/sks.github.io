@@ -1,11 +1,11 @@
 ---
 layout: post
-title: "Chat Completions vs Responses API for Agents: Which to Use, and Why Runs Get Slow"
+title: "Chat Completions vs Responses API: Which for Agents?"
 date: 2026-09-09 22:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 69
-description: "Keep Chat Completions if it works with your model and tools; use Responses for reasoning models with tools. Neither is slow by itself: check reasoning tokens and retries."
+series_order: 65
+description: "Keep Chat Completions if it works with your model and tools; use Responses for reasoning models with tools. Slow runs come from reasoning tokens and retries."
 image: /assets/images/og-default.png
 tags: [ai-agents, openai, reasoning, debugging, tokenomics, aiden, golang]
 permalink: /blog/chat-completions-vs-responses-api/

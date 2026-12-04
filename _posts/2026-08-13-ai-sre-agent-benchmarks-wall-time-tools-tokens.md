@@ -3,7 +3,7 @@ layout: post
 title: "AI SRE Agent Benchmarks: Wall Time, Tool Calls, Tokens, and ReAcTree Tax"
 date: 2026-08-13 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 43
+series_order: 41
 description: "AI SRE agent benchmarks: wall time, tool calls, tokens, and ReAcTree tax — fair A/B numbers so you know when orchestration is worth the cost."
 image: /assets/images/og-default.png
 tags: [ai-agents, sre, benchmarking, tokenomics, reactree, multi-agent, incident-response, observability, aiden, production, evaluation]

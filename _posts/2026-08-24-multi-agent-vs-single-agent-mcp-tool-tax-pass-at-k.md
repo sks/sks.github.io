@@ -3,7 +3,7 @@ layout: post
 title: "Multi-Agent vs Single-Agent: When Planning Beats Reacting (MCP Tool Tax + pass@k)"
 date: 2026-08-24 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 52
+series_order: 50
 description: "Single-agent MCP loaded 453 tools (~17k peak). A planner peaked lower, spent ~2× total tokens, and sometimes won quality. Report pass@1 and pass@3 — that is not pass^k."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, multi-agent, orchestration, mcp, appworld, benchmarking, tokenomics, workflows]

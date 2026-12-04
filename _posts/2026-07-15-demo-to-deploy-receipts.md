@@ -1,7 +1,8 @@
 ---
 layout: post
-title: "Evaluating an AI Incident-Response Pilot: Failure Modes a Demo Hides"
+title: "Evaluating an AI Incident-Response Pilot Beyond the Demo"
 date: 2026-07-15 10:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 22
 description: "Questions for evaluating AI incident-response pilots: recorded evidence, staged checks, approval policies, and test results beyond a fluent demo."

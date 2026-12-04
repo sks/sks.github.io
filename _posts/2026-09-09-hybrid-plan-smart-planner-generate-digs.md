@@ -3,7 +3,7 @@ layout: post
 title: "Hybrid Plan Mode: Smart Planner, Generate Digs"
 date: 2026-09-09 21:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 68
+series_order: 64
 description: "Plan roots already route to planning; digs default to tool calling. Putting a high-thinking reasoning model on every task makes workers slow. Use a thinking model for the planner and a normal chat model for digs."
 image: /assets/images/og-default.png
 tags: [ai-agents, reasoning, orchestration, reactree, evaluation, tokenomics, sre, aiden]

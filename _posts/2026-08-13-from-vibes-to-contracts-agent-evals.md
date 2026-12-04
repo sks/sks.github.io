@@ -1,9 +1,10 @@
 ---
 layout: post
-title: "Agent Evals with pass^k: Rebuilding Evals Around Eval Sets, Rubrics and Graders"
+title: "Agent Evals with pass^k: Eval Sets, Rubrics and Graders"
 date: 2026-08-13 19:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 45
+series_order: 43
 description: "From vibes to contracts: how we rebuilt agent evals around eval sets, rubrics vs criteria, a grader stack, and pass^k reliability."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, reliability, sre, rca, adk, pass-at-k, incident-response, aiden, production]

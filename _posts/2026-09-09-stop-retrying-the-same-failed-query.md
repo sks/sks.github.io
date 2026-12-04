@@ -3,7 +3,7 @@ layout: post
 title: "Stop Retrying the Same Failed Observability Query"
 date: 2026-09-09 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 62
+series_order: 59
 description: "Host-side gates for typed query failures, unchanged observations, and same-tool fan-out — why prompt-only retries fail on high-thinking models."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, loop-detection, observability, evaluation, production, aiden]

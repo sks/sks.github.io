@@ -3,7 +3,7 @@ layout: post
 title: "Canary First: Lessons from Black-Box Consistency Evals for Live SRE Investigate"
 date: 2026-08-13 18:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 44
+series_order: 42
 description: "Canary-first evals for live SRE investigate: check the canary before burning judge tokens, and never treat a draft RCA as done."
 image: /assets/images/og-default.png
 tags: [ai-agents, sre, evaluation, consistency, tokenomics, incident-response, observability, aiden, production, rca]

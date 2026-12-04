@@ -3,7 +3,7 @@ layout: post
 title: "What Is ReAcTree? Hierarchical Agent Trees for Long-Horizon Work"
 date: 2026-09-08 09:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 57
+series_order: 55
 description: "Plain English: ReAct is one reason→act→observe loop. ReAcTree is a tree of agent nodes with sequence, parallel, and fallback control flow — for SRE-style tool-heavy jobs."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, react, orchestration, multi-agent, sre, evaluation]

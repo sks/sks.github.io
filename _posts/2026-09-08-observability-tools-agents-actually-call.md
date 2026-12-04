@@ -3,7 +3,7 @@ layout: post
 title: "Observability Tools Agents Actually Call on Triage"
 date: 2026-09-08 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 60
+series_order: 57
 description: "From live combo benches: the short Grafana/Loki tool set that showed up in successful closes — and the dead ends that burned turns."
 image: /assets/images/og-default.png
 tags: [ai-agents, observability, grafana, sre, mcp, tooling, evaluation, reactree, aiden]

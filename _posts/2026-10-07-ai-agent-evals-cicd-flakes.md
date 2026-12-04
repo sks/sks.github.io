@@ -3,7 +3,7 @@ layout: post
 title: "AI Agent Evals in CI/CD: Flakes, Retries, and Missing Results"
 date: 2026-10-07 16:30:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 77
+series_order: 73
 description: "Keep live agent trials deliberate, report missing tasks and failed attempts, and match trial IDs to traces before trusting a CI result."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, ci-cd, testing, reliability, observability, aiden]

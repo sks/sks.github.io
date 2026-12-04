@@ -1,11 +1,11 @@
 ---
 layout: post
-title: "Supervised E2E Learning Loop for AI Agents: Two Loops, a Closure Checklist and 8 Blind Spots"
+title: "Supervised E2E Learning Loop for AI Agent Test Suites"
 date: 2026-10-13 10:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 78
-description: "How to make an AI agent test suite stronger over time: separate coverage and failure loops, close findings only on evidence, and fix the 8 bookkeeping blind spots that keep loops open."
+series_order: 74
+description: "Grow an AI agent test suite safely: split coverage and failure loops, close findings only on evidence, and fix the 8 blind spots that keep loops open."
 image: /assets/images/diagrams/oct/supervised-e2e-loop.svg
 tags: [ai-agents, evaluation, testing, ci-cd, reliability, aiden]
 permalink: /blog/supervised-e2e-learning-loop/

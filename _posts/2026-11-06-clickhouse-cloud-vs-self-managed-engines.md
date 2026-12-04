@@ -1,7 +1,8 @@
 ---
 layout: post
-title: "SharedMergeTree vs ReplicatedMergeTree: What Self-Hosted ClickHouse Uses Instead"
+title: "SharedMergeTree vs ReplicatedMergeTree in ClickHouse"
 date: 2026-11-06 09:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 2
 description: "SharedMergeTree is ClickHouse Cloud only, so CREATE TABLE fails with Unknown table engine on open source. Use ReplicatedMergeTree, Keeper and S3 tiering instead."

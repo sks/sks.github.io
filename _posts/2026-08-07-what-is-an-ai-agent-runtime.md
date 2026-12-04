@@ -1,10 +1,10 @@
 ---
 layout: post
-title: "What Is an AI Agent Runtime? Definition, Architecture and 2026 Examples"
+title: "What Is an AI Agent Runtime? Definition and Examples"
 date: 2026-08-07 10:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 36
+series_order: 34
 description: "An AI agent runtime owns the plan→tool→context loop in production. Not a GenAI platform, chatbot, or notebook. Bounds, traces, and mid-run steer live here."
 image: /assets/images/diagrams/aug-runtime/agent-runtime-boundary.svg
 tags: [ai-agents, runtime, golang, production, aiden]
@@ -173,9 +173,9 @@ The category got real names this year. A short map, by what each one owns:
 | Project | What it is | Owns the loop? |
 |---------|------------|----------------|
 | [NVIDIA OpenShell](https://docs.nvidia.com/openshell) | Sandboxed runtime for running and governing autonomous agents. Accepted as a CNCF Sandbox project; policies are written in Cedar. | Wraps the agent's execution and enforces policy around it |
-| Agent Substrate | Google-originated CNCF Sandbox project for running long-lived agents on Kubernetes | Hosting and lifecycle, closer to the platform layer |
-| Google ADK (Go and Python) | Agent development kit with its own run loop | Yes, inside your process |
-| Microsoft Agent Framework (Go preview since July 2026) | Successor to AutoGen and Semantic Kernel | Yes, inside your process |
+| [Agent Substrate](https://github.com/cncf/sandbox/issues/523) | Google-originated CNCF Sandbox project for running long-lived agents on Kubernetes | Hosting and lifecycle, closer to the platform layer |
+| [Google ADK](https://google.github.io/adk-docs/) (Go and Python) | Agent development kit with its own run loop | Yes, inside your process |
+| [Microsoft Agent Framework](https://devblogs.microsoft.com/go/microsoft-agent-framework-for-go-public-preview/) (Go preview since July 2026) | Successor to AutoGen and Semantic Kernel | Yes, inside your process |
 | Your own runtime | What we built for [Aiden](/blog/aiden-platform/), in [Go](/blog/why-go/) | Yes, with your own bounds, traces and policy hooks |
 
 Use the checklist above on any of them. A sandbox like OpenShell answers "what can this agent touch?"; it does not answer "when does this loop stop, and what did it check?". You usually need both. For policy at the tool boundary, see [authorizing tool calls with OPA](/blog/authorize-ai-agent-tool-calls-opa/).

@@ -3,7 +3,7 @@ layout: post
 title: "Why Coding Harnesses Stopped Building 'Multi-Agent by Default': The 15× Token Tax, Flappy Bird Write Collisions, and Reason → Probe → Delegate"
 date: 2026-12-03 08:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 94
+series_order: 87
 mermaid: true
 math: true
 description: "Why Claude Code, Codex CLI, Cursor, OpenHands, Cognition, and LangGraph converged away from Turn-1 multi-agent swarms toward context-engineered single-threaded loops, lightweight direct probes, and selective read-only subagent isolation."

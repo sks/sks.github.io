@@ -3,7 +3,7 @@ layout: post
 title: "AI Agent Evaluation: Why the Grader Must Be Separate"
 date: 2026-10-06 09:30:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 72
+series_order: 68
 description: "Separate the agent from its grader, check facts with code, and run the installed build in the trial environment."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, llm-as-judge, testing, benchmarking, reliability, aiden]

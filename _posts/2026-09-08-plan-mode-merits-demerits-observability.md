@@ -3,7 +3,7 @@ layout: post
 title: "Hierarchical vs Single-Agent on a Dual-Part Observability Job"
 date: 2026-09-08 18:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 61
+series_order: 58
 description: "When a hierarchical ReAcTree planner earns its tax on alert+logs triage — and when a single-agent ReAct loop is the better default. Real ratios from a six-combo bench."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, react, orchestration, evaluation, tokenomics, sre, aiden]

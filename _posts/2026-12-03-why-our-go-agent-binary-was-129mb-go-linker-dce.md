@@ -3,7 +3,7 @@ layout: post
 title: "Why Was Our Stripped Go AI Agent Binary 129 MB? A Deep Dive into Go Linker Dead-Code Elimination, 342 SDK init() Blocks, and a 25 MB One-Import Fix"
 date: 2026-12-03 22:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 97
+series_order: 90
 mermaid: true
 description: "Our Go AI agent binary was 129 MB even with -ldflags='-s -w', while our own code was only 2.8 MB. Follow the investigation—from a wrong hunch about chromedp (which we replaced with Chrome DevTools MCP --autoConnect anyway) into Go's cmd/link/internal/ld/deadcode.go, 342 generated init() blocks in openai/openai-go, and the surgical PR (sks/trpc-agent-go#58) that shaved 24.75 MB in a single import change."
 image: /assets/images/diagrams/go-agents/go-agent-binary-size-linker-dce.svg

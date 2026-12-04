@@ -3,7 +3,7 @@ layout: post
 title: "Agent Orchestration Tax: Tokens, Iterations, and Tool Calls After a Fair Eval"
 date: 2026-08-15 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 47
+series_order: 45
 description: "Agent orchestration tax after a fair eval: on AppWorld tasks, planner paths cost ~1.6× tokens and ~3× iterations — measure coordination cost separately from benchmark success."
 image: /assets/images/og-appworld-orchestration-tax.jpg
 tags: [ai-agents, evaluation, benchmarking, multi-agent, tokenomics, orchestration, reactree, workflows, aiden, production]

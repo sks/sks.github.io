@@ -3,7 +3,7 @@ layout: post
 title: "Benchmarking Our Go AI Agent Harness Against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent (With Zero Config)"
 date: 2026-12-03 14:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 96
+series_order: 89
 mermaid: true
 description: "What happens when you strip away custom config files, put a local HTTP metering proxy in front of glm-5.3-flash, and benchmark your Go agent harness (Simple, Plan, Auto, and ACP) against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent—cutting Plan Mode latency 7.3x, shrinking Turn-1 overhead by 77% (24% smaller than Goose), and beating Goose on net uncached prompt tokens across every mode."
 image: /assets/images/diagrams/go-agents/goose-parity-latest-benchmark.svg

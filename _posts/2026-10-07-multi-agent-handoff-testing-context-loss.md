@@ -3,7 +3,7 @@ layout: post
 title: "Multi-Agent Handoff Testing: Catch Context Loss Before Production"
 date: 2026-10-07 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 76
+series_order: 72
 description: "Test the brief passed from a worker to its parent: settled facts, open gaps, size limits, and a clear stop condition."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, multi-agent, testing, handoff, context-engineering, aiden]

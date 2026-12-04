@@ -3,7 +3,7 @@ layout: post
 title: "Multi-Tenant MCP Gateway Architecture in Go: Three-Door Trust Split, Meta-Tool Unwrapping, and OWASP MCP03 Tool Poisoning Quarantine"
 date: 2026-12-01 08:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 90
+series_order: 83
 mermaid: true
 math: true
 description: "Most Model Context Protocol (MCP) tutorials run a local stdio binary for one developer. When you move MCP to multi-tenant enterprise production over Streamable HTTP, a monolithic host leaks Kubernetes RBAC, allows call_tool meta-wrapper policy bypasses, and suffers cross-vendor schema DoS and OWASP MCP03 tool poisoning. Here is the Three-Door Go gateway architecture, compile-time dependency gates, and full-tree schema poisoning quarantine that fix it."

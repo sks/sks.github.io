@@ -3,7 +3,7 @@ layout: post
 title: "Reasoning vs Generate Models for Tool-Heavy Agents"
 date: 2026-09-09 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 65
+series_order: 61
 description: "Merits and demerits of reasoning vs normal chat models on a live Grafana triage job — elapsed time, tokens, Theory style, and when each earns the bill."
 image: /assets/images/og-default.png
 tags: [ai-agents, reasoning, openai, evaluation, tokenomics, sre, reactree, aiden]

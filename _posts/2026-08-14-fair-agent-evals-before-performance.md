@@ -3,7 +3,7 @@ layout: post
 title: "Fair Agent Evals: Don't Compare Planner vs Single-Agent Until Tools Match"
 date: 2026-08-14 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 46
+series_order: 44
 description: "Fair agent evals for planner vs single-agent: match domain tool access on workers before you compare tokens, pass rate, or declare a routing winner."
 image: /assets/images/og-appworld-fair-eval.jpg
 tags: [ai-agents, evaluation, benchmarking, multi-agent, workflows, orchestration, mcp, aiden, production]

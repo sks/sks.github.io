@@ -4,7 +4,7 @@ title: "Simple vs Plan: When to Use Which (AppWorld smoke cohort)"
 date: 2026-08-24 20:00:00 -0700
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 53
+series_order: 51
 description: "Simple vs plan on AppWorld skills smoke: plan scores higher on some tasks, ties on another, and costs more in this three-task sample. Choose the mode that fits the job — both belong in the toolkit."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, multi-agent, orchestration, appworld, benchmarking, tokenomics, workflows, aiden]

@@ -3,7 +3,7 @@ layout: post
 title: "Observation Masking Cut Token Cost 43%—Then Lost the RCA"
 date: 2026-08-29 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 54
+series_order: 52
 description: "Context engineering A/B: observation masking (tool-result clearing) made an AI SRE agent ~43% cheaper—then failed equal-evidence RCA. Scorecard + knobs."
 image: /assets/images/og-default.png
 tags: [ai-agents, context-engineering, sre, token-cost, evaluation, observability, rca, observation-masking]

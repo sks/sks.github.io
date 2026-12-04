@@ -668,6 +668,6 @@ How to read that JSON in 15 seconds:
 1. **Run `cce quickstart .` on one of your own repositories** to get an interactive HTML report, Cloud API BOM, and SARIF file in 10 seconds.
 2. **Click through [Live Pull Request #1 on `Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)** to see a real sticky Cloud API diff where `requirements.txt` had zero changes.
 3. **Read the deeper engineering & standards posts:**
-   - [You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/2026/07/05/cce-cloud-entitlements.html)
+   - [You Vibe-Coded the AWS Calls — Do You Know What IAM Permissions You Actually Need?](/blog/cce-cloud-entitlements/)
    - [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Closing the Cloud Privilege Gap That Package SBOMs Miss](/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)
    - [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Cloud Native Whitepaper Specification](/blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/)

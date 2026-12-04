@@ -1,10 +1,10 @@
 ---
 layout: post
-title: "What Is an AI SRE? How SRE AI Agents Triage Incidents, and How to Evaluate One"
+title: "What Is an AI SRE? Uses, Limits and How to Evaluate One"
 date: 2026-08-07 14:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 37
+series_order: 35
 description: "What an AI SRE is, what it can and cannot do on call, how it should show confidence and verify a fix, and 10 questions to ask before you buy one."
 image: /assets/images/og-default.png
 tags: [ai-agents, sre, incident-response, on-call, production, aiden]

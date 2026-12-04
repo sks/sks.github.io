@@ -3,7 +3,7 @@ layout: post
 title: "Cursor paging for spilled agent tool output"
 date: 2026-09-01 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 56
+series_order: 54
 description: "When observability tool results spill to disk, agents should page with opaque cursors, not grep the preview and declare every pod Unavailable."
 image: /assets/images/og-default.png
 tags: [ai-agents, mcp, observability, grafana, context-engineering, sre, production, aiden]
