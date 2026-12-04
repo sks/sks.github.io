@@ -7,7 +7,7 @@ series_order: 96
 mermaid: true
 math: true
 description: "When you benchmark your own AI agent with a hand-tuned config file, you hide your worst bugs. Here are the 11 real bugs, bottlenecks, and Goose token-efficiency lessons we found by benchmarking our Go harness out-of-the-box against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent—and how fixing them made Plan Mode 7.3x faster (58.45s), ACP Mode 2.15x faster (53.86s), and Simple Mode #1 overall (42.30s) with up to 92.8% prompt cache hit rate."
-image: /assets/images/og-tokenomics.png
+image: /assets/images/diagrams/go-agents/zero-config-harness-benchmark-before-after.svg
 tags: [ai-agents, go, benchmarking, context-engineering, prompt-caching, performance, open-source, trpc-agent-go]
 permalink: /blog/benchmarking-ai-agent-harnesses-zero-config-lessons-go/
 faqs:
@@ -46,6 +46,10 @@ Here is the complete, unfiltered story of **what went wrong, why it happened, wh
 - **Modernize legacy Hallucination Guards.** Don't ask a single model to judge itself after every subagent turn, and don't fail closed on hyphenated English words (`"read-back"`). Default to zero-LLM deterministic provenance checks on structured IDs (`req-9941-alpha`) and measurements, controllable via config (`mode = "evidence_only" | "off" | "light" | "full"`).
 - **Cut hidden "utility call" dead weight and avoid context smuggling.** An internal `"rate this 1 to 10"` importance scorer was inheriting the root planner's 1,000-token persona and running even when episodic memory was a no-op (`NoOpEpisodicMemory`). Wire execution policies (like unattended CLI HITL fail-closed approval) via explicit constructor/service options rather than hidden `context.Context` keys.
 {: .key-takeaways}
+
+---
+
+![Zero-Config Wire Benchmark: Before vs. After Optimization Across Speed, Net Uncached Prompt Tokens, KV Cache Hit Rate, and Memory](/assets/images/diagrams/go-agents/zero-config-harness-benchmark-before-after.svg)
 
 ---
 
@@ -236,6 +240,8 @@ Here is the head-to-head comparison of **Plan Mode (`--plan`)**, **ACP Mode (`ac
 | **TOTAL (All 7 Tasks)** | **6 / 7 (85.7%)** · **427.3 s** · **70 calls** · **740.9k tok** · **14.8% cache hit** · **610.7k uncached** | **7 / 7 (100%)** · **58.45 s** · **39 calls** · **295.9k tok** · **92.8% cache hit** · **20.5k uncached** | **7 / 7 (100%)** · **53.86 s** · **38 calls** · **256.2k tok** · **86.7% cache hit** · **33.2k uncached** | **7 / 7 (100%)** · **42.30 s** · **35 calls** · **329.3k tok** · **86.2% cache hit** · **44.7k uncached** | **All 3 modes pass 7/7 (100%) and beat Goose (58.65s) in total wall-clock speed!** |
 
 ### Updated Cross-Harness Leaderboard (All 7 Tasks, `glm-5.3-flash`, Zero Config)
+
+![Simultaneous 7-Harness × 7-Task Back-to-Back Benchmark (final-true-bench-v1): Prompt Token Breakdown (Cached KV vs. Net Uncached Spend), Wall Time, and Per-Task Latency Profile](/assets/images/diagrams/go-agents/cross-harness-final-benchmark-leaderboard.svg)
 
 | Harness | Language | Tasks Solved | Total Wall Time | Coding/Shell Wall (`T1–5+7`) | Total LLM Calls | Total Tokens | Prompt Cache Hit % | Net Uncached Prompt Tokens | Peak Memory (RSS) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

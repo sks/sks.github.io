@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" width="1120" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">Cross-Harness Final Benchmark Leaderboard (final-true-bench-v1): All 7 Harnesses x 7 Engineering Tasks Back-to-Back</title>
+  <desc id="desc">Visual charts of the simultaneous 7-harness by 7-task back-to-back benchmark run on glm-5.3-flash comparing Go Harness (Plan, Simple, ACP), Block Goose v1.58.0, OpenHuman v0.64.15, SST OpenCode v1.19.6, and Mini-SWE-Agent v2.4.6 across cached vs uncached tokens, total wall time, LLM call count, and per-task execution latency.</desc>
+
+  <defs>
+    <linearGradient id="bgGrad2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect width="1120" height="760" rx="14" fill="url(#bgGrad2)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <!-- Header -->
+    <text x="560" y="36" text-anchor="middle" font-size="20" font-weight="700">Simultaneous 7-Harness × 7-Task Back-to-Back Benchmark (final-true-bench-v1)</text>
+    <text x="560" y="57" text-anchor="middle" font-size="12.5" fill="#475569">All 7 harnesses achieved 7/7 (100%) pass rate · Go Harness (--plan) achieved #1 lowest net uncached tokens (24,967) &amp; #1 fewest LLM calls (31)</text>
+
+    <!-- ======================================================================= -->
+    <!-- PANEL 1 (TOP-LEFT): STACKED TOKENS (CACHED KV vs. NET UNCACHED PROMPT)  -->
+    <!-- ======================================================================= -->
+    <rect x="30" y="76" width="522" height="316" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="48" y="102" font-size="14.2" font-weight="700" fill="#0f172a">1. Prompt Token Breakdown: Warm KV Cache vs. Net Uncached Spend</text>
+    <text x="48" y="119" font-size="11.1" fill="#64748b">Sorted by Net Uncached Prompt Tokens (orange/red segment = fresh prefill billed at full price)</text>
+
+    <!-- Legend Panel 1 -->
+    <g transform="translate(48, 128)">
+      <rect x="0" y="0" width="12" height="12" rx="2" fill="#ea580c"/>
+      <text x="17" y="10" font-size="10.5" font-weight="700" fill="#9a3412">Net Uncached Prompt Tokens (Billed Full Price)</text>
+      <rect x="275" y="0" width="12" height="12" rx="2" fill="#10b981" opacity="0.78"/>
+      <text x="292" y="10" font-size="10.5" font-weight="600" fill="#065f46">Cached KV Prefix Tokens (80–93% Discount)</text>
+    </g>
+
+    <!-- Grid lines Panel 1: x=170..490 (width 320 => max 280k tokens; 1k = 1.1428px) -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="170" y1="150" x2="170" y2="358" stroke="#94a3b8"/>
+      <line x1="250" y1="150" x2="250" y2="358"/>
+      <line x1="330" y1="150" x2="330" y2="358"/>
+      <line x1="410" y1="150" x2="410" y2="358"/>
+      <line x1="490" y1="150" x2="490" y2="358"/>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="middle">
+      <text x="170" y="373">0</text>
+      <text x="250" y="373">70k</text>
+      <text x="330" y="373">140k</text>
+      <text x="410" y="373">210k</text>
+      <text x="490" y="373">280k</text>
+    </g>
+
+    <!-- Row 1: Go Harness (plan): 24,967 uncached (28.5px) + 174,464 cached (199.4px) = 199,431 prompt -->
+    <text x="163" y="170" text-anchor="end" font-size="11" font-weight="700" fill="#047857">1. Go Harness (--plan)</text>
+    <rect x="170" y="157" width="28.5" height="18" rx="2" fill="#ea580c"/>
+    <rect x="198.5" y="157" width="199.4" height="18" rx="2" fill="#10b981" opacity="0.78"/>
+    <text x="403" y="170" font-size="10.2" font-weight="700" fill="#047857">24,967 uncached (#1) · 87.5% cache</text>
+
+    <!-- Row 2: Goose v1.58: 26,641 uncached (30.4px) + 67,328 cached (76.9px) = 93,969 prompt -->
+    <text x="163" y="199" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">2. Goose v1.58 (Rust)</text>
+    <rect x="170" y="186" width="30.4" height="18" rx="2" fill="#ea580c"/>
+    <rect x="200.4" y="186" width="76.9" height="18" rx="2" fill="#10b981" opacity="0.78"/>
+    <text x="283" y="199" font-size="10.2" font-weight="700" fill="#1e40af">26,641 uncached (#2) · 71.6% cache (100.4k tot)</text>
+
+    <!-- Row 3: Go Harness (ACP): 29,233 uncached (33.4px) + 178,176 cached (203.6px) = 207,409 prompt -->
+    <text x="163" y="228" text-anchor="end" font-size="11" font-weight="700" fill="#047857">3. Go Harness (ACP)</text>
+    <rect x="170" y="215" width="33.4" height="18" rx="2" fill="#ea580c"/>
+    <rect x="203.4" y="215" width="203.6" height="18" rx="2" fill="#10b981" opacity="0.78"/>
+    <text x="412" y="228" font-size="10.2" font-weight="700" fill="#047857">29,233 uncached (#3) · 85.9% cache</text>
+
+    <!-- Row 4: Mini-SWE-Agent: 38,579 uncached (44.1px) + 135,488 cached (154.8px) = 174,067 prompt -->
+    <text x="163" y="257" text-anchor="end" font-size="11" font-weight="600" fill="#334155">4. Mini-SWE (Python)</text>
+    <rect x="170" y="244" width="44.1" height="18" rx="2" fill="#ea580c"/>
+    <rect x="214.1" y="244" width="154.8" height="18" rx="2" fill="#10b981" opacity="0.65"/>
+    <text x="374" y="257" font-size="10.2" font-weight="600" fill="#475569">38,579 uncached · 77.8% cache</text>
+
+    <!-- Row 5: Go Harness (simple): 44,052 uncached (50.3px) + 187,968 cached (214.8px) = 232,020 prompt -->
+    <text x="163" y="286" text-anchor="end" font-size="11" font-weight="700" fill="#047857">5. Go Harness (simple)</text>
+    <rect x="170" y="273" width="50.3" height="18" rx="2" fill="#ea580c"/>
+    <rect x="220.3" y="273" width="214.8" height="18" rx="2" fill="#10b981" opacity="0.78"/>
+    <text x="440" y="286" font-size="10.2" font-weight="700" fill="#047857">44,052 uncached · 81.0%</text>
+
+    <!-- Row 6: OpenHuman: 55,053 uncached (62.9px) + 197,056 cached (225.2px) = 252,109 prompt -->
+    <text x="163" y="315" text-anchor="end" font-size="11" font-weight="600" fill="#334155">6. OpenHuman (Rust)</text>
+    <rect x="170" y="302" width="62.9" height="18" rx="2" fill="#ea580c"/>
+    <rect x="232.9" y="302" width="225.2" height="18" rx="2" fill="#10b981" opacity="0.65"/>
+    <text x="463" y="315" font-size="10" font-weight="600" fill="#475569">55.1k uncached</text>
+
+    <!-- Row 7: OpenCode: 61,554 uncached (70.3px) + 167,936 cached (191.9px) = 229,490 prompt -->
+    <text x="163" y="344" text-anchor="end" font-size="11" font-weight="600" fill="#334155">7. OpenCode (TS/Bun)</text>
+    <rect x="170" y="331" width="70.3" height="18" rx="2" fill="#ea580c"/>
+    <rect x="240.3" y="331" width="191.9" height="18" rx="2" fill="#10b981" opacity="0.65"/>
+    <text x="437" y="344" font-size="10" font-weight="600" fill="#475569">61.6k uncached · 73.2%</text>
+
+    <!-- ======================================================================= -->
+    <!-- PANEL 2 (TOP-RIGHT): TOTAL WALL TIME & LLM CALL COUNT (ALL 7 HARNESSES) -->
+    <!-- ======================================================================= -->
+    <rect x="568" y="76" width="522" height="316" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="586" y="102" font-size="14.2" font-weight="700" fill="#0f172a">2. Total Wall-Clock Time &amp; LLM Calls Across All 7 Tasks</text>
+    <text x="586" y="119" font-size="11.1" fill="#64748b">Go Harness &amp; Goose finish the entire 7-task suite in 62–91s vs. 186–297s for other harnesses</text>
+
+    <!-- Grid lines Panel 2: x=710..1030 (width 320 => max 320s; 1s = 1.0px) -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="710" y1="150" x2="710" y2="358" stroke="#94a3b8"/>
+      <line x1="790" y1="150" x2="790" y2="358"/>
+      <line x1="870" y1="150" x2="870" y2="358"/>
+      <line x1="950" y1="150" x2="950" y2="358"/>
+      <line x1="1030" y1="150" x2="1030" y2="358"/>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="middle">
+      <text x="710" y="373">0s</text>
+      <text x="790" y="373">80s</text>
+      <text x="870" y="373">160s</text>
+      <text x="950" y="373">240s</text>
+      <text x="1030" y="373">320s</text>
+    </g>
+
+    <!-- Row 1: Goose (62.87s, 39 calls) -->
+    <text x="703" y="170" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">Goose v1.58 (Rust)</text>
+    <rect x="710" y="157" width="62.9" height="18" rx="3" fill="#2563eb"/>
+    <text x="779" y="170" font-size="10.4" font-weight="700" fill="#1e40af">62.87s · 39 LLM calls (58.65s in v3)</text>
+
+    <!-- Row 2: Go Harness (simple) (67.91s, 38 calls; 42.30s in v3) -->
+    <text x="703" y="199" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go Harness (simple)</text>
+    <rect x="710" y="186" width="67.9" height="18" rx="3" fill="#059669"/>
+    <text x="784" y="199" font-size="10.4" font-weight="700" fill="#047857">67.91s · 38 LLM calls (42.30s in v3 — #1 peak)</text>
+
+    <!-- Row 3: Go Harness (ACP) (71.98s, 35 calls; 53.86s in v3) -->
+    <text x="703" y="228" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go Harness (ACP v1)</text>
+    <rect x="710" y="215" width="72.0" height="18" rx="3" fill="#059669"/>
+    <text x="788" y="228" font-size="10.4" font-weight="700" fill="#047857">71.98s · 35 LLM calls (#2 Lowest Calls, 53.86s in v3)</text>
+
+    <!-- Row 4: Go Harness (plan) (91.77s, 31 calls; 58.45s in v3) -->
+    <text x="703" y="257" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go Harness (--plan)</text>
+    <rect x="710" y="244" width="91.8" height="18" rx="3" fill="#059669"/>
+    <text x="808" y="257" font-size="10.4" font-weight="700" fill="#047857">91.77s · 31 LLM calls (#1 Fewest Calls, 58.45s in v3)</text>
+
+    <!-- Row 5: OpenHuman (186.81s, 42 calls) -->
+    <text x="703" y="286" text-anchor="end" font-size="11" font-weight="600" fill="#334155">OpenHuman (Rust)</text>
+    <rect x="710" y="273" width="186.8" height="18" rx="3" fill="#0d9488"/>
+    <text x="903" y="286" font-size="10.4" font-weight="600" fill="#0f766e">186.81s · 42 LLM calls</text>
+
+    <!-- Row 6: Mini-SWE-Agent (241.34s, 51 calls) -->
+    <text x="703" y="315" text-anchor="end" font-size="11" font-weight="600" fill="#334155">Mini-SWE (Python)</text>
+    <rect x="710" y="302" width="241.3" height="18" rx="3" fill="#d97706"/>
+    <text x="957" y="315" font-size="10.4" font-weight="600" fill="#b45309">241.34s · 51 calls</text>
+
+    <!-- Row 7: OpenCode (297.06s, 35 calls) -->
+    <text x="703" y="344" text-anchor="end" font-size="11" font-weight="600" fill="#334155">OpenCode (TS/Bun)</text>
+    <rect x="710" y="331" width="297.1" height="18" rx="3" fill="#7c3aed"/>
+    <text x="1001" y="344" text-anchor="end" font-size="10.2" font-weight="700" fill="#ffffff">297.06s · 35 calls</text>
+
+    <!-- ======================================================================= -->
+    <!-- PANEL 3 (BOTTOM, FULL-WIDTH): PER-TASK WALL-CLOCK LATENCY PROFILE       -->
+    <!-- ======================================================================= -->
+    <rect x="30" y="408" width="1060" height="324" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="48" y="434" font-size="14.5" font-weight="700" fill="#0f172a">3. Per-Task Wall-Clock Latency Profile Across All 7 Engineering Tasks (Seconds — Lower = Faster)</text>
+    <text x="48" y="452" font-size="11.3" fill="#64748b">Go Harness (simple) beat Goose on both heavy tasks: t6-noisy-log-rca (15.98s vs 19.79s) and t7-multi-file-refactor (19.54s vs 27.26s); Go (--plan) led m1 (0.84s) &amp; m3 (3.24s)</text>
+
+    <!-- Legend Panel 3 -->
+    <g transform="translate(48, 464)">
+      <rect x="0" y="0" width="12" height="12" rx="2" fill="#059669"/>
+      <text x="17" y="10" font-size="10.5" font-weight="700" fill="#047857">Go Harness (simple)</text>
+
+      <rect x="145" y="0" width="12" height="12" rx="2" fill="#10b981"/>
+      <text x="162" y="10" font-size="10.5" font-weight="700" fill="#065f46">Go Harness (--plan)</text>
+
+      <rect x="290" y="0" width="12" height="12" rx="2" fill="#0d9488"/>
+      <text x="307" y="10" font-size="10.5" font-weight="700" fill="#0f766e">Go Harness (ACP v1)</text>
+
+      <rect x="440" y="0" width="12" height="12" rx="2" fill="#2563eb"/>
+      <text x="457" y="10" font-size="10.5" font-weight="700" fill="#1e40af">Goose v1.58 (Rust)</text>
+
+      <rect x="580" y="0" width="12" height="12" rx="2" fill="#64748b"/>
+      <text x="597" y="10" font-size="10.5" font-weight="600" fill="#334155">OpenHuman (Rust)</text>
+
+      <rect x="720" y="0" width="12" height="12" rx="2" fill="#7c3aed"/>
+      <text x="737" y="10" font-size="10.5" font-weight="600" fill="#5b21b6">OpenCode (TS/Bun)</text>
+
+      <rect x="860" y="0" width="12" height="12" rx="2" fill="#d97706"/>
+      <text x="877" y="10" font-size="10.5" font-weight="600" fill="#b45309">Mini-SWE (Python)</text>
+    </g>
+
+    <!-- Chart area Panel 3: x=80..1060 (7 task groups, width 140px each), y=495..685 (height 190px => max 75s, 1s = 2.533px) -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="80" y1="495" x2="1060" y2="495"/>
+      <line x1="80" y1="533" x2="1060" y2="533"/>
+      <line x1="80" y1="571" x2="1060" y2="571"/>
+      <line x1="80" y1="609" x2="1060" y2="609"/>
+      <line x1="80" y1="647" x2="1060" y2="647"/>
+      <line x1="80" y1="685" x2="1060" y2="685" stroke="#94a3b8"/>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="end">
+      <text x="72" y="499">75s</text>
+      <text x="72" y="537">60s</text>
+      <text x="72" y="575">45s</text>
+      <text x="72" y="613">30s</text>
+      <text x="72" y="651">15s</text>
+      <text x="72" y="689">0s</text>
+    </g>
+
+    <!-- Task 1: m1-hello (x center 150, bars at x=98..196, width 13px each) -->
+    <!-- values: simple=1.32, plan=0.84, acp=0.90, goose=1.16, openhuman=3.39, opencode=11.37, miniswe=29.20 -->
+    <g>
+      <rect x="98"  y="681.7" width="13" height="3.3"  rx="1.5" fill="#059669"/>
+      <rect x="113" y="682.9" width="13" height="2.1"  rx="1.5" fill="#10b981"/>
+      <rect x="128" y="682.7" width="13" height="2.3"  rx="1.5" fill="#0d9488"/>
+      <rect x="143" y="682.1" width="13" height="2.9"  rx="1.5" fill="#2563eb"/>
+      <rect x="158" y="676.4" width="13" height="8.6"  rx="1.5" fill="#64748b"/>
+      <rect x="173" y="656.2" width="13" height="28.8" rx="1.5" fill="#7c3aed"/>
+      <rect x="188" y="611.0" width="13" height="74.0" rx="1.5" fill="#d97706"/>
+      <text x="119" y="675" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">0.84s</text>
+      <text x="150" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">m1-hello</text>
+      <text x="150" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(No-Edit Discipline)</text>
+    </g>
+
+    <!-- Task 2: m2-read (x offset +140 => 238..328) -->
+    <!-- values: simple=3.74, plan=4.49, acp=3.10, goose=2.85, openhuman=3.23, opencode=14.12, miniswe=27.63 -->
+    <g>
+      <rect x="238" y="675.5" width="13" height="9.5"  rx="1.5" fill="#059669"/>
+      <rect x="253" y="673.6" width="13" height="11.4" rx="1.5" fill="#10b981"/>
+      <rect x="268" y="677.1" width="13" height="7.9"  rx="1.5" fill="#0d9488"/>
+      <rect x="283" y="677.8" width="13" height="7.2"  rx="1.5" fill="#2563eb"/>
+      <rect x="298" y="676.8" width="13" height="8.2"  rx="1.5" fill="#64748b"/>
+      <rect x="313" y="649.2" width="13" height="35.8" rx="1.5" fill="#7c3aed"/>
+      <rect x="328" y="615.0" width="13" height="70.0" rx="1.5" fill="#d97706"/>
+      <text x="275" y="669" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1e40af">2.85s</text>
+      <text x="290" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">m2-read</text>
+      <text x="290" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(JSON Config Extract)</text>
+    </g>
+
+    <!-- Task 3: m3-edit (x offset +280 => 378..468) -->
+    <!-- values: simple=4.22, plan=3.24, acp=4.12, goose=3.61, openhuman=5.14, opencode=51.71, miniswe=27.29 -->
+    <g>
+      <rect x="378" y="674.3" width="13" height="10.7"  rx="1.5" fill="#059669"/>
+      <rect x="393" y="676.8" width="13" height="8.2"   rx="1.5" fill="#10b981"/>
+      <rect x="408" y="674.6" width="13" height="10.4"  rx="1.5" fill="#0d9488"/>
+      <rect x="423" y="675.9" width="13" height="9.1"   rx="1.5" fill="#2563eb"/>
+      <rect x="438" y="672.0" width="13" height="13.0"  rx="1.5" fill="#64748b"/>
+      <rect x="453" y="554.0" width="13" height="131.0" rx="1.5" fill="#7c3aed"/>
+      <rect x="468" y="615.9" width="13" height="69.1"  rx="1.5" fill="#d97706"/>
+      <text x="399" y="669" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">3.24s</text>
+      <text x="430" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">m3-edit</text>
+      <text x="430" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(Code Patch + Verify)</text>
+    </g>
+
+    <!-- Task 4: m4-shell (x offset +420 => 518..608) -->
+    <!-- values: simple=17.61, plan=4.96, acp=7.72, goose=3.81, openhuman=34.64, opencode=54.16, miniswe=40.40 -->
+    <g>
+      <rect x="518" y="640.4" width="13" height="44.6"  rx="1.5" fill="#059669"/>
+      <rect x="533" y="672.4" width="13" height="12.6"  rx="1.5" fill="#10b981"/>
+      <rect x="548" y="665.4" width="13" height="19.6"  rx="1.5" fill="#0d9488"/>
+      <rect x="563" y="675.3" width="13" height="9.7"   rx="1.5" fill="#2563eb"/>
+      <rect x="578" y="597.2" width="13" height="87.8"  rx="1.5" fill="#64748b"/>
+      <rect x="593" y="547.8" width="13" height="137.2" rx="1.5" fill="#7c3aed"/>
+      <rect x="608" y="582.7" width="13" height="102.3" rx="1.5" fill="#d97706"/>
+      <text x="539" y="667" text-anchor="middle" font-size="8.5" font-weight="700" fill="#047857">4.96s</text>
+      <text x="570" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">m4-shell</text>
+      <text x="570" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(Filtered File Line Sum)</text>
+    </g>
+
+    <!-- Task 5: m5-multistep (x offset +560 => 658..748) -->
+    <!-- values: simple=5.48, plan=5.66, acp=4.51, goose=4.40, openhuman=8.05, opencode=54.34, miniswe=22.69 -->
+    <g>
+      <rect x="658" y="671.1" width="13" height="13.9"  rx="1.5" fill="#059669"/>
+      <rect x="673" y="670.7" width="13" height="14.3"  rx="1.5" fill="#10b981"/>
+      <rect x="688" y="673.6" width="13" height="11.4"  rx="1.5" fill="#0d9488"/>
+      <rect x="703" y="673.9" width="13" height="11.1"  rx="1.5" fill="#2563eb"/>
+      <rect x="718" y="664.6" width="13" height="20.4"  rx="1.5" fill="#64748b"/>
+      <rect x="733" y="547.3" width="13" height="137.7" rx="1.5" fill="#7c3aed"/>
+      <rect x="748" y="627.5" width="13" height="57.5"  rx="1.5" fill="#d97706"/>
+      <text x="694" y="666" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f766e">4.51s</text>
+      <text x="710" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">m5-multistep</text>
+      <text x="710" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(2-Bug Fix + Unittest)</text>
+    </g>
+
+    <!-- Task 6: t6-noisy-log-rca (x offset +700 => 798..888) -->
+    <!-- values: simple=15.98 (#1), plan=48.20, acp=22.04, goose=19.79, openhuman=61.11, opencode=57.56, miniswe=60.90 -->
+    <g>
+      <rect x="798" y="644.5" width="13" height="40.5"  rx="1.5" fill="#059669"/>
+      <rect x="813" y="562.9" width="13" height="122.1" rx="1.5" fill="#10b981"/>
+      <rect x="828" y="629.2" width="13" height="55.8"  rx="1.5" fill="#0d9488"/>
+      <rect x="843" y="634.9" width="13" height="50.1"  rx="1.5" fill="#2563eb"/>
+      <rect x="858" y="530.2" width="13" height="154.8" rx="1.5" fill="#64748b"/>
+      <rect x="873" y="539.2" width="13" height="145.8" rx="1.5" fill="#7c3aed"/>
+      <rect x="888" y="530.7" width="13" height="154.3" rx="1.5" fill="#d97706"/>
+      <text x="804" y="639" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">16.0s (#1)</text>
+      <text x="850" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">t6-noisy-log-rca</text>
+      <text x="850" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(200 KB Log Root Cause)</text>
+    </g>
+
+    <!-- Task 7: t7-multi-file-refactor (x offset +840 => 938..1028) -->
+    <!-- values: simple=19.54 (#1), plan=24.38 (#2), acp=29.58, goose=27.26, openhuman=71.24, opencode=53.81, miniswe=33.24 -->
+    <g>
+      <rect x="938"  y="635.5" width="13" height="49.5"  rx="1.5" fill="#059669"/>
+      <rect x="953"  y="623.2" width="13" height="61.8"  rx="1.5" fill="#10b981"/>
+      <rect x="968"  y="610.1" width="13" height="74.9"  rx="1.5" fill="#0d9488"/>
+      <rect x="983"  y="615.9" width="13" height="69.1"  rx="1.5" fill="#2563eb"/>
+      <rect x="998"  y="504.6" width="13" height="180.4" rx="1.5" fill="#64748b"/>
+      <rect x="1013" y="548.7" width="13" height="136.3" rx="1.5" fill="#7c3aed"/>
+      <rect x="1028" y="600.8" width="13" height="84.2"  rx="1.5" fill="#d97706"/>
+      <text x="945" y="630" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">19.5s (#1)</text>
+      <text x="990" y="704" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">t7-multi-file-refactor</text>
+      <text x="990" y="718" text-anchor="middle" font-size="9.5" fill="#64748b">(3-Module Incident Fix)</text>
+    </g>
+  </g>
+</svg>
