@@ -39,7 +39,7 @@ Here is the physics of why left-to-right KV caching changes the rules of context
 
 **Key takeaways**
 
-- **KV caches match strictly left-to-right.** Mutating `Request.Tools` or the system prompt on Turn $N$ invalidates every cached turn from Turn $1 \dots N-1$. Keep `Request.Tools` deterministically sorted and byte-identical on cache-capable providers (`Anthropic`, `OpenAI`, `Gemini`, `Bedrock`); reserve mid-turn tool shrinking for non-caching local models.
+- **KV caches match strictly left-to-right.** Mutating `Request.Tools` or the system prompt on Turn `N` invalidates every cached turn from Turn `1 … N−1`. Keep `Request.Tools` deterministically sorted and byte-identical on cache-capable providers (`Anthropic`, `OpenAI`, `Gemini`, `Bedrock`); reserve mid-turn tool shrinking for non-caching local models.
 - **Instrument prefix divergence, not just token count.** Hash `(sorted_tools, system_prompt, prior_turn_prefix)` across turns so a silent cache bust pages your telemetry before it inflates your invoice.
 - **Never tell a reasoning model `"omitted content not recoverable"`.** Replace destructive truncation with a content-addressed `⟦ccr:<sha256>⟧` handle, deterministic zero-LLM shapers (`JSON`, `Diff`, `Search`, `Code`, `Log`), and on-demand `tidwall/gjson` + BM25 query tools.
 - **Keep per-turn memory recall out of the system prompt.** Inject `<memory-context>` ephemerally at the active turn tail and strip it before persisting the turn transcript.
@@ -133,7 +133,7 @@ Many agent frameworks run a semantic vector search against long-term memory befo
 We fixed this with two rules in `trpc-agent-go/memory` and the orchestrator:
 
 1. **Deadline-bounded warm recall + ephemeral `<memory-context>` messages.** Pre-turn memory recall runs under a strict latency budget backed by a short-TTL warm cache (`pkg/ttlcache`) so a slow vector backend never delays TTFB. The recalled citations are formatted into a token-budgeted `<memory-context>` block and attached as an `EphemeralContextMessage` at the **tail** of the current turn request.
-2. **Never persist ephemeral recall or raw tool arguments into long-term history.** When the turn completes, `session.Service` strips `EphemeralContextMessage` blocks before committing the turn to the transcript so Turn $N$'s recall block never shifts the prefix for Turn $N+1$. Simultaneously, background episodic memory logging scrubs PII via `aragossa/pii-shield` and records only `(tool_name, call_id, status, one_line_outcome)` rather than re-indexing multi-kilobyte raw tool arguments.
+2. **Never persist ephemeral recall or raw tool arguments into long-term history.** When the turn completes, `session.Service` strips `EphemeralContextMessage` blocks before committing the turn to the transcript so Turn `N`'s recall block never shifts the prefix for Turn `N+1`. Simultaneously, background episodic memory logging scrubs PII via `aragossa/pii-shield` and records only `(tool_name, call_id, status, one_line_outcome)` rather than re-indexing multi-kilobyte raw tool arguments.
 
 ---
 
@@ -206,7 +206,7 @@ You keep the **core tool surface fixed and cache-stable** (including a `search_t
 
 1. **Content-Hash Embedding Cache:** We hash each tool declaration by `SHA256(name + "\x00" + description + "\x00" + schema_hash)` so startup and MCP sidecar refreshes skip re-embedding unchanged tools.
 2. **Stage 1 (Namespace/Family Narrowing) → Stage 2 (Hybrid BM25 + Vector + Co-Occurrence):** Narrowing by integration family first prevents large, noisy MCP catalogs from drowning out specialized tools.
-3. **Score-Gap & Minimum-Confidence Abstention:** Most importantly, a naive top-$K$ vector search always returns $K$ tools even when the user asks a conversational or pure-reasoning question that needs **zero** external tools. Adding a minimum cosine/BM25 confidence floor and a top-1-to-top-$K$ score-gap gate lets the index **abstain (`0` tools returned)** on no-tool intents—verified by an automated benchmark suite (`tool_search_bench_test.go` over a labeled `intents.jsonl` corpus measuring `top-1`, `top-3`, `recall@20`, and false-positive rate on tool-less queries).
+3. **Score-Gap & Minimum-Confidence Abstention:** Most importantly, a naive top-`K` vector search always returns `K` tools even when the user asks a conversational or pure-reasoning question that needs **zero** external tools. Adding a minimum cosine/BM25 confidence floor and a top-1-to-top-`K` score-gap gate lets the index **abstain (`0` tools returned)** on no-tool intents—verified by an automated benchmark suite (`tool_search_bench_test.go` over a labeled `intents.jsonl` corpus measuring `top-1`, `top-3`, `recall@20`, and false-positive rate on tool-less queries).
 
 ---
 

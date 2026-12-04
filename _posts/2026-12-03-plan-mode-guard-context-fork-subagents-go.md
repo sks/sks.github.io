@@ -35,7 +35,7 @@ Building directly on our Go foundations in [`trpc-agent-go`](https://github.com/
 - **Gate Turn-1 fan-out behind a lightweight probe and context headroom.** Block multi-subagent fan-out on Turn 1 when zero workspace discovery has occurred, and wire live context utilization (`< 30%` stay inline vs. `> 60%` nudge subagent/CCR offload) into routing hints.
 - **Ship two distinct subagent context modes: `ContextIsolated` and `ContextFork`.** Strip `AGENTS.md` and heavy MCP schemas on cold `explore` spawns (`ContextIsolated`), and keep `[Tools ‖ SystemPrompt ‖ History[:N-1]]` **byte-for-byte identical** on history-aware `fork` spawns (`ContextFork`) for ~90% KV-cache hits.
 - **Clamp child authority monotonically and sanitize child returns.** Enforce `child.Mode = min(parent.Mode, preset.Mode)`, strip `create_agent` at `MaxSpawnDepth`, cap inline returns with structured `ClosureCard` citations, and scan subagent text for `<system-reminder>` / role-spoofing markers.
-- **Pair `errgroup` teardown guards with a single-writer worktree invariant.** Use `context.WithoutCancel(ctx)` cleanup hooks (Go's answer to Rust `Drop` guards) so cancelled parent turns never leak orphan subagents, and auto-provision `git worktree add --detach` whenever $\ge 2$ write-capable workers run concurrently.
+- **Pair `errgroup` teardown guards with a single-writer worktree invariant.** Use `context.WithoutCancel(ctx)` cleanup hooks (Go's answer to Rust `Drop` guards) so cancelled parent turns never leak orphan subagents, and auto-provision `git worktree add --detach` whenever ≥ 2 write-capable workers run concurrently.
 {: .key-takeaways}
 
 ---
@@ -63,7 +63,7 @@ When teams implement Plan Mode with prompt text alone, three production bugs sho
 3. **The Same-Turn Propose-and-Execute Race** (explicitly guarded against in Cline's `cline.ts` and Claude Code): The LLM outputs a single assistant turn containing *both* the proposed plan (`exit_plan_mode`) *and* the first three `edit` tool calls before the human has approved anything.
 
 A production Go harness closes all three with a **two-layer state machine**:
-- **Layer A (3-Phase Prompt Protocol):** Ground discoverable repo facts via non-mutating probes first $\rightarrow$ ask structured `ask_user` questions *only* for non-discoverable product preferences $\rightarrow$ emit a **decision-complete** plan artifact leaving zero architectural forks to the implementer.
+- **Layer A (3-Phase Prompt Protocol):** Ground discoverable repo facts via non-mutating probes first → ask structured `ask_user` questions *only* for non-discoverable product preferences → emit a **decision-complete** plan artifact leaving zero architectural forks to the implementer.
 - **Layer B (`PlanModeGuard` Pre-Tool Interceptor):** Deterministic Go middleware sitting ahead of every tool invocation:
 
 ```go
@@ -213,7 +213,7 @@ Wiping the exploration scaffolding drops Act Turn 1's context footprint from `~3
 
 To cure **Failure Mode #1 (Blind Turn-1 Decomposition)** from [Part 1](/blog/why-coding-agents-stopped-multi-agent-by-default/), pair prompt guidance with two lightweight runtime checks:
 
-1. **Turn-1 Multi-Spawn Probe Gate:** If `turnIndex == 0`, zero discovery tools (`glob`, `grep`, `view`) have executed in the session, the user prompt contains no concrete repo file paths, and the model attempts to spawn $\ge 2$ parallel subagents at once, return an immediate soft tool hint instructing the lead agent to run `1–2` lightweight directory/symbol probes first so its worker briefs include real package boundaries.
+1. **Turn-1 Multi-Spawn Probe Gate:** If `turnIndex == 0`, zero discovery tools (`glob`, `grep`, `view`) have executed in the session, the user prompt contains no concrete repo file paths, and the model attempts to spawn ≥ 2 parallel subagents at once, return an immediate soft tool hint instructing the lead agent to run `1–2` lightweight directory/symbol probes first so its worker briefs include real package boundaries.
 2. **Dynamic Headroom Bias:** Feed live context-window utilization into turn tail reminders (ephemerally at the tail so the static system prompt KV cache never busts!):
    - **`utilization < 0.30`:** Bias toward **inline execution** for contiguous traces (`<= 5` calls) to avoid cold-start latency and double-handoff loss.
    - **`utilization > 0.60`:** Nudge high-output searches and test runs toward `CCR` scratch handles or an isolated/forked subagent so the root loop never hits emergency compaction mid-edit.

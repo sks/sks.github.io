@@ -163,13 +163,13 @@
 {%- endif -%}
 
 {%- assign has_math = page.math -%}
-{%- if page.content contains '$$' or page.content contains '\(' or page.content contains '\[' or page.content contains '\text{' or page.content contains '\begin{' or page.content contains '\setminus' -%}
+{%- if page.content contains '$$' or page.content contains '\(' or page.content contains '\[' or page.content contains '\text{' or page.content contains '\begin{' or page.content contains '\setminus' or page.content contains '\frac{' or page.content contains '\xrightarrow' or page.content contains '\underbrace' or page.content contains '\emptyset' or page.content contains '\approx' -%}
   {%- assign has_math = true -%}
 {%- endif -%}
 {%- if has_math -%}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.__pnRenderMath && window.__pnRenderMath()"></script>
 <script>
   (function () {
     function renderMath() {
@@ -183,6 +183,7 @@
         throwOnError: false
       });
     }
+    window.__pnRenderMath = renderMath;
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", renderMath);
     } else {

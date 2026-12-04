@@ -74,7 +74,7 @@ Every agent harness architect is trapped between two opposing physical laws of t
 
 ### Force 1: Context Pollution ("Context Rot") Pushes You *Toward* Subagents
 
-In a single-threaded ReAct loop, every `grep` miss, every 600-line file read that turned out to be a dead end, and every 180 KB `go test -v` stack dump appends permanently to the conversation transcript. Because self-attention scales quadratically ($O(n^2)$ pairwise interactions across context length $n$), precision degrades long before the hard 128K or 200K context limit is reached—a phenomenon Anthropic terms **context rot** ([*Effective Context Engineering for AI Agents*](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
+In a single-threaded ReAct loop, every `grep` miss, every 600-line file read that turned out to be a dead end, and every 180 KB `go test -v` stack dump appends permanently to the conversation transcript. Because self-attention scales quadratically (`O(n²)` pairwise interactions across context length `n`), precision degrades long before the hard 128K or 200K context limit is reached—a phenomenon Anthropic terms **context rot** ([*Effective Context Engineering for AI Agents*](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
 
 Even with [90%-discounted KV-cache reads](/blog/cache-aware-context-compaction-kv-cache-ccr/), dragging `45,000` dead tokens across twenty subsequent edit turns dilutes attention over early constraints and forces premature history compaction.
 
@@ -82,7 +82,7 @@ Even with [90%-discounted KV-cache reads](/blog/cache-aware-context-compaction-k
 
 If context rot were the only force in play, you would spawn a fresh subagent for every single question. Three hard penalties stop you:
 
-1. **The 15× Token Multiplier (and Why Coding $\neq$ Breadth-First Web Research):**
+1. **The 15× Token Multiplier (and Why Coding ≠ Breadth-First Web Research):**
    On Anthropic's BrowseComp evaluations, **three factors explained 95% of performance variance**—and **token usage alone explained 80%**, with tool-call count and model choice explaining the remaining 15% ([*Multi-Agent Research System*](https://www.anthropic.com/engineering/built-multi-agent-research-system)). While Opus 4 Lead + Sonnet 4 Subagents beat single-agent Opus 4 by **90.2%** on *breadth-first research* (e.g., independently profiling twenty S&P 500 executives), it paid **~15× chat tokens** vs. **~4×** for a single agent. Crucially, Anthropic's own engineering report warns why software engineering is different:
    > *"Most coding tasks involve fewer truly parallelizable tasks than research, and LLM agents are not yet great at coordinating and delegating to other agents in real time."*
 
@@ -110,11 +110,11 @@ When we inspected open-source repositories (`openai/codex`, `cline/cline`, `RooC
 |---|---|---|---|
 | **Claude Code** | 5-phase read-only mode; child agents forced to inherit `plan` mode; optional **Clear Context on Plan Accept** | **5 Restraint Tests**: inline bounded work (`<=` few calls); never micro-shard; *"Never delegate understanding"* | `Explore` & `Plan` omit root `CLAUDE.md` & `git status`; **`fork`** mode reuses parent KV prefix cache (~90% cheaper) |
 | **OpenAI Codex CLI (`codex-rs`)** | 3-phase conversational `plan.md`; bans 1-step plans (~40% of tasks); allows non-mutating check commands | Reserved for large multi-scope work, fresh-eyes review, or isolating verbose test logs (with child recursion off) | `fork_turns = "all"` for KV reuse; monotonic `role.rs` permission reduction; Rust `PendingSpawn` `Drop` guards |
-| **Cline** | Dual `Plan`/`Act` with `<mode_notice>` tags + runtime shell command-guard + **turn-boundary stop** before `Act` | Parallel `spawn_agent` for broad onboarding & cross-cutting traces; *"small focused tasks -> ask directly"* | Strips MCP tools from subagents; supports heterogeneous models (frontier Planner $\rightarrow$ fast Act coder) |
+| **Cline** | Dual `Plan`/`Act` with `<mode_notice>` tags + runtime shell command-guard + **turn-boundary stop** before `Act` | Parallel `spawn_agent` for broad onboarding & cross-cutting traces; *"small focused tasks -> ask directly"* | Strips MCP tools from subagents; supports heterogeneous models (frontier Planner → fast Act coder) |
 | **Roo Code** | `Architect` mode uses regex tool filter: `edit` restricted strictly to `\.md$` files! | `Orchestrator` mode sets **`groups: []`** (zero direct read/write tools; delegates via "Boomerang" `new_task`) | Guarantees top-level orchestrator never sees raw files—but high cold-start tax limits it to large projects |
-| **Cursor** | Researches $\rightarrow$ clarifies $\rightarrow$ writes editable `.cursor/plans/*.md`; *"revert git & refine plan over arguing"* | Prefers **filesystem external memory** over helper agents; parallel writes run as **ensembles in Git worktrees + Judge** | Syncing MCP schemas & long shell outputs to scratch files cut production agent tokens by **46.9%** |
+| **Cursor** | Researches → clarifies → writes editable `.cursor/plans/*.md`; *"revert git & refine plan over arguing"* | Prefers **filesystem external memory** over helper agents; parallel writes run as **ensembles in Git worktrees + Judge** | Syncing MCP schemas & long shell outputs to scratch files cut production agent tokens by **46.9%** |
 | **OpenHands V1 SDK** | Cache-friendly static 3-phase `PlanningSection` writing to `.agents_tmp/PLAN.md` | **Deprecated peer `DelegateAction`** (v1.60); replaced with bounded `TaskAction` + read-only `code-explorer` | `code-explorer` runs parallel read-only terminal probes and returns concise `file:line` summaries |
-| **`mini-swe-agent`** | None — pure linear `Reason -> Bash` loop | **Zero subagents** (~100 lines of Python, stateless `subprocess.run`) | Capped per-step command output in a single linear trace $\rightarrow$ **>74% SWE-bench Verified** |
+| **`mini-swe-agent`** | None — pure linear `Reason -> Bash` loop | **Zero subagents** (~100 lines of Python, stateless `subprocess.run`) | Capped per-step command output in a single linear trace → **>74% SWE-bench Verified** |
 | **LangGraph `deepagents`** | Middleware `write_todos` + structured planning prompt | *"Search via subagent only when **not confident** you will find the match in the first few tries"* | Supports `isolated` AND byte-identical `fork` (preserving `SystemMessage` cache + stripping `todos` reducer collisions) |
 
 Four cross-cutting design lessons jump right off that table:
@@ -133,7 +133,7 @@ That design guarantees a spotless root context window, **at the price of a bruta
 
 ### Lesson C: Claude Code's Five Restraint Rules & "Lookups vs. Investigations"
 Claude Code's subagent guidance distills hard-won production scars into five rules every harness should tattoo onto its orchestrator prompt:
-1. **Inline small bounded work:** Never spawn a subagent for a few file reads, one search, or a contiguous trace you can finish in $\le 5$ tool calls.
+1. **Inline small bounded work:** Never spawn a subagent for a few file reads, one search, or a contiguous trace you can finish in ≤ 5 tool calls.
 2. **No micro-sharding:** Parallel subagents are for sizeable, orthogonal modules—never fan out four subagents on a small ticket.
 3. **No redundant verification spawns:** Don't spawn a reviewer subagent for a check (`go test`, `git diff`) you can run directly in one call.
 4. **Commit to delegation (*Don't peek*):** Once a background subagent is running, never `Read` or `tail` its raw output log mid-flight (which sucks raw noise into the parent context anyway) and never duplicate its `grep` calls while waiting.
@@ -149,7 +149,7 @@ When Cursor moved MCP tool schemas and oversized terminal outputs out of static 
 
 ## 3. Empirical Taxonomy: The 6 Subagent Failure Modes in Coding Harnesses
 
-UC Berkeley's **MAST** study (*Why Do Multi-Agent LLM Systems Fail?*, [arXiv:2503.13657](https://arxiv.org/abs/2503.13657)) analyzed **1,600+ execution traces** across seven multi-agent frameworks ($\kappa = 0.88$ inter-annotator agreement) and cataloged **14 distinct failure modes** across system design flaws, inter-agent misalignment, and verification/termination breakdowns.
+UC Berkeley's **MAST** study (*Why Do Multi-Agent LLM Systems Fail?*, [arXiv:2503.13657](https://arxiv.org/abs/2503.13657)) analyzed **1,600+ execution traces** across seven multi-agent frameworks (`κ = 0.88` inter-annotator agreement) and cataloged **14 distinct failure modes** across system design flaws, inter-agent misalignment, and verification/termination breakdowns.
 
 Mapping MAST's findings onto production coding harnesses reveals the **six recurring subagent anti-patterns**—and the exact engineering mechanism that kills each one:
 
@@ -158,8 +158,8 @@ Mapping MAST's findings onto production coding harnesses reveals the **six recur
 | **1** | **Blind Turn-1 Decomposition** | Root spawns 4 subagents on Turn 1 before knowing repo language, directory layout, or real symbol names. Briefs are vague; workers search the wrong dirs. | **Lightweight Direct Probe Gate**: Root runs `1–3` inline `glob`/`grep` calls first (*"if you cannot write a clear brief, you do not understand the task well enough"*). |
 | **2** | **Overlapping Sweeps & Parent "Peeking"** | Two workers `grep` the same packages (Anthropic's chip-shortage bug), OR an impatient parent `cat`s the background child's raw log mid-run. | Non-overlapping directory scopes per worker (`internal/auth/` vs `internal/billing/`) + strict **"Don't peek / Don't duplicate"** prompt & tool guardrails. |
 | **3** | **"Flappy Bird" Write Collisions** | Parallel write workers invent incompatible struct signatures or overwrite each other's uncommitted working tree (`gofmt`, `go.mod`). | **Read-Parallel, Write-Serial (or Worktree-Isolated)**: Lead writes one decision-complete spec; parallel writers must mount isolated `git worktree` checkouts. |
-| **4** | **Double-Handoff Telephone & Sycophancy** | Parent summarizes context $\rightarrow$ child summarizes code; framing a hypothesis (*"is X broken?"*) biases the stateless child into confirming X. | Pass **neutral questions + raw error receipts**, never unverified conclusions; use KV-cached **`fork`** when full prior trace matters; return `file:line` citations. |
-| **5** | **15× Cold-Start & Straggler Tax** | Spawning $K$ subagents pays $K \times (\text{AGENTS.md} + 45\text{ MCP tools})$ cold prefill and blocks wall time on the slowest straggler worker. | Strip `AGENTS.md` and unused MCP schemas on `explore` (`ContextIsolated`); share byte-identical prefix cache on `fork` (`ContextFork`); cap `MaxTurns` at `15–20`. |
+| **4** | **Double-Handoff Telephone & Sycophancy** | Parent summarizes context → child summarizes code; framing a hypothesis (*"is X broken?"*) biases the stateless child into confirming X. | Pass **neutral questions + raw error receipts**, never unverified conclusions; use KV-cached **`fork`** when full prior trace matters; return `file:line` citations. |
+| **5** | **15× Cold-Start & Straggler Tax** | Spawning `K` subagents pays `K × (AGENTS.md + 45 MCP tools)` cold prefill and blocks wall time on the slowest straggler worker. | Strip `AGENTS.md` and unused MCP schemas on `explore` (`ContextIsolated`); share byte-identical prefix cache on `fork` (`ContextFork`); cap `MaxTurns` at `15–20`. |
 | **6** | **Hallucinated / Scratch Completion** | Worker claims *"Implemented feature and all tests pass"* when edits landed in `/tmp` or a subset test skipped compilation ([see `#89`](/blog/vscode-agent-harness-protocol-go-subagents/)). | **"Trust but verify"** deterministic exit gates: inspect actual `git diff --stat` and exit codes before closing SQLite `todos` ([Is the Task Actually Done?](/blog/is-the-task-actually-done/)). |
 
 ---
@@ -195,7 +195,7 @@ Embed this exact four-way boundary into both your root orchestrator prompt and y
 | Dimension | Handle Inline (`grep`/`glob`/`view`) | Filesystem / CCR Offload (`⟦ccr:...⟧`) | Spawn `explore` (`ContextIsolated`) | Spawn `fork` (`ContextFork`) | Spawn `worker` (`worktree: true`) |
 |---|---|---|---|---|---|
 | **Expected Tool Calls** | **1–5 calls** | **1–3 queries** over a spilled artifact | **6–20 calls** per module | **5–15 calls** needing prior chat context | **10–30 calls** executing an explicit spec |
-| **Task Topology** | Contiguous causal trace (`Handler → Service → Repo`) | Single verbose command or large JSON/log payload | **$\ge 2$ orthogonal** unfamiliar subsystems | Side-quest audit (*"verify ship-readiness"*, *"triage suite"*) | Independent module with **disjoint write set** |
+| **Task Topology** | Contiguous causal trace (`Handler → Service → Repo`) | Single verbose command or large JSON/log payload | **≥ 2 orthogonal** unfamiliar subsystems | Side-quest audit (*"verify ship-readiness"*, *"triage suite"*) | Independent module with **disjoint write set** |
 | **Disposable Token Load** | `< 4,000` tokens you *want* in working memory for edits | `16 KB – 5 MB` raw tool output | `> 10,000` tokens of search misses & dead-end files | High raw output tied to active design thread | Full edit / compile / test retry loops |
 | **Startup Context Cost** | `0` (already in root) | `0` (in-process LRU / disk file) | **Ultra-lean** (omits `AGENTS.md` & MCP schemas) | **~90% KV-cached** (byte-identical parent prefix) | Scoped worktree + explicit `file:line` brief |
 

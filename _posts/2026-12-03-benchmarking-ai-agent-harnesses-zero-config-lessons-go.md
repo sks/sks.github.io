@@ -5,7 +5,6 @@ date: 2026-12-03 14:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 96
 mermaid: true
-math: true
 description: "When you benchmark your own AI agent with a hand-tuned config file, you hide your worst bugs. Here are the 11 real bugs, bottlenecks, and Goose token-efficiency lessons we found by benchmarking our Go harness out-of-the-box against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent—and how fixing them made Plan Mode 7.3x faster (58.45s), ACP Mode 2.15x faster (53.86s), and Simple Mode #1 overall (42.30s) with up to 92.8% prompt cache hit rate."
 image: /assets/images/diagrams/go-agents/zero-config-harness-benchmark-before-after.svg
 tags: [ai-agents, go, benchmarking, context-engineering, prompt-caching, performance, open-source, trpc-agent-go]
@@ -33,7 +32,7 @@ Then a new user downloads your binary, sets `OPENAI_API_KEY`, `OPENAI_BASE_URL`,
 
 We decided to test our Go agent harness (and our underlying [`trpc-agent-go`](https://github.com/trpc-group/trpc-agent-go) framework fork) under that exact rule: **zero config file allowed, same base model (`glm-5.3-flash`), same 7 engineering tasks, measured at the raw HTTP wire**.
 
-What we found was humbling—and fixing the root causes made our **Plan Mode 7.3× faster** (`427.3s` $\rightarrow$ `58.45s`), **ACP Mode 2.15× faster** (`115.9s` $\rightarrow$ `53.86s`, 3.3× fewer tokens), and **Simple Mode #1 fastest overall** (`42.30s` across all 7 tasks—beating Goose's `58.65s`), while raising Plan Mode's prompt cache hit rate from **14.8% to 92.8%** (`20,456` net uncached prompt tokens vs. Goose's `17,976`) and cutting memory usage from **1,080 MB to 74–110 MB**.
+What we found was humbling—and fixing the root causes made our **Plan Mode 7.3× faster** (`427.3s` → `58.45s`), **ACP Mode 2.15× faster** (`115.9s` → `53.86s`, 3.3× fewer tokens), and **Simple Mode #1 fastest overall** (`42.30s` across all 7 tasks—beating Goose's `58.65s`), while raising Plan Mode's prompt cache hit rate from **14.8% to 92.8%** (`20,456` net uncached prompt tokens vs. Goose's `17,976`) and cutting memory usage from **1,080 MB to 74–110 MB**.
 
 Here is the complete, unfiltered story of **what went wrong, why it happened, what we learned from Goose's wire payloads, how we fixed it in Go with clean Domain-Driven boundaries, and what any open-source agent builder can steal from our mistakes**.
 
@@ -94,7 +93,7 @@ When we looked at our first wire-proxy logs, our Go harness had five embarrassin
 
 ### Bug 3: 186 Failed `/v1/embeddings` Calls on Startup
 - **What happened:** Before the first chat message was even sent, the wire proxy recorded **186 failed HTTP 404 requests** to `POST /v1/embeddings`.
-- **Why:** Config loading saw `OPENAI_API_KEY` in the environment and automatically switched the in-memory tool index embedder from `"dummy"` to `"openai"` (`text-embedding-3-small`). When `OPENAI_BASE_URL` pointed to an OpenAI-compatible chat gateway that doesn't host OpenAI's embedding model, indexing 62 tools fired $62 \times 3\text{ retries} = 186$ failed HTTP calls on every startup!
+- **Why:** Config loading saw `OPENAI_API_KEY` in the environment and automatically switched the in-memory tool index embedder from `"dummy"` to `"openai"` (`text-embedding-3-small`). When `OPENAI_BASE_URL` pointed to an OpenAI-compatible chat gateway that doesn't host OpenAI's embedding model, indexing 62 tools fired `62 × 3 retries = 186` failed HTTP calls on every startup!
 - **The Fix:** When no persistent vector store (`persistence_dir` or `qdrant.host`) is configured, the harness stays on fast local in-memory indexing instead of making network embedding calls during ephemeral CLI runs.
 
 ### Bug 4: Over-Aggressive PII Redaction Corrupted Normal English Prompts
@@ -199,10 +198,10 @@ That approach has two fatal flaws:
 - **The Fix (Corpus-Grounded Fielded BM25F Anchor Matching + Signed Feature-Hashing):**
   In information retrieval and modern harnesses (Claude Code `ToolSearch`, OpenHuman `tool_search`, Goose `RouterToolSelector`), **the registered tool catalog itself is the domain lexicon**:
   1. We deleted `conversationalOnlyTokens` and `conversationalPhrases` completely.
-  2. We added `corpusAnchorMatcher`, which strips only **closed-class English grammatical function words** (`englishStopWords`: articles, pronouns, prepositions, conjunctions, auxiliary verbs, and greetings like `"hello"`/`"thanks"`), applies lightweight morphological stem normalization (`-ies` $\rightarrow$ `-y`, `-es`/`-s`, `-ing`), and checks whether the query's content words anchor against the registered tool catalog:
-     - **Tier 1 (Tool Name Anchor):** $\ge 1$ content token matches a token/stem in the tool's identifier (`Name`).
-     - **Tier 2 (Multi-Term Description Anchor):** $\ge 2$ distinct content tokens match domain tokens in the tool's `Description` (or $\ge 1$ for a single-word query).
-  3. We also fixed `dummyEmbedder` (`pkg/memory/vector/dummy.go`): previously it generated random floats in **$[0, 1)$ (all positive)**, which mathematically gives any two independent random vectors an expected cosine similarity of **$0.75$**! Switching to **zero-mean signed feature hashing in $[-1, 1)$** (words + character 3-grams + signed FNV projection) makes unrelated queries have cosine similarity $\approx 0.0$ while related queries rank deterministically by lexical overlap.
+  2. We added `corpusAnchorMatcher`, which strips only **closed-class English grammatical function words** (`englishStopWords`: articles, pronouns, prepositions, conjunctions, auxiliary verbs, and greetings like `"hello"`/`"thanks"`), applies lightweight morphological stem normalization (`-ies` → `-y`, `-es`/`-s`, `-ing`), and checks whether the query's content words anchor against the registered tool catalog:
+     - **Tier 1 (Tool Name Anchor):** ≥ 1 content token matches a token/stem in the tool's identifier (`Name`).
+     - **Tier 2 (Multi-Term Description Anchor):** ≥ 2 distinct content tokens match domain tokens in the tool's `Description` (or ≥ 1 for a single-word query).
+  3. We also fixed `dummyEmbedder` (`pkg/memory/vector/dummy.go`): previously it generated random floats in **`[0, 1)` (all positive)**, which mathematically gives any two independent random vectors an expected cosine similarity of **0.75**! Switching to **zero-mean signed feature hashing in `[-1, 1)`** (words + character 3-grams + signed FNV projection) makes unrelated queries have cosine similarity `≈ 0.0` while related queries rank deterministically by lexical overlap.
 
 ### Culprit 5: Unattended CLI 30-Minute HITL Deadlock on `t7-multi-file-refactor`
 Why did `genie-plan` time out at `180.16s` on `t7-multi-file-refactor` in our first run?

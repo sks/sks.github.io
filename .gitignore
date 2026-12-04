@@ -9,6 +9,7 @@ vendor/
 # ── Maintainer-only (keep local + backup/blog — never commit to origin/main) ──
 scripts/*
 !scripts/cfp-radar.py
+!scripts/check-math-notations.py
 .local/
 _staging/
 AGENTS.md

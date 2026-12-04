@@ -159,7 +159,7 @@ $$\texttt{running (Turn 0)} \;\xrightarrow{\text{turn completes}}\; \texttt{idle
 1. **Retained Child Sessions (`[]SubAgentTurnRecord`):** When a subagent finishes its turn, it transitions to `idle` rather than `completed`, retaining its `sessionID`, `session.Service`, and per-turn transcript slices, and emits an automatic completion notification to the parent.
 2. **Incremental Reads (`read_agent`):** The parent calls `read_agent(agent_id="auth-explorer", since_turn=1, wait=true)`. Using `since_turn` returns only the new turn's response without re-dumping Turn 0 into the parent's context window.
 3. **Targeted or Scoped Follow-Ups (`write_agent`):**
-   - If the target subagent is `idle`, `write_agent` wakes it and starts Turn $N+1$ with its full prior file-read history still warm in the LLM's KV cache.
+   - If the target subagent is `idle`, `write_agent` wakes it and starts Turn `N+1` with its full prior file-read history still warm in the LLM's KV cache.
    - If the target subagent is currently `running`, `write_agent` steers its active loop at the next safe tool boundary via `EnqueueUserMessage` ([mid-run steering](/blog/steer-ai-agents-mid-run/)).
    - Supporting `agent_id` (single), `agent_ids` (explicit batch), and `scope: "siblings" | "children"` allows broadcast coordination across a subagent tree.
 
@@ -199,7 +199,7 @@ WHERE t.status = 'pending'
 
 To round out the harness, close two daily ergonomics paper cuts:
 
-1. **Shell Commands That Don't Hang the Turn:** A single blocking `run_shell` tool forces an awful choice on long builds or dev servers: either set a short timeout and kill valid builds, or block the agent for 10 minutes with zero output. An upgraded `bash` session manager tracks every process by `shellId` (streamed live to `ahp-terminal:/<shellId>` in VS Code), supports `initial_wait` (wait synchronously for $N$ seconds; if still running, automatically move to the background and notify on completion), `mode: "async"`, and `detach: true` for long-lived preview servers—paired with `read_bash`, `stop_bash`, and `list_bash`.
+1. **Shell Commands That Don't Hang the Turn:** A single blocking `run_shell` tool forces an awful choice on long builds or dev servers: either set a short timeout and kill valid builds, or block the agent for 10 minutes with zero output. An upgraded `bash` session manager tracks every process by `shellId` (streamed live to `ahp-terminal:/<shellId>` in VS Code), supports `initial_wait` (wait synchronously for `N` seconds; if still running, automatically move to the background and notify on completion), `mode: "async"`, and `detach: true` for long-lived preview servers—paired with `read_bash`, `stop_bash`, and `list_bash`.
 2. **Verified `task_complete` Gate:** As argued in [Is the Task Actually Done?](/blog/is-the-task-actually-done/), an agent should not be allowed to end its turn simply by printing *"I have completed the changes."* Calling `task_complete` runs a deterministic check against the session state: it rejects completion if any current-request row in SQLite `todos` is still `pending` or `in_progress`, if a background subagent is still `running`, or if a required verification gate has not recorded a passing receipt.
 
 ---

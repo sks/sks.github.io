@@ -24,9 +24,9 @@ faqs:
 
 When you switch a self-managed ClickHouse cluster from stock `ReplicatedMergeTree` on S3 to **Content-Addressed Storage (`CAS`)**, you trade away your implicit safety net.
 
-In a non-CAS cluster, `writer-0`, `writer-1`, and `reader-0` each write their own isolated copy of every cold data part under `{replica}/` in S3—and you can leave **S3 Bucket Versioning** enabled on the bucket. Storing $R$ copies is horribly expensive at **30–100 TB/day** ([costing $44,941/month extra at 10 replicas](/blog/clickhouse-100tb-day-cas-nvme-spot-data-flow/)), which is why we adopted CAS to collapse cold storage to **`1.00×`**.
+In a non-CAS cluster, `writer-0`, `writer-1`, and `reader-0` each write their own isolated copy of every cold data part under `{replica}/` in S3—and you can leave **S3 Bucket Versioning** enabled on the bucket. Storing `R` copies is horribly expensive at **30–100 TB/day** ([costing $44,941/month extra at 10 replicas](/blog/clickhouse-100tb-day-cas-nvme-spot-data-flow/)), which is why we adopted CAS to collapse cold storage to **`1.00×`**.
 
-But as we highlighted in [What Breaks with ClickHouse CAS](/blog/clickhouse-cas-failure-modes/), collapsing $R$ copies into a single `1×` content-addressed pool creates a **single blast-radius domain**:
+But as we highlighted in [What Breaks with ClickHouse CAS](/blog/clickhouse-cas-failure-modes/), collapsing `R` copies into a single `1×` content-addressed pool creates a **single blast-radius domain**:
 1. CAS requires **S3 Bucket Versioning to be Disabled** (or `Suspended` with delete-marker purging, as we fixed in [our C++ `antalya-26.8` patch](/blog/clickhouse-cas-cpp-internals-12h-30tb-soak/)).
 2. Every writer and reader points to the exact same `XXH3-128` content-hashed blobs in S3.
 3. If an engineer runs an unintended `DROP TABLE`, or an experimental CAS garbage-collection fold deletes a live manifest, S3's 11-nines hardware durability will not save you. All 15 replicas lose the data at the exact same millisecond.

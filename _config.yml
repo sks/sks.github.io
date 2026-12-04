@@ -69,6 +69,7 @@ exclude:
   - talks/conf42-observability-2026/
   - samples/
   - terraform/
+  - scripts/check-math-notations.py
 markdown: kramdown
 highlighter: rouge
 permalink: /blog/:title/

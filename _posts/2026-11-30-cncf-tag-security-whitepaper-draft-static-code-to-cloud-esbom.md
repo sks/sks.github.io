@@ -387,7 +387,7 @@ sequenceDiagram
 | **`CNSC-ESBOM-02.1`** | `verify-lens-sha256` | **`Passed`** when built-in catalog rules are used or `lens_file_sha256` is a valid 64-char hex digest; **`Failed`** if `custom_lens_count > 0` without a valid SHA-256 pin. | `lens_file_sha256`, `custom_lens_count` |
 | **`CNSC-ESBOM-03.1`** | `verify-gate-0-regression` | **`Passed`** when deterministic Gate 0 fixture verification reports `regressed_count == 0`. | `regressed_count: 0` |
 | **`CNSC-ESBOM-04.1`** | `verify-strict-role-derivation` | **`Passed`** when `AllowInferred == false` (strict catalog mode); **`Failed`** if `--allow-inferred` was enabled. | `allow_inferred`, `catalog_mapped_count`, `sdk_inferred_count` |
-| **`CNSC-ESBOM-05.1`** | `reconcile-three-planes` | **`Passed`** when $\text{Plane B} \setminus \text{Plane A} = \emptyset$ and $\text{Plane C} \setminus \text{Plane A} = \emptyset$; **`NeedsReview`** if over-privileged IAM drift or unmapped runtime calls are detected. | `plane_a_actions`, `plane_b_actions`, `plane_c_actions`, `over_privileged_B_minus_A`, `dormant_failover_A_minus_C`, `unmapped_runtime_C_minus_A` |
+| **`CNSC-ESBOM-05.1`** | `reconcile-three-planes` | **`Passed`** when $$\text{Plane B} \setminus \text{Plane A} = \emptyset$$ and $$\text{Plane C} \setminus \text{Plane A} = \emptyset$$; **`NeedsReview`** if over-privileged IAM drift or unmapped runtime calls are detected. | `plane_a_actions`, `plane_b_actions`, `plane_c_actions`, `over_privileged_B_minus_A`, `dormant_failover_A_minus_C`, `unmapped_runtime_C_minus_A` |
 
 ---
 

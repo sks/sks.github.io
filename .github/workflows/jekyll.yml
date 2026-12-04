@@ -28,6 +28,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Check math notations in source and built HTML
+        run: python3 scripts/check-math-notations.py --site-dir ./_site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
 

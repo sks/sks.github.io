@@ -5,6 +5,7 @@ date: 2026-12-02 14:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 51
 mermaid: true
+math: true
 description: "Part 3 of the Lifecycle of Data in ClickHouse CAS: how mutations, ALTER repoints, DETACH/ATTACH, and part drops work as manifest and ref-log transitions, how the 18-phase CAS Garbage Collector (CasGc) folds refs -> manifests -> blobs, why suppressing gc/hb between idle rounds triggers multi-node follower lease steals, and the exact S3 request and dollar math behind MountTerminalCache and RoundFoldSealCache."
 image: /assets/images/diagrams/clickhouse/s3queue-ndjson-to-cas-reader-flow.svg
 tags: [clickhouse, cas, antalya, cpp, garbage-collection, s3, finops, architecture, mergetree]
@@ -34,7 +35,7 @@ Now, in **Part 3**, we follow the data part through the **second half of its lif
 - **Mutations, `ALTER`s, `DETACH`es, and part drops never copy or unlink blobs.** A mutation or `ALTER` writes a new `.zst` manifest adopting unchanged columns by tokenless evidence (`0` `HEAD`s, `0` `GET`s) and repoints the ref; dropping an outdated part after a merge is a single `-1` ref-log record.
 - **`CasGc` is an 18-phase in-degree reducer over `refs → manifests → blobs`.** No blob is ever deleted in one round: a blob reaching in-degree `0` becomes a `Candidate`, gets a `blob-intents/<algo>/<hex>/<dialect>/<etag>` warning object on a subsequent round, and is deleted only on a later round via exact-incarnation conditional delete.
 - **Multi-node GC lease liveness relies on `gc/hb` pulsing during the sleep gap between rounds.** Because `P_leader = interval + T_leader > P_follower = interval + T_follower`, two follower ticks periodically fall inside one leader sleep window (`!round_in_flight`); keeping `heartbeatLoop()` active prevents false lease handovers.
-- **Settled idle GC costs only `~$2.37/month` per pool on S3—and `MountTerminalCache` + `RoundFoldSealCache` (`Altinity/ClickHouse#2996`) cut the remaining redundant `GET`s.** Caching `gc_fenced` / clean-release mount ETags prevents $O(M_{\text{historical\_mounts}})$ `GET` growth, while caching the adopted `fold_seal` per round drops `fold_seal` `GET`s from `2 → 1` on `DEFER` and `5 → 1` on `FOLD`.
+- **Settled idle GC costs only `~$2.37/month` per pool on S3—and `MountTerminalCache` + `RoundFoldSealCache` (`Altinity/ClickHouse#2996`) cut the remaining redundant `GET`s.** Caching `gc_fenced` / clean-release mount ETags prevents $$O(M_{\text{historical\_mounts}})$$ `GET` growth, while caching the adopted `fold_seal` per round drops `fold_seal` `GET`s from `2 → 1` on `DEFER` and `5 → 1` on `FOLD`.
 {: .key-takeaways}
 
 ---
@@ -64,7 +65,7 @@ flowchart LR
 
 | `MergeTree` Operation | What Classical Disks Do | What Altinity CAS (`metadata_type = cas`) Does | S3 Data Bytes Moved |
 |---|---|---|---|
-| **Mutation (`ALTER TABLE ... UPDATE col = ...`)** | Hardlinks local files or issues S3 `CopyObject` for every unchanged column file. | Calls `createHardLink` per unchanged file $\rightarrow$ records a **tokenless evidence dependency** (`TrustedManifest`) with **0 `HEAD` and 0 `GET` requests**. Uploads only the mutated column's `.bin` blob, writes a new `.zst` manifest, and repoints the ref. | **0 bytes** for all unchanged columns |
+| **Mutation (`ALTER TABLE ... UPDATE col = ...`)** | Hardlinks local files or issues S3 `CopyObject` for every unchanged column file. | Calls `createHardLink` per unchanged file → records a **tokenless evidence dependency** (`TrustedManifest`) with **0 `HEAD` and 0 `GET` requests**. Uploads only the mutated column's `.bin` blob, writes a new `.zst` manifest, and repoints the ref. | **0 bytes** for all unchanged columns |
 | **Metadata Rewrite (`ALTER MODIFY COLUMN` comment/codec)** | Rewrites metadata files and copies/renames part directory. | **The Repoint**: writes a new `.zst` manifest with updated inline metadata bytes pointing to the exact same `BlobRef`s and appends 1 ref-log repoint record. | **0 bytes** |
 | **Part Rename (`tmp_insert_... → 202612_1_1_0`) or `DETACH`** | Renames directory or copies + deletes every object under the prefix. | Inside one transaction: pure in-memory overlay re-key. Across committed refs in the same table namespace: 1 ref-log `Move` record (`moveRefExact`). | **0 bytes** |
 | **Outdated Part Removal (after background merge)** | Renames directory to `delete_tmp_<part>` and unlinks 20–50 files one by one. | Appends **1 atomic `-1` ref-log record** dropping the part's ref. `CasGc` asynchronously reclaims the manifest and blobs once no replica references them. | **0 bytes** (1 ref-log write) |
@@ -75,7 +76,7 @@ flowchart LR
 
 Because `writer-0..N` and `reader-0..M` all point to the same content-addressed `blobs/<algo>/<hex[0:2]>/<hex>` objects—and dropping a part after a merge only appends a `-1` record to that replica's own ref-log—**who actually deletes dead manifests and dead blobs from S3?**
 
-Every `cas_gc_interval_sec` (default `60` seconds, or `300` seconds on large production pools), each mounted server's `CasGcScheduler` wakes up and contends for the pool's single **GC Leader Lease (`gc/state`)**. Only **1 replica** leads the pool's GC round; the other $R - 1$ replicas act as followers, verify the leader is alive (`3 GET`s), and immediately return `NotALeader`.
+Every `cas_gc_interval_sec` (default `60` seconds, or `300` seconds on large production pools), each mounted server's `CasGcScheduler` wakes up and contends for the pool's single **GC Leader Lease (`gc/state`)**. Only **1 replica** leads the pool's GC round; the other `R - 1` replicas act as followers, verify the leader is alive (`3 GET`s), and immediately return `NotALeader`.
 
 ### Full CAS GC Scheduler, Lease & 18-Phase Round Blueprint
 
@@ -166,19 +167,19 @@ Every `cas_gc_interval_sec` (default `60` seconds, or `300` seconds on large pro
 
 Why can `CasGc` never accidentally delete a blob that a concurrent Writer is about to reuse? Because `CasGc` **never** deletes a blob in the same round its reference count drops to `0`:
 
-1. **Fold Round $R$ (In-Degree Drops to `0` $\rightarrow$ `Candidate`)**:
+1. **Fold Round `R` (In-Degree Drops to `0` → `Candidate`)**:
    - All replicas have dropped their refs to old merged part `202612_1_1_0`.
    - In Phase 10 (`fold_reduce`), the shard reducer merges the `-1` deltas and sees that blob `a1b2...`'s net in-degree has reached `0`.
-   - Instead of deleting `blobs/xxh3/a1/a1b2...`, Round $R$ records `a1b2...` as a **`Candidate`** (`condemn_round = R`) in the shard's `blob_target` run and summarizes `oldest_nonpending_condemn_round = R` in the new `fold_seal`.
-2. **Fold Round $R + 1$ (`rowDecisionDue` Forces Fold $\rightarrow$ Publish Deletion Intent $\rightarrow$ `Pending`)**:
-   - On the very next round ($R + 1$), `rowDecisionDue()` reads `fold_seal.condemned_summary`, sees `oldest_nonpending_condemn_round < R + 1`, and **refuses to defer** (`row_decision_due = true`).
+   - Instead of deleting `blobs/xxh3/a1/a1b2...`, Round `R` records `a1b2...` as a **`Candidate`** (`condemn_round = R`) in the shard's `blob_target` run and summarizes `oldest_nonpending_condemn_round = R` in the new `fold_seal`.
+2. **Fold Round `R + 1` (`rowDecisionDue` Forces Fold → Publish Deletion Intent → `Pending`)**:
+   - On the very next round (`R + 1`), `rowDecisionDue()` reads `fold_seal.condemned_summary`, sees `oldest_nonpending_condemn_round < R + 1`, and **refuses to defer** (`row_decision_due = true`).
    - Phase 12 (`pending_deletes`) sends a `HEAD` on `blobs/xxh3/a1/a1b2...` to observe its exact ETag token `T1`, and writes a **Deletion Intent** object:
      `s3://cas-pool/blob-intents/xxh3/a1/a1b2.../etag/T1`
    - As we saw in [Part 2](/blog/clickhouse-cas-part-write-relink-source-code-lifecycle/), any concurrent Writer running `PartWriteTxn::putBlob` checks `GET blob-intents/.../etag/T1` after `HEAD`. Once this intent object exists, no Writer will adopt incarnation `T1`—a Writer with the same bytes will re-upload a fresh incarnation `T2`!
-   - Round $R + 1$ commits `a1b2...` (token `T1`) as **`Pending`** (`pending_total > 0`).
-3. **Fold Round $R + 2$ (`Pending` $\rightarrow$ Exact-Token Delete)**:
-   - Because `pending_total > 0`, `rowDecisionDue()` forces Round $R + 2$ to fold immediately.
-   - If no new `+1` ref edge rescued `a1b2...` during Round $R + 1$, Phase 12 deletes `blobs/xxh3/a1/a1b2...` (verifying token `T1` via `HEAD` before deleting!) and then cleans up the `blob-intents/` warning object.
+   - Round `R + 1` commits `a1b2...` (token `T1`) as **`Pending`** (`pending_total > 0`).
+3. **Fold Round `R + 2` (`Pending` → Exact-Token Delete)**:
+   - Because `pending_total > 0`, `rowDecisionDue()` forces Round `R + 2` to fold immediately.
+   - If no new `+1` ref edge rescued `a1b2...` during Round `R + 1`, Phase 12 deletes `blobs/xxh3/a1/a1b2...` (verifying token `T1` via `HEAD` before deleting!) and then cleans up the `blob-intents/` warning object.
 
 ---
 
@@ -194,12 +195,12 @@ In `CasGcScheduler.cpp`, two background threads run on the GC Leader:
 
 In PR `#2920`, we initially thought: *"When the leader is sleeping between healthy idle rounds (`!round_in_flight`), why pulse `gc/hb` every 15 seconds? Doesn't `acquireOrRenewLease()` bump `gc/state.lease.seq` every 60 seconds anyway?"*
 
-Here is why that breaks on any cluster with $\ge 2$ nodes:
+Here is why that breaks on any cluster with ≥ 2 nodes:
 - Because `wait_for(interval)` sleeps for a full `interval` (`60.0s`) **after** each round completes:
-  - **Leader cycle period**: $P_{\text{leader}} = 60.0\text{ s} + T_{\text{leader}}$ (where $T_{\text{leader}} \approx 0.4\text{–}0.8\text{ s}$ for 15 S3 requests).
-  - **Follower cycle period**: $P_{\text{follower}} = 60.0\text{ s} + T_{\text{follower}}$ (where $T_{\text{follower}} \approx 0.1\text{ s}$ for 3 `GET`s).
-- Because $P_{\text{follower}} < P_{\text{leader}}$, the follower's tick drifts $\approx 0.3\text{–}0.7\text{ s}$ earlier relative to the leader's tick on every round!
-- Every $\approx \frac{60\text{ s}}{0.3\text{ s}} \approx 200$ rounds (~3.3 hours), **two consecutive follower ticks (`Tick k` and `Tick k+1`) land strictly inside the leader's 60.0-second sleep window between `Leader Round m` and `Leader Round m+1`**:
+  - **Leader cycle period**: $$P_{\text{leader}} = 60.0\text{ s} + T_{\text{leader}}$$ (where $$T_{\text{leader}} \approx 0.4\text{–}0.8\text{ s}$$ for 15 S3 requests).
+  - **Follower cycle period**: $$P_{\text{follower}} = 60.0\text{ s} + T_{\text{follower}}$$ (where $$T_{\text{follower}} \approx 0.1\text{ s}$$ for 3 `GET`s).
+- Because $$P_{\text{follower}} < P_{\text{leader}}$$, the follower's tick drifts `≈ 0.3–0.7 s` earlier relative to the leader's tick on every round!
+- Every $$\approx \frac{60\text{ s}}{0.3\text{ s}} \approx 200$$ rounds (~3.3 hours), **two consecutive follower ticks (`Tick k` and `Tick k+1`) land strictly inside the leader's 60.0-second sleep window between `Leader Round m` and `Leader Round m+1`**:
 
 ```mermaid
 sequenceDiagram
@@ -241,9 +242,9 @@ Why is that periodic 9th-round `FOLD` mandatory even when no new parts were inse
 
 ## 4. Exact S3 Request & Dollar Cost Math on `antalya-26.8` (and What `Altinity/ClickHouse#2996` Saves)
 
-To see how cheap settled CAS GC already is after [`Altinity/ClickHouse#2800`](https://github.com/Altinity/ClickHouse/pull/2800) (which moved the orphan-manifest sweep to a 1-hour schedule, `cas_orphan_manifest_sweep_interval_sec = 3600`), here is the exact request and AWS S3 cost breakdown for a 3-node cluster (`1` GC leader + `2` GC followers, `cas_gc_interval_sec = 60` $\rightarrow$ `1,280 DEFER` + `160 FOLD` rounds/day):
+To see how cheap settled CAS GC already is after [`Altinity/ClickHouse#2800`](https://github.com/Altinity/ClickHouse/pull/2800) (which moved the orphan-manifest sweep to a 1-hour schedule, `cas_orphan_manifest_sweep_interval_sec = 3600`), here is the exact request and AWS S3 cost breakdown for a 3-node cluster (`1` GC leader + `2` GC followers, `cas_gc_interval_sec = 60` → `1,280 DEFER` + `160 FOLD` rounds/day):
 
-| Phase / Component | Per Leader `DEFER` Round (1,280 / day) | Per Leader Idle `FOLD` Round (160 / day) | Per Follower Tick (2 followers $\times$ 1,440 / day) |
+| Phase / Component | Per Leader `DEFER` Round (1,280 / day) | Per Leader Idle `FOLD` Round (160 / day) | Per Follower Tick (2 followers × 1,440 / day) |
 |---|---|---|---|
 | `cancelIdleOwnCreatingRows` | `1 GET` (`cas/ref_catalog`) | `1 GET` (`cas/ref_catalog`) | `1 GET` (`cas/ref_catalog`) |
 | `lease` (`acquireOrRenewLease`) | `1 GET + 1 PUT` (`gc/state`) | `1 GET + 1 PUT` (`gc/state`) | `2 GET` (`gc/state`, `gc/hb`) |
@@ -251,7 +252,7 @@ To see how cheap settled CAS GC already is after [`Altinity/ClickHouse#2800`](ht
 | `pre_fold_ref_drain` | `1 GET` (`cas/ref_catalog`) | `1 GET` (`cas/ref_catalog`) | — |
 | `heartbeat_floor` (`computeHeartbeatFloor`) | `1 LIST + (3 + M_term) GET` | `1 LIST + (3 + M_term) GET` | — |
 | `defer_decision` (`rowDecisionDue` + `listRefPrefix`) | `1 LIST + 1 GET (catalog) + 2 GET (fold_seal)` | `1 LIST + 1 GET (catalog) + 2 GET (fold_seal)` | — |
-| `parent_seal_read` + `fold_seal_read` ($\times 2$) | — | `3 GET (fold_seal)` | — |
+| `parent_seal_read` + `fold_seal_read` (×2) | — | `3 GET (fold_seal)` | — |
 | `fold` (`intent_sweep`, `fold_seal_write`, `round_commit`) | — | `1 LIST + 2 PUT` (+`1 LIST`/hr orphan sweep) | — |
 | `namespace_cleanup` (1 page) | `1 LIST + 1 GET` (`cas/ref_catalog`) | `1 LIST + 1 GET` (`cas/ref_catalog`) | — |
 | **Baseline Total (`antalya-26.8`)** | **`6 PUT + 3 LIST + (14 + M_term) GET`** | **`8 PUT + 4 LIST + (17 + M_term) GET`** | **`3 GET`** |
@@ -259,13 +260,13 @@ To see how cheap settled CAS GC already is after [`Altinity/ClickHouse#2800`](ht
 
 ### Monthly AWS S3 Cost & Savings Summary (`$5.00/1M` PUT/LIST, `$0.40/1M` GET)
 
-1. **Baseline Settled Pool ($M_{\text{term}} = 0$ historical terminal mount slots)**:
+1. **Baseline Settled Pool ($$M_{\text{term}} = 0$$ historical terminal mount slots)**:
    - **Tier-1 (`PUT` + `LIST`)**: `13,464 / day` (`403,920 / month`) = **`$2.02 / month`**
    - **Tier-2 (`GET`)**: `29,280 / day` (`878,400 / month`) = **`$0.35 / month`**
    - **Total Baseline Idle GC Cost**: **`~$2.37 / month per pool`**!
 2. **What `MountTerminalCache` ([`Altinity/ClickHouse#2996`](https://github.com/Altinity/ClickHouse/pull/2996)) Saves**:
    - Whenever an ephemeral Kubernetes pod, decommissioned server root, or fenced writer epoch leaves behind a terminal (`gc_fenced` or clean-release) `/mount` slot under `gc/server-roots/<srid>/mount`, `computeHeartbeatFloor()` previously issued a `GET` on that terminal slot on **every single GC round forever**.
-   - By caching `{etag, gc_fenced, clean_release}` in `MountTerminalCache` and comparing against the `LIST` ETag, `computeHeartbeatFloor()` skips `GET`s on unchanged terminal slots completely—eliminating **`1,440 × M_term GET`s/day** (**`28,800 GET`s/day** at 20 retired slots; **`144,000 GET`s/day / `4.32M GET`s/month** at 100 retired slots) and keeping `heartbeat_floor` latency $O(M_{\text{live}})$ instead of $O(M_{\text{live}} + M_{\text{historical}})$.
+   - By caching `{etag, gc_fenced, clean_release}` in `MountTerminalCache` and comparing against the `LIST` ETag, `computeHeartbeatFloor()` skips `GET`s on unchanged terminal slots completely—eliminating **`1,440 × M_term GET`s/day** (**`28,800 GET`s/day** at 20 retired slots; **`144,000 GET`s/day / `4.32M GET`s/month** at 100 retired slots) and keeping `heartbeat_floor` latency $$O(M_{\text{live}})$$ instead of $$O(M_{\text{live}} + M_{\text{historical}})$$.
 3. **What `RoundFoldSealCache` ([`Altinity/ClickHouse#2996`](https://github.com/Altinity/ClickHouse/pull/2996)) Saves**:
    - In upstream `CasGc.cpp`, a single round read the exact same immutable `fold_seal(snap_generation, snap_attempt)` key **2 times on a `DEFER` round** (`rowDecisionDue` + `listRefPrefix`) and **5 times on a `FOLD` round** (`rowDecisionDue`, `listRefPrefix`, `parent_seal_read`, and twice inside `fold()`), and even issued `404` `GET`s for generation `0`'s non-existent fold seal.
    - Routing `rowDecisionDue()` through `readFoldSeal()` with a per-round `RoundFoldSealCache` (and returning `std::nullopt` immediately when `generation == 0`) guarantees the adopted `fold_seal` is read **at most once per round**—cutting fold-seal `GET`s by **50% on `DEFER` rounds (`2 → 1`)** and **80% on `FOLD` rounds (`5 → 1`)**, and shaving 4 synchronous S3 round-trips off every folding round!
