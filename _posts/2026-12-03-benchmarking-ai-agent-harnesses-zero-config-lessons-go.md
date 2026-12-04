@@ -281,6 +281,22 @@ If you are building an AI agent or harness in Go, Rust, TypeScript, or Python, p
 
 ---
 
+## 6. What We Gave Back: Contributing the Learnings Upstream
+
+A benchmark that only makes *your* harness faster is half a benchmark. The same wire-level proxy that exposed our own bugs showed exactly where the other harnesses lost time — so we checked each finding against the upstream issue trackers and contributed fixes back where they were wanted (skipping anything that already had an open PR, like Goose's ancestor-hint dedup `#13223`).
+
+**Block Goose** (branch `sks/goose@feat/benchmark-upstream-fixes`, verified with 2,263 lib tests + 143 `oi-kit-agent` tests green):
+- **Resume-safe, KV-cache-stable subdirectory hints (`goose#10330`)**: four earlier PRs were closed because their dedup lived in memory and broke on session resume. Our `SubdirectoryHintOperation` now derives the "already delivered" set from the *persisted conversation* on every inference — hints ride as agent-only, user-hidden messages tagged with an operation note, so the system prompt stays byte-stable for KV caching and resume/compaction fall out for free.
+- **Cache-safe, non-thinking in-band compaction (`goose#13912`)**: the compaction turn now runs with thinking off and a 2,048-token output cap, so local OpenAI-compatible servers no longer burn minutes of reasoning on an internal summarization step.
+- **No more session-title LLM calls on `goose run --no-session`**: hidden and sub-agent sessions no longer fire the background, zero-cache-hit title generation (~450 uncached prompt tokens) on every headless one-shot run.
+
+**OpenHuman** ([PR `tinyhumansai/openhuman#8796`](https://github.com/tinyhumansai/openhuman/pull/8796), closes `openhuman#6801`):
+- Their issue tracker had already measured it perfectly: every oversized tool result stalled the turn for 15–30s while the TinyJuice summarizer decoded a 2–4k-token summary, 34% of it reasoning tokens. Our PR caps the payload summary at 1,024 output tokens by default and stamps the provider-neutral "reasoning off" metadata on every summarizer request — the same one-shot-utility pattern their own suggestion generator already used.
+
+**And one thing we deliberately did *not* patch**: our wire trace showed OpenHuman's prompt-cache hits plateauing at 4,480 tokens from Turn 6 onward. When we dug into their (vendored) microcompaction middleware, we found the cache-aware token-budget gate *already built and wired* — the exact fix we were about to write. The plateau has a different source, and their `#6999`/`#7023` issues track pinpointing it with their `PromptCacheGuardMiddleware`. The lesson: **read the upstream code before you patch it** — the maintainers were often there first.
+
+---
+
 ## Related reading
 
 - **Part 1 of this mini-arc (`#94`):** [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax, Flappy Bird Write Collisions, and `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
