@@ -315,6 +315,7 @@ And if you are wrapping a large OpenAPI-generated Go SDK (`openai-go`, `anthropi
 
 ## Related reading
 
+- **Next post (`#98`):** [Does a Smaller Go Binary Use Less Memory? Heap-Profiling a Long-Running Go Agent Server](/blog/go-heap-profiling-long-running-agent-server/)
 - **Previous post (`#96`):** [What Happened When We Benchmarked Our Go AI Agent Harness Against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent (With Zero Config)](/blog/benchmarking-ai-agent-harnesses-zero-config-lessons-go/)
 - **Plan Mode & Context Forking (`#95`):** [Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: Deterministic `PlanModeGuard`, Byte-Identical `ContextFork`, and Prompt-Injection Sanitization](/blog/plan-mode-guard-context-fork-subagents-go/)
 - **Why Single-Agent First (`#94`):** [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax, Flappy Bird Write Collisions, and `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
