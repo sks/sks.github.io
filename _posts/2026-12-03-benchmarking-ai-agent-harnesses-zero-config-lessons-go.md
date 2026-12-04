@@ -247,6 +247,18 @@ Here is the head-to-head comparison of **Plan Mode (`--plan`)**, **ACP Mode (`ac
 | **Mini-SWE-Agent (`v2.2.8`)** | Python | **7 / 7 (100%)** | 127.67 s | 49.08 s | 46 | 412,922 | 66.7% | 133,849 | **44–46 MB** |
 | **OpenHuman (`v0.64.15`)** | Rust | 2 / 7 (28.6%) | 15.85 s | 14.08 s | 7 | 79,579 | 0.0% | 79,110 | 28–31 MB |
 
+After also removing `get_tool_schema` and `call_tool` from the Plan Mode root's direct tool schema (forcing external MCP catalog tools to execute inside `create_agent` workers while local workspace tools execute inline), we ran one final simultaneous 7-harness × 7-task back-to-back run (`final-true-bench-v1`):
+
+| Harness (`final-true-bench-v1` Back-to-Back Run) | Tasks Solved | Total Wall Time | Total LLM Calls | Total Tokens | Prompt Cache Hit % | Net Uncached Prompt Tokens | Peak Memory (RSS) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Our Go Harness (`--plan`, Final)** | **7 / 7 (100%)** | 91.77 s | **31 (#1 Lowest)** | **210,791** | **87.5% (#1)** | **24,967 (#1 Lowest)** | **93.9 MB (#1)** |
+| **Goose (`v1.58.0`)** | **7 / 7 (100%)** | **62.87 s (#1)** | 39 | **100,371** | 71.6% | 26,641 (#2) | 205.4 MB |
+| **Our Go Harness (`simple`, Final)** | **7 / 7 (100%)** | **67.91 s (#2)** | 38 | 239,026 | 81.0% | 44,052 | 110.5 MB |
+| **Our Go Harness (`acp` stdio v1, Final)** | **7 / 7 (100%)** | **71.98 s (#3)** | 35 | 214,821 | 85.9% (#2) | **29,233 (#3)** | 124.3 MB |
+| **OpenHuman (`v0.64.15`)** | **7 / 7 (100%)** | 186.81 s | 42 | 269,522 | 78.2% | 55,053 | 95.8 MB |
+| **Mini-SWE-Agent (`v2.4.6`)** | **7 / 7 (100%)** | 241.34 s | 51 | 190,475 | 77.8% | 38,579 | 583.9 MB |
+| **OpenCode (`v1.19.6`)** | **7 / 7 (100%)** | 297.06 s | 35 | 234,657 | 73.2% | 61,554 | 3,582.5 MB |
+
 ---
 
 ## 5. Checklist: 8 Things Every Open-Source Agent Builder Should Audit Today
