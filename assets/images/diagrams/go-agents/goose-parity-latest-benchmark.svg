@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 710" width="1120" height="710" role="img" aria-labelledby="title desc">
+  <title id="title">Latest 7-Task Zero-Config Wire Benchmark (goose-parity-v3): Go Harness vs. Goose v1.58.0 &amp; OpenHuman v0.64.15</title>
+  <desc id="desc">Three-panel comparison of the latest 7-task zero-config benchmark on glm-5.3-flash comparing Go Harness (Simple, Auto, Plan), Goose v1.58.0, and OpenHuman v0.64.15 across net uncached prompt tokens, total and output tokens, wall-clock time, peak memory, and per-task heavy workloads.</desc>
+
+  <defs>
+    <linearGradient id="bgGp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="710" rx="14" fill="url(#bgGp)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560" y="36" text-anchor="middle" font-size="20" font-weight="700">Latest 7-Task Zero-Config Wire Benchmark (glm-5.3-flash)</text>
+    <text x="560" y="57" text-anchor="middle" font-size="12.5" fill="#475569">All 3 Go modes beat Goose on Turn-1 prefix (1,476–1,697 vs 1,940), net uncached input (21.7k–22.7k vs 25.2k), &amp; RAM (88–98 MB vs 213 MB)</text>
+
+    <!-- PANEL 1 (TOP-LEFT): NET BILLABLE UNCACHED PROMPT TOKENS -->
+    <rect x="30" y="78" width="522" height="286" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="48" y="104" font-size="14.2" font-weight="700">1. Net Uncached Prompt Tokens (Lower = Cheaper)</text>
+    <text x="48" y="121" font-size="11.2" fill="#64748b">Fresh prefill tokens billed at full price (prompt − cached across all 7 tasks)</text>
+
+    <!-- Scale: x=180..480 (width 300 => max 64k) -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="180" y1="138" x2="180" y2="332" stroke="#94a3b8"/>
+      <line x1="255" y1="138" x2="255" y2="332"/>
+      <line x1="330" y1="138" x2="330" y2="332"/>
+      <line x1="405" y1="138" x2="405" y2="332"/>
+      <line x1="480" y1="138" x2="480" y2="332"/>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="middle">
+      <text x="180" y="347">0</text>
+      <text x="255" y="347">16k</text>
+      <text x="330" y="347">32k</text>
+      <text x="405" y="347">48k</text>
+      <text x="480" y="347">64k</text>
+    </g>
+
+    <!-- Simple: 21,730 (101.9px) -->
+    <text x="172" y="162" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">1. Go Harness (Simple)</text>
+    <rect x="180" y="147" width="101.9" height="22" rx="3" fill="#059669"/>
+    <text x="288" y="162" font-size="11" font-weight="700" fill="#047857">21,730 (#1 · 79.2% cache)</text>
+
+    <!-- Plan: 21,946 (102.9px) -->
+    <text x="172" y="198" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">2. Go Harness (Plan)</text>
+    <rect x="180" y="183" width="102.9" height="22" rx="3" fill="#059669"/>
+    <text x="289" y="198" font-size="11" font-weight="700" fill="#047857">21,946 (#2 · 80.9% cache)</text>
+
+    <!-- Auto: 22,724 (106.5px) -->
+    <text x="172" y="234" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">3. Go Harness (Auto)</text>
+    <rect x="180" y="219" width="106.5" height="22" rx="3" fill="#059669"/>
+    <text x="293" y="234" font-size="11" font-weight="700" fill="#047857">22,724 (#3 · 78.0% cache)</text>
+
+    <!-- Goose: 25,155 (117.9px) -->
+    <text x="172" y="270" text-anchor="end" font-size="11.5" font-weight="700" fill="#1e40af">4. Goose v1.58 (Rust)</text>
+    <rect x="180" y="255" width="117.9" height="22" rx="3" fill="#2563eb"/>
+    <text x="304" y="270" font-size="11" font-weight="700" fill="#1e40af">25,155 (69.1% cache)</text>
+
+    <!-- OpenHuman: 59,759 (280.1px) -->
+    <text x="172" y="306" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">5. OpenHuman (6/7)</text>
+    <rect x="180" y="291" width="280.1" height="22" rx="3" fill="#dc2626" opacity="0.82"/>
+    <text x="454" y="306" text-anchor="end" font-size="10.8" font-weight="700" fill="#ffffff">59,759 (failed m4)</text>
+
+    <!-- PANEL 2 (TOP-RIGHT): TOTAL TOKENS, OUTPUT TOKENS & WALL TIME -->
+    <rect x="568" y="78" width="522" height="286" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="586" y="104" font-size="14.2" font-weight="700">2. Total Wire Tokens (Input + Output) &amp; Wall Time</text>
+    <text x="586" y="121" font-size="11.2" fill="#64748b">Goose leads wall time (38.8s) mainly by emitting fewer reasoning output tokens (4.8k vs 5.6–10.3k)</text>
+
+    <!-- Scale: x=715..1045 (width 330 => max 340k) -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="715" y1="138" x2="715" y2="332" stroke="#94a3b8"/>
+      <line x1="797.5" y1="138" x2="797.5" y2="332"/>
+      <line x1="880" y1="138" x2="880" y2="332"/>
+      <line x1="962.5" y1="138" x2="962.5" y2="332"/>
+      <line x1="1045" y1="138" x2="1045" y2="332"/>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="middle">
+      <text x="715" y="347">0</text>
+      <text x="797.5" y="347">85k</text>
+      <text x="880" y="347">170k</text>
+      <text x="962.5" y="347">255k</text>
+      <text x="1045" y="347">340k</text>
+    </g>
+
+    <!-- Goose: 86,144 (83.6px) -->
+    <text x="708" y="162" text-anchor="end" font-size="11.5" font-weight="700" fill="#1e40af">Goose v1.58 (Rust)</text>
+    <rect x="715" y="147" width="83.6" height="22" rx="3" fill="#2563eb"/>
+    <text x="805" y="162" font-size="10.8" font-weight="700" fill="#1e40af">86.1k tok · 38.84s · 4.8k out · 213 MB</text>
+
+    <!-- Simple: 109,861 (106.6px) -->
+    <text x="708" y="198" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">Go Harness (Simple)</text>
+    <rect x="715" y="183" width="106.6" height="22" rx="3" fill="#059669"/>
+    <text x="828" y="198" font-size="10.8" font-weight="700" fill="#047857">109.9k tok · 60.07s · 5.6k out · 88 MB</text>
+
+    <!-- Auto: 111,705 (108.4px) -->
+    <text x="708" y="234" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">Go Harness (Auto)</text>
+    <rect x="715" y="219" width="108.4" height="22" rx="3" fill="#059669"/>
+    <text x="830" y="234" font-size="10.8" font-weight="700" fill="#047857">111.7k tok · 83.00s · 8.2k out · 94 MB</text>
+
+    <!-- Plan: 125,168 (121.5px) -->
+    <text x="708" y="270" text-anchor="end" font-size="11.5" font-weight="700" fill="#047857">Go Harness (Plan)</text>
+    <rect x="715" y="255" width="121.5" height="22" rx="3" fill="#059669"/>
+    <text x="843" y="270" font-size="10.8" font-weight="700" fill="#047857">125.2k tok · 83.16s · 10.3k out · 98 MB</text>
+
+    <!-- OpenHuman: 324,410 (314.9px) -->
+    <text x="708" y="306" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">OpenHuman (6/7)</text>
+    <rect x="715" y="291" width="314.9" height="22" rx="3" fill="#dc2626" opacity="0.82"/>
+    <text x="1024" y="306" text-anchor="end" font-size="10.5" font-weight="700" fill="#ffffff">324.4k tok · 180.04s · 21.9k out</text>
+
+    <!-- PANEL 3 (BOTTOM FULL-WIDTH): HEAVY WORKLOADS + PEAK MEMORY -->
+    <rect x="30" y="382" width="1060" height="298" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="48" y="408" font-size="14.5" font-weight="700">3. Where Each Mode Shines: 200 KB Log RCA (t6) &amp; Multi-File Refactor (t7) + Peak RAM</text>
+    <text x="48" y="426" font-size="11.3" fill="#64748b">Auto mode isolates reasoning to where it pays off: solving 200 KB log triage in 13.46s (25.0k tok vs Goose's 34.3k tok) at &lt;0.5x Goose's peak RAM</text>
+
+    <!-- Sub-panel A: t6-noisy-log-rca (x=185..510, width 325 => max 85s) -->
+    <text x="185" y="454" font-size="12.5" font-weight="700" fill="#0f172a">t6: 200 KB Noisy-Log RCA (Wall Time &amp; Tokens)</text>
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="185" y1="466" x2="185" y2="636" stroke="#94a3b8"/>
+      <line x1="261.5" y1="466" x2="261.5" y2="636"/>
+      <line x1="338" y1="466" x2="338" y2="636"/>
+      <line x1="414.5" y1="466" x2="414.5" y2="636"/>
+      <line x1="491" y1="466" x2="491" y2="636"/>
+    </g>
+    <g font-size="9.8" fill="#64748b" text-anchor="middle">
+      <text x="185" y="652">0s</text>
+      <text x="261.5" y="652">20s</text>
+      <text x="338" y="652">40s</text>
+      <text x="414.5" y="652">60s</text>
+      <text x="491" y="652">80s</text>
+    </g>
+
+    <!-- t6 Auto: 13.46s (51.5px), 25.0k tok -->
+    <text x="177" y="486" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Auto)</text>
+    <rect x="185" y="472" width="51.5" height="19" rx="3" fill="#059669"/>
+    <text x="243" y="486" font-size="10.5" font-weight="700" fill="#047857">13.46s · 25.0k tok (#1 Fastest &amp; Leanest)</text>
+
+    <!-- t6 Goose: 13.58s (51.9px), 34.3k tok -->
+    <text x="177" y="518" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">Goose v1.58</text>
+    <rect x="185" y="504" width="51.9" height="19" rx="3" fill="#2563eb"/>
+    <text x="243" y="518" font-size="10.5" font-weight="700" fill="#1e40af">13.58s · 34.3k tok</text>
+
+    <!-- t6 Simple: 19.63s (75.1px), 39.6k tok -->
+    <text x="177" y="550" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Simple)</text>
+    <rect x="185" y="536" width="75.1" height="19" rx="3" fill="#059669"/>
+    <text x="266" y="550" font-size="10.5" font-weight="700" fill="#047857">19.63s · 39.6k tok</text>
+
+    <!-- t6 Plan: 42.30s (161.7px), 59.4k tok -->
+    <text x="177" y="582" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Plan)</text>
+    <rect x="185" y="568" width="161.7" height="19" rx="3" fill="#10b981"/>
+    <text x="353" y="582" font-size="10.5" font-weight="600" fill="#065f46">42.30s · 59.4k tok</text>
+
+    <!-- t6 OpenHuman: 79.48s (303.9px), 99.8k tok -->
+    <text x="177" y="614" text-anchor="end" font-size="11" font-weight="600" fill="#334155">OpenHuman</text>
+    <rect x="185" y="600" width="303.9" height="19" rx="3" fill="#dc2626" opacity="0.82"/>
+    <text x="483" y="614" text-anchor="end" font-size="10.2" font-weight="700" fill="#ffffff">79.48s · 99.8k tok</text>
+
+    <!-- Sub-panel B: Peak Memory RSS (x=710..1030, width 320 => max 240MB) -->
+    <text x="710" y="454" font-size="12.5" font-weight="700" fill="#0f172a">Peak Process-Tree Memory (RSS MB — Lower = Leaner)</text>
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="710" y1="466" x2="710" y2="636" stroke="#94a3b8"/>
+      <line x1="790" y1="466" x2="790" y2="636"/>
+      <line x1="870" y1="466" x2="870" y2="636"/>
+      <line x1="950" y1="466" x2="950" y2="636"/>
+      <line x1="1030" y1="466" x2="1030" y2="636"/>
+    </g>
+    <g font-size="9.8" fill="#64748b" text-anchor="middle">
+      <text x="710" y="652">0 MB</text>
+      <text x="790" y="652">60 MB</text>
+      <text x="870" y="652">120 MB</text>
+      <text x="950" y="652">180 MB</text>
+      <text x="1030" y="652">240 MB</text>
+    </g>
+
+    <!-- Simple: 88.2 MB (117.6px) -->
+    <text x="702" y="486" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Simple)</text>
+    <rect x="710" y="472" width="117.6" height="19" rx="3" fill="#059669"/>
+    <text x="834" y="486" font-size="10.5" font-weight="700" fill="#047857">88.2 MB (#1 Lowest RSS)</text>
+
+    <!-- Auto: 94.1 MB (125.5px) -->
+    <text x="702" y="518" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Auto)</text>
+    <rect x="710" y="504" width="125.5" height="19" rx="3" fill="#059669"/>
+    <text x="842" y="518" font-size="10.5" font-weight="700" fill="#047857">94.1 MB</text>
+
+    <!-- OpenHuman: 96.2 MB (128.3px) -->
+    <text x="702" y="550" text-anchor="end" font-size="11" font-weight="600" fill="#334155">OpenHuman</text>
+    <rect x="710" y="536" width="128.3" height="19" rx="3" fill="#0d9488"/>
+    <text x="845" y="550" font-size="10.5" font-weight="600" fill="#0f766e">96.2 MB</text>
+
+    <!-- Plan: 98.4 MB (131.2px) -->
+    <text x="702" y="582" text-anchor="end" font-size="11" font-weight="700" fill="#047857">Go (Plan)</text>
+    <rect x="710" y="568" width="131.2" height="19" rx="3" fill="#059669"/>
+    <text x="848" y="582" font-size="10.5" font-weight="700" fill="#047857">98.4 MB</text>
+
+    <!-- Goose: 212.9 MB (283.9px) -->
+    <text x="702" y="614" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af">Goose v1.58</text>
+    <rect x="710" y="600" width="283.9" height="19" rx="3" fill="#2563eb"/>
+    <text x="988" y="614" text-anchor="end" font-size="10.5" font-weight="700" fill="#ffffff">212.9 MB (2.4× Go Simple)</text>
+  </g>
+</svg>
