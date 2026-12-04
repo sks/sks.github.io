@@ -455,6 +455,7 @@ Look at the two invariants enforced in those 55 lines of Go:
 
 ## Related reading
 
+- **Part 3 of this mini-arc (`#96`):** [What Happened When We Benchmarked Our Go AI Agent Harness Against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent (With Zero Config)](/blog/benchmarking-ai-agent-harnesses-zero-config-lessons-go/)
 - **Part 1 of this mini-arc (`#94`):** [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax, Flappy Bird Write Collisions, and `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
 - **VS Code Harness & Stateful Subagents (`#89`):** [Building a Native VS Code Agent Harness in Go: Agent Host Protocol (`AHP`), Typed Subagent Archetypes, and Stateful Idle Follow-Ups](/blog/vscode-agent-harness-protocol-go-subagents/)
 - **AST Shell Severity Gate (`#88`):** [Why Regex Guardrails Fail: AST-Based Shell Severity (`mvdan/sh`) and 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/)
