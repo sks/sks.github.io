@@ -299,6 +299,7 @@ A benchmark that only makes *your* harness faster is half a benchmark. The same 
 
 ## Related reading
 
+- **Part 4 follow-up (`#97`):** [Why Was Our Stripped Go AI Agent Binary 129 MB? A Deep Dive into Go Linker Dead-Code Elimination, 342 SDK `init()` Blocks, and a 25 MB One-Import Fix](/blog/why-our-go-agent-binary-was-129mb-go-linker-dce/)
 - **Part 1 of this mini-arc (`#94`):** [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax, Flappy Bird Write Collisions, and `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
 - **Part 2 of this mini-arc (`#95`):** [Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: Deterministic `PlanModeGuard`, Byte-Identical `ContextFork`, and Prompt-Injection Sanitization](/blog/plan-mode-guard-context-fork-subagents-go/)
 - **KV-Cache & CCR Compaction (`#87`):** [Cache-Aware Context Compaction: Keeping LLM KV-Cache Prefixes Byte-Stable While Replacing Truncation with CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/)
