@@ -4,7 +4,7 @@ title: "Manage AI agent policies as code with Terraform"
 date: 2026-10-24 10:00:00 -0700
 last_modified_at: 2026-10-19 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 84
+series_order: 77
 description: "Policy as code for AI agent guardrails: create Rego with sg_policy, attach with sg_agent_policy_attachment, review with plan and apply."
 image: /assets/images/diagrams/oct/manage-policies-terraform.jpg
 tags: [ai-agents, terraform, opentofu, opa, policy-as-code, aiden, governance]
@@ -20,7 +20,7 @@ faqs:
     answer: "The REST attach API accepts priority. The sg_agent_policy_attachment resource today exposes agent_name, policy_id, and enabled."
 ---
 
-Manage artificial intelligence (AI) agent policies as code the same way you manage infrastructure: Rego in git, `plan` before `apply`, attach by universally unique identifier (UUID).
+Manage AI agent policies as code the same way you manage infrastructure: Rego in git, `plan` before `apply`, attach by universally unique identifier (UUID).
 
 [Authorize with Open Policy Agent (OPA)](/blog/authorize-ai-agent-tool-calls-opa/) proved a deny rule locally. This post puts that rule on an agent with the StackGen Terraform/OpenTofu provider. Background on why agent config moved to a provider lives in [Terraform for agent configuration](/blog/terraform-config/).
 
@@ -39,7 +39,7 @@ Manage artificial intelligence (AI) agent policies as code the same way you mana
 
 ## Architecture: control plane vs enforce path
 
-Terraform (and the Guild application programming interface (API)) own the **control plane**:
+Terraform (and the Guild API) own the **control plane**:
 
 | Resource | Stores | Runtime effect |
 |----------|--------|----------------|
@@ -47,13 +47,13 @@ Terraform (and the Guild application programming interface (API)) own the **cont
 | `sg_agent` | Agent identity and config | Target for attachment |
 | `sg_agent_policy_attachment` | `(agent_name, policy_id, enabled)` | Policy enforcement point (PEP) includes that Rego for that agent |
 
-Nothing in this path runs the large language model (LLM). `tofu apply` only mutates stored policy and links. The **data plane** (factsheet → OPA → allow/deny/ask → tool) is unchanged until a live tool call happens. That split is why you can `opa test` offline, `tofu plan` the attach, and only then enable enforcement.
+Nothing in this path runs the LLM. `tofu apply` only mutates stored policy and links. The **data plane** (factsheet → OPA → allow/deny/ask → tool) is unchanged until a live tool call happens. That split is why you can `opa test` offline, `tofu plan` the attach, and only then enable enforcement.
 
 Provider docs: [terraform-provider-stackgen](https://appcd-dev.github.io/terraform-provider-stackgen/) (pin **v0.1.48**). Prefer `workspace_id` on the provider; `org_id` / `project_id` are deprecated aliases.
 
 ## Why policy as code for agents?
 
-HashiCorp’s line for AI-driven infrastructure is “agent proposes, control plane governs.” Same split here: the model proposes a tool call; the platform policy decides. Putting Rego only in a user interface (UI) click means the next incident has no pull request (PR) to blame and no plan output to review.
+HashiCorp’s line for AI-driven infrastructure is “agent proposes, control plane governs.” Same split here: the model proposes a tool call; the platform policy decides. Putting Rego only in a UI click means the next incident has no PR to blame and no plan output to review.
 
 OpenShell and gateway products roll rules in **audit** then **enforce**. Aiden’s practical equivalent: prove the rule with `opa test`, create it on a lab agent first, then enable the attachment on production agents.
 
@@ -65,7 +65,7 @@ You can exercise create/attach for free:
 2. Open [Personal access tokens](https://app.stackgen.com/app/settings/personal-access-tokens) and mint a token. That value is `stackgen_token`. Never commit it.
 3. Set `stackgen_url` to `https://app.stackgen.com` and `stackgen_workspace_id` to your workspace UUID from the app.
 
-Without a uniform resource locator (URL), token, and workspace identifier (id), `tofu apply` has nowhere to create resources. Same bar as [Aiden the Hard Way](/blog/from-vague-github-issue-to-pr-with-aiden/). Pin the provider to **0.1.48** ([docs](https://appcd-dev.github.io/terraform-provider-stackgen/)).
+Without a URL, token, and workspace identifier (id), `tofu apply` has nowhere to create resources. Same bar as [Aiden the Hard Way](/blog/from-vague-github-issue-to-pr-with-aiden/). Pin the provider to **0.1.48** ([docs](https://appcd-dev.github.io/terraform-provider-stackgen/)).
 
 ```hcl
 terraform {

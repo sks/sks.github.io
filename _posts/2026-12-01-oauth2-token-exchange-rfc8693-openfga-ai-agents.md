@@ -3,7 +3,7 @@ layout: post
 title: "OAuth 2.0 Token Exchange (RFC 8693) and OpenFGA ReBAC for AI Agents: Slack Identity Bridging and Offline Cron Delegation in Go"
 date: 2026-12-01 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 92
+series_order: 85
 mermaid: true
 description: "Handing a human user's raw OAuth access token to an autonomous AI agent—or sharing one monolithic API key across every agent—violates OWASP LLM06 (Excessive Agency). Here is how to implement OAuth 2.0 Token Exchange (RFC 8693), intersect agent and user permissions with CNCF OpenFGA (ReBAC) and project-scoped Open Policy Agent (ABAC), bridge Slack @mentions via magic-link OIDC mapping, and handle offline scheduled cron tasks in Go."
 image: /assets/images/diagrams/go-agents/rfc8693-token-exchange-openfga-rebac-agents.svg

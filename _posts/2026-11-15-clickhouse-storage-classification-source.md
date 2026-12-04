@@ -25,7 +25,7 @@ faqs:
 ---
 
 Two posts ago I wrote about the config element that parses, validates, and does
-nothing: `<key_prefix>` on an Amazon Simple Storage Service (S3) disk, silently ignored, every tenant's parts
+nothing: `<key_prefix>` on an S3 disk, silently ignored, every tenant's parts
 landing in the bucket root under flat three-character prefixes. I fixed it by
 reading the bucket, not the docs. That fix worked, but I was left with a
 question I didn't have a clean answer to: if `key_prefix` isn't real, what
@@ -58,7 +58,7 @@ in the source: `[a-z]{3}/[a-z]{29}`.
   Keeper). The legacy aliases imply a metadata type for free.
 - The default S3 key layout is
   `[a-z]{3}/[a-z]{29}`
-  appended to whatever survived the uniform resource locator (URL) parsing. The bucket-root 3-character
+  appended to whatever survived the URL parsing. The bucket-root 3-character
   directories from the previous post are this template with an empty prefix.
   `key_prefix` is never read; `endpoint_subpath` and `key_template` are.
 - `perform_ttl_move_on_insert` **defaults to true** — my tiered policy's
@@ -274,7 +274,7 @@ server believes lives there*. Four registered types in the open-source tree
 
 - **`plain`** — the bucket *is* the filesystem. The class comment says it
   plainly: object storage is used as a filesystem "in a limited form — no
-  directory concept, files only… no move… excessive application programming interface (API) calls," intended so
+  directory concept, files only… no move… excessive API calls," intended so
   [BACKUP/RESTORE works against the same
   structure](https://github.com/ClickHouse/ClickHouse/blob/bb6fa8b5d1561b9928db573fc73d98cb16673c08/src/Disks/DiskObjectStorage/MetadataStorages/Plain/MetadataStorageFromPlainObjectStorage.h#L25-L34)
   as on-disk MergeTree. Mostly read-only in practice.

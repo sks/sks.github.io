@@ -3,7 +3,7 @@ layout: post
 title: "3-Legged OAuth2 for MCP Servers in Go: 5-State Grant Classification, bad_refresh_token Blast-Radius Isolation, and Least-Privilege Scopes"
 date: 2026-12-01 09:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 91
+series_order: 84
 mermaid: true
 description: "When an AI agent attaches five MCP integrations and one user's 3-legged OAuth refresh token expires (bad_refresh_token), a naive MCP gateway returns HTTP 500 during tools/list—blinding the agent across all four healthy integrations and tripping org-wide circuit breakers. Here is how to build a 5-state domain Grant classifier, principal-scoped surface caches, Vault-owned least-privilege OAuthScope subset pickers, and RFC 8707 / RFC 9728 audience binding in Go."
 image: /assets/images/diagrams/go-agents/mcp-oauth2-grant-state-machine-scope-picker.svg

@@ -21,7 +21,7 @@ faqs:
     answer: "Yes, if the instance family includes it. cache_on_nvme_instance_store uses the instance-store NVMe disks that ship free with r8g instances. The cache re-warms from S3 after a replacement, and the entire gp3 cache line item — about $465/month in the prod profile — goes away."
 ---
 
-Self-managed ClickHouse is only worth the operational work if the bill stays predictable. I run a log analytics platform on Amazon Elastic Compute Cloud (EC2) — writers, readers, Keeper, S3-backed storage — and this post shows the real monthly numbers, then every lever that moves them. The levers are simple: arm64 central processing units (CPUs), spot instances, an Amazon Simple Storage Service (S3) lifecycle rule, no bastion host, one janitor Lambda — a small program that cleans up behind you every day. Simple is the point.
+Self-managed ClickHouse is only worth the operational work if the bill stays predictable. I run a log analytics platform on EC2 — writers, readers, Keeper, S3-backed storage — and this post shows the real monthly numbers, then every lever that moves them. The levers are simple: arm64 CPUs, spot instances, an S3 lifecycle rule, no bastion host, one janitor Lambda — a small program that cleans up behind you every day. Simple is the point.
 
 First the steady state, then each lever with its number, then the guardrails, then the war story. The war story is the reason this post exists: one Terraform setting leaked about 38 terabytes (TB) — roughly $1,700 a month — and no tag would have identified it. The sentence that drives everything below: costs should fall with load, not just rise.
 
@@ -48,11 +48,11 @@ us-east-1, November 2026 rates. Keeper is the coordination service ClickHouse us
 | Readers | 1, on-demand | 3 × r8g.4xlarge at 50% spot |
 | Keeper | 1 × t4g.small | 3 × r8g.xlarge |
 | Backup | — | 1 × t4g.xlarge |
-| Storage | ~500 gigabytes (GB) → ~$25/mo | ~50 TB → ~$650/mo with Infrequent Access (IA) lifecycle (~$1,180 without) |
+| Storage | ~500 GB → ~$25/mo | ~50 TB → ~$650/mo with Infrequent Access (IA) lifecycle (~$1,180 without) |
 
 ## Lever 1: Graviton arm64
 
-Graviton is the arm64 CPU family from Amazon Web Services (AWS). Think of CPU families as car engines: a car must be built for one engine brand before it can run on it. ClickHouse publishes official arm64 builds, so the car is already built for this engine, and every trip burns ~20% less fuel than the x86 engine for the same work — ~35% less than the comparable Azure Ebdsv5 series I priced while comparing clouds. In AWS terms, Graviton is the cheaper engine: the same software at a lower price per virtual central processing unit (vCPU).
+Graviton is the arm64 CPU family from AWS. Think of CPU families as car engines: a car must be built for one engine brand before it can run on it. ClickHouse publishes official arm64 builds, so the car is already built for this engine, and every trip burns ~20% less fuel than the x86 engine for the same work — ~35% less than the comparable Azure Ebdsv5 series I priced while comparing clouds. In AWS terms, Graviton is the cheaper engine: the same software at a lower price per virtual central processing unit (vCPU).
 
 ## Lever 2: spot for readers
 

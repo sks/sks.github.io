@@ -3,7 +3,7 @@ layout: post
 title: "Hybrid Plan Mode: Smart Planner, Generate Digs"
 date: 2026-09-09 21:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 68
+series_order: 64
 description: "Plan roots already route to planning; digs default to tool calling. Putting a high-thinking reasoning model on every task makes workers slow. Use a thinking model for the planner and a normal chat model for digs."
 image: /assets/images/og-default.png
 tags: [ai-agents, reasoning, orchestration, reactree, evaluation, tokenomics, sre, aiden]
@@ -46,7 +46,7 @@ User → plan root (task_type=planning)
 
 The cost came from the model map. Every `good_for_task` entry, including `tool_calling`, selected the same high-effort Responses reasoning model. Thus every dig worker paid for reasoning before its Grafana calls. The runtime correctly followed the configuration; the configuration failed to distinguish planning from measurement.
 
-That is not “reasoning is bad at site reliability engineering (SRE).” It is **reasoning spent on the wrong turn**.
+That is not “reasoning is bad at SRE.” It is **reasoning spent on the wrong turn**.
 
 ---
 
@@ -71,7 +71,7 @@ In this harness, planning and `tool_calling` were already separate task types, s
 
 ## Receipt (obfuscated)
 
-Job: hierarchical plan on a live **application programming interface (API) availability burn-rate** card. One Grafana tool plane. Same prompt across seats.
+Job: hierarchical plan on a live **API availability burn-rate** card. One Grafana tool plane. Same prompt across seats.
 
 | Roster | Wall | Digs | What closed |
 |--------|------|------|-------------|

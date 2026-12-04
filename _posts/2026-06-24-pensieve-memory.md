@@ -17,7 +17,7 @@ We built Pensieve to give different kinds of information different lifetimes. It
 
 ## Why Retrieval Alone Wasn't Enough
 
-RAG (retrieval-augmented generation) typically finds document passages similar to a question and places them in a model's context, the text available to it for that response. That can work well for questions about a relatively stable document collection. An agent also creates new material as it works: attempts, failures, tool results, and user corrections. Those records have different reliability and expiration dates. "The staging application programming interface (API) was down" may be valuable yesterday and misleading today. A failed attempt is not evidence that an approach can never work.
+RAG (retrieval-augmented generation) typically finds document passages similar to a question and places them in a model's context, the text available to it for that response. That can work well for questions about a relatively stable document collection. An agent also creates new material as it works: attempts, failures, tool results, and user corrections. Those records have different reliability and expiration dates. "The staging API was down" may be valuable yesterday and misleading today. A failed attempt is not evidence that an approach can never work.
 
 Similarity therefore cannot be the only criterion for recall. We also need to know when an experience happened, whether it was validated, and whether the current task needs a fact, an account of a prior task, or a procedure.
 
@@ -51,7 +51,7 @@ OOM means out of memory; an RCA is a root-cause analysis. These entries coordina
 
 An episode contains a goal, approach, outcome, and lesson. We mark it pending, successful, or failed. An episode becomes a trusted success only after a validation signal, such as user confirmation. Failed episodes remain available, but we summarize the failure rather than saving a long stack trace as if it were advice. This addressed the failure contamination described in the [ReAcTree bugs post](/blog/reactree-bugs/).
 
-Retrieval blends semantic relevance to the current task, recency, and an importance estimate made by a lightweight large language model (LLM) call when the episode is stored. A routine health check from an hour ago should not automatically outrank a week-old incident matching today's symptoms. Nor should that old incident be accepted without checking whether the environment has changed. The scoring is a ranking aid, not a truth test.
+Retrieval blends semantic relevance to the current task, recency, and an importance estimate made by a lightweight LLM call when the episode is stored. A routine health check from an hour ago should not automatically outrank a week-old incident matching today's symptoms. Nor should that old incident be accepted without checking whether the environment has changed. The scoring is a ranking aid, not a truth test.
 
 ### Notes: facts across sessions
 
@@ -117,4 +117,4 @@ Pensieve differs from a single vector-search collection by combining those lifet
 
 ---
 
-> **StackGen builds artificial intelligence (AI)-assisted SRE tools.** Our offering at [ai.stackgen.com](https://ai.stackgen.com) supports incident triage, diagnostics, and draft root-cause analyses.
+> **StackGen builds AI-assisted SRE tools.** Our offering at [ai.stackgen.com](https://ai.stackgen.com) supports incident triage, diagnostics, and draft root-cause analyses.

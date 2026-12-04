@@ -4,7 +4,7 @@ title: "Cache-Aware Context Compaction: Keeping LLM KV-Cache Prefixes Byte-Stabl
 date: 2026-11-20 09:00:00 -0800
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 87
+series_order: 80
 mermaid: true
 math: true
 description: "Why mid-turn dynamic tool filtering and system-prompt memory injection silently bust LLM KV-caches, and how we cut agent token usage 2.6x in our Go agent runtime (built on trpc-agent-go) with byte-stable tool prefixes, ephemeral memory injection, and content-addressed ⟦ccr:sha256⟧ compaction handles."

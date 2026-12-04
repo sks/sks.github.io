@@ -4,7 +4,7 @@ title: "How to Evaluate an AI Agent for Root Cause Analysis"
 date: 2026-09-09 18:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 66
+series_order: 62
 description: "Evaluate AI agent root cause analysis with a 13-point evidence scorecard. Catch unsupported claims, reward honest unknowns, then compare latency and cost."
 image: /assets/images/diagrams/sept/rca-eval.svg
 tags: [ai-agents, evaluation, sre, incident-response, rca, benchmarking, reactree, aiden]
@@ -20,7 +20,7 @@ faqs:
     answer: "A dual-part job: one firing alert to triage, one related log or change plane to compare. Forces measurement and cross-linking instead of a single-paragraph vibe. Run both single-agent ReAct and hierarchical ReAcTree if your runtime supports both."
 ---
 
-## How do you know if an artificial intelligence (AI) agent's root cause analysis (RCA) is trustworthy or hallucinating?
+## How do you know if an AI agent's RCA is trustworthy or hallucinating?
 
 Score the close against an explicit checklist before you look at latency or prose quality. Require a Theory disposition, named Unknowns, a next action, and measured alert or query evidence. Reward honest gaps. Reject confident fiction that invents series or skips required digs.
 
@@ -39,7 +39,7 @@ RCA is an explanation of what caused an incident, supported by measurements and 
 
 - Freeze a **dual-part** prompt (alert + related logs/change).  
 - Score **13 binary checks** (or your variant) before you look at latency.  
-- Then record wall time, tokens, and cost in US dollars (USD).
+- Then record wall time, tokens, and cost in USD.
 - Reject confident closes that invent series. Reward honest Unknowns with named gaps.  
 - Rematch after every harness change — and across orchestration shapes if you ship both.
 
@@ -52,7 +52,7 @@ RCA is an explanation of what caused an incident, supported by measurements and 
 *The evaluation checks whether the final claim matches the source record, not just how confident it sounds.*
 
 
-From a live Grafana/Loki job ([numbers](/blog/six-model-mode-combos-alert-logs-bench/)), comparing a **single-agent ReAct (reasoning and acting) loop** and a **hierarchical ReAcTree planner** ([primer](/blog/what-is-reactree/) · [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424)):
+From a live Grafana/Loki job ([numbers](/blog/six-model-mode-combos-alert-logs-bench/)), comparing a **single-agent ReAct (reasoning and acting) loop** and a **hierarchical ReAcTree planner** ([primer](/blog/what-is-reactree/) · [PDF](https://arxiv.org/pdf/2511.02424)):
 
 **Part A**
 
@@ -117,7 +117,7 @@ First reject unsupported or incomplete diagnoses; then compare wall time and tok
 - Judging on prose fluency  
 - Allowing human-in-the-loop (HITL) tools in an unattended bench without recording the human intervention
 - Changing the prompt between the two variants under comparison
-- Reporting only relative [efficiency](/blog/relative-efficiency-scores-lie/)  
+- Reporting only relative [efficiency](/blog/six-model-mode-combos-alert-logs-bench/#why-relative-efficiency-scores-mislead)  
 - Crowning one orchestration shape without rematching the other  
 
 ---
@@ -127,6 +127,6 @@ First reject unsupported or incomplete diagnoses; then compare wall time and tok
 1. Version a fixed prompt, expected mechanism, and scoring rubric in git.
 2. One config per model × orchestration shape (single-agent / hierarchical).  
 3. Script that prints checklist + wall + tokens.  
-4. Store the proposed Theory and its cited observations next to the score. A checklist can give credit for naming numbers even when they come from the wrong window ([styles](/blog/what-reasoning-models-write-on-triage/)).
+4. Store the proposed Theory and its cited observations next to the score. A checklist can give credit for naming numbers even when they come from the wrong window ([styles](/blog/six-model-mode-combos-alert-logs-bench/#same-score-different-diagnoses)).
 
 Repeat each configuration before inferring reliability. This 13-check rubric was designed for an alert-plus-logs job; adapt the evidence checks when the incident instead depends on deployments, traces, or configuration history.

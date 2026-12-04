@@ -25,7 +25,7 @@ faqs:
 ---
 
 Boot scripts are the least-reviewed production code in a self-managed
-database deployment. Everyone reads the data definition language (DDL), the schema, the Grafana
+database deployment. Everyone reads the DDL, the schema, the Grafana
 dashboards. Almost nobody reads what runs between the instance launching
 and the first successful query — which is exactly where the interesting
 failures live. This post walks the boot sequence of the
@@ -69,10 +69,10 @@ or a reader whose replica path changes every reboot.
 
 ## Stage 0: the wrapper is deliberately boring
 
-The user_data payload is ~1.5 kilobytes (KB) of shell with one job: make sure the
+The user_data payload is ~1.5 KB of shell with one job: make sure the
 bootstrapper is the pinned version and hand it the role's spec. It does
 **not** install any database component. The golden image — built by
-packer, checksum-gated in continuous integration (CI) — owns every binary at a pinned, validated
+packer, checksum-gated in CI — owns every binary at a pinned, validated
 version. The boot only verifies presence:
 
 ```bash
@@ -175,7 +175,7 @@ sequenceDiagram
 ```
 
 The rendered `<replica>` macro and keeper path are *identity-shaped* —
-they are written into the cluster's Amazon Simple Storage Service (S3) parts metadata and zookeeper
+they are written into the cluster's S3 parts metadata and zookeeper
 namespace. Once rendered with an ephemeral `ip-*` name, no later rename
 fixes it; the parts are already registered under the wrong identity. The
 fix is the ordering: **settle identity first, render second** — and make
@@ -232,7 +232,7 @@ the bash era, the pre-chctl `delete_default_user.xml`). A config
 directory is a **derived artifact** — the boot treats drift as its own
 bug, not the operator's chore.
 
-**Crash 2 — exit code 36, "Empty protocol in uniform resource locator (URL)".** The S3 disk's
+**Crash 2 — exit code 36, "Empty protocol in URL".** The S3 disk's
 endpoint is configured through an environment file
 (`/etc/default/clickhouse-server`) the boot writes from the spec. One
 spec field was missing from the rendered `chinit.yaml` → the env-file
@@ -257,7 +257,7 @@ produced each file — triage is a two-minute `state.json` read.
 
 ## Convergence: the boot is a loop, not a line
 
-The boot records every step's outcome — duration, status, and the config bundle Secure Hash Algorithm (SHA) digest it ran against — into `/var/lib/chinit/state.json`. That file
+The boot records every step's outcome — duration, status, and the config bundle SHA it ran against — into `/var/lib/chinit/state.json`. That file
 carries two behaviors bash couldn't:
 
 ```mermaid

@@ -1,10 +1,11 @@
 ---
 layout: post
-title: "SharedMergeTree vs ReplicatedMergeTree: Picking a ClickHouse Engine When You Don't Have ClickHouse Cloud"
+title: "SharedMergeTree vs ReplicatedMergeTree in ClickHouse"
 date: 2026-11-06 09:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 2
-description: "Cloud's SharedMergeTree does not exist in open source: what you get instead with ReplicatedMergeTree, Keeper, and the zero-copy lesson."
+description: "SharedMergeTree is ClickHouse Cloud only, so CREATE TABLE fails with Unknown table engine on open source. Use ReplicatedMergeTree, Keeper and S3 tiering instead."
 image: /assets/images/diagrams/clickhouse/cloud-sharedmergetree-vs-oss-replicated.svg
 tags: [clickhouse, sharedmergetree, replicatedmergetree, keeper, aws, self-hosted]
 permalink: /blog/clickhouse-cloud-vs-self-managed-engines/
@@ -23,11 +24,11 @@ faqs:
     answer: "Use chinit (https://github.com/stackgenhq/chinit, docs at https://stackgenhq.github.io/chinit/), our open-source (Apache-2.0) ClickHouse node bootstrapper and lifecycle manager for AWS EC2 and Azure VMSS. It embeds the Altinity clickhouse-operator config and schema engine into a single static Go binary, pairs disposable Auto Scaling Group VMs with atomic ordinal leases, protects persistent EBS metadata volumes while using local NVMe drives for S3 cache, drains Spot nodes before termination, and supports both standard ReplicatedMergeTree and 1x S3 Content-Addressed Storage (CAS)."
 ---
 
-The first surprise in self-hosting ClickHouse is a data definition language (DDL) error.
+The first surprise in self-hosting ClickHouse is a DDL error.
 
-You export a schema from ClickHouse Cloud, or you copy a tutorial that assumes it. Then you paste it onto your own Amazon Elastic Compute Cloud (EC2)-hosted clickhouse-server. The CREATE TABLE fails with `Unknown table engine SharedMergeTree`. The engine you just read about does not exist in the software you installed. That is not a misconfiguration. It is the dividing line between the paid product and the open source project. Understanding it is the first decision in any self-managed deployment on Amazon Web Services (AWS).
+You export a schema from ClickHouse Cloud, or you copy a tutorial that assumes it. Then you paste it onto your own EC2-hosted clickhouse-server. The CREATE TABLE fails with `Unknown table engine SharedMergeTree`. The engine you just read about does not exist in the software you installed. That is not a misconfiguration. It is the dividing line between the paid product and the open source project. Understanding it is the first decision in any self-managed deployment on AWS.
 
-I run a log analytics platform on self-managed ClickHouse on AWS. Cloud users get this decision made for them. I had to make it consciously. This post covers what SharedMergeTree actually is, what open source gives you instead, and why the obvious middle path (replicas sharing Amazon Simple Storage Service (S3) objects) was abandoned. Future posts in this series build the real architecture on EC2 — and we have open-sourced the entire VM lifecycle and cluster-healing automation as **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)) so you can self-host ClickHouse at scale without data loss.
+I run a log analytics platform on self-managed ClickHouse on AWS. Cloud users get this decision made for them. I had to make it consciously. This post covers what SharedMergeTree actually is, what open source gives you instead, and why the obvious middle path (replicas sharing S3 objects) was abandoned. Future posts in this series build the real architecture on EC2 — and we have open-sourced the entire VM lifecycle and cluster-healing automation as **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)) so you can self-host ClickHouse at scale without data loss.
 
 One running example carries the post: a company with branch offices and a head office. Each branch keeps records. The head office keeps one shared list of who has recorded what. The example maps closely onto ClickHouse replication, and each section notes where the picture stops matching the real mechanism.
 
@@ -116,7 +117,7 @@ Replication is asynchronous. A node that was down during inserts fetches missed 
 
 ## The zero-copy history lesson
 
-There is an obvious-sounding middle path between full copies and Cloud's shared storage: keep ReplicatedMergeTree, but have replicas share the S3 objects instead of each downloading full parts. It was tried. It is called zero-copy replication, and it was deprecated upstream in 2025. Reference: [ClickHouse pull request (PR) #82250](https://github.com/ClickHouse/ClickHouse/pull/82250), "Remove tests for zero-copy replication" (merged July 2025).
+There is an obvious-sounding middle path between full copies and Cloud's shared storage: keep ReplicatedMergeTree, but have replicas share the S3 objects instead of each downloading full parts. It was tried. It is called zero-copy replication, and it was deprecated upstream in 2025. Reference: [ClickHouse PR #82250](https://github.com/ClickHouse/ClickHouse/pull/82250), "Remove tests for zero-copy replication" (merged July 2025).
 
 Why it failed is worth knowing, because it explains the whole design space:
 

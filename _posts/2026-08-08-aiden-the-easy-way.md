@@ -3,7 +3,7 @@ layout: post
 title: "Aiden the Easy Way: One Module from Vague Issue to Review PR"
 date: 2026-08-08 09:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 39
+series_order: 37
 description: "Aiden the easy way: one OpenTofu module from a vague GitHub issue to a review PR — Specify, Research, Plan, without wiring every resource by hand."
 image: /assets/images/og-default.png
 tags: [ai-agents, github, workflows, aiden, terraform, opentofu, sdlc, beginners]
@@ -19,7 +19,7 @@ faqs:
     answer: "Read Aiden the Hard Way for trigger semantics (issue opened vs card drag vs PR merge) and receipt/HITL lessons — then come back here for the module."
 ---
 
-A GitHub Project card such as “make nav better” still needs acceptance criteria, repository research, a plan, and perhaps a pull request (PR). [Aiden the Hard Way](/blog/from-vague-github-issue-to-pr-with-aiden/) wires the `sg_*` resources for that workflow individually.
+A GitHub Project card such as “make nav better” still needs acceptance criteria, repository research, a plan, and perhaps a PR. [Aiden the Hard Way](/blog/from-vague-github-issue-to-pr-with-aiden/) wires the `sg_*` resources for that workflow individually.
 
 This post uses an OpenTofu module to assemble the same workflow. The module reduces configuration work; it does not verify the resulting issue comments or PR for you.
 
@@ -35,7 +35,7 @@ You do not have to read the Hard Way first. Come back to it only when something 
 You’ll get the most out of this if:
 
 - You have (or can get) an **Aiden / StackGen tenant** and a **GitHub Projects v2 board**.
-- You’re comfortable running `tofu apply` and pasting a webhook uniform resource locator (URL) into GitHub settings.
+- You’re comfortable running `tofu apply` and pasting a webhook URL into GitHub settings.
 - You want an agent that leaves **evidence on the issue**, not a black box that says “trust me.”
 
 The module supplies a persona, workflow, and webhook configuration. You still need to set credentials, verify event delivery, and review permissions.
@@ -51,7 +51,7 @@ The module supplies a persona, workflow, and webhook configuration. You still ne
 By the end of this post you will have applied one module and wired three GitHub gestures. For **one** Project item per run, the intended workflow is:
 
 1. Vague issue → **Specify** comment + Status hop  
-2. **Research** against the repo (via GitHub application programming interfaces (APIs))
+2. **Research** against the repo (via GitHub APIs)
 3. **Plan** someone could implement  
 4. Optional **review PR** (the agent opens it; **you** merge)  
 5. **Done** — comment + Status hop after you merge
@@ -198,7 +198,7 @@ The module hides resource assembly, not the need to verify access, triggers, com
 - Module: [sks/aiden-github-project-assistant](https://github.com/sks/aiden-github-project-assistant) (`v0.1.0`)
 - Hard Way: [/blog/from-vague-github-issue-to-pr-with-aiden/](/blog/from-vague-github-issue-to-pr-with-aiden/)
 - Provider context: [Terraform for Agent Configuration](/blog/terraform-config/)
-- Bring-up discipline: [How to Debug Multi-Step Artificial Intelligence (AI) Agent Workflows](/blog/bring-up-agent-workflows-like-hardware/)
+- Bring-up discipline: [How to Debug Multi-Step AI Agent Workflows](/blog/bring-up-agent-workflows-like-hardware/)
 
 ---
 
@@ -206,4 +206,4 @@ The module hides resource assembly, not the need to verify access, triggers, com
 
 ---
 
-> StackGen develops AI tools for site reliability engineering (SRE), including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

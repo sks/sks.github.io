@@ -1,7 +1,8 @@
 ---
 layout: post
-title: "From Demo to Deploy — Failure Modes with Receipts"
+title: "Evaluating an AI Incident-Response Pilot Beyond the Demo"
 date: 2026-07-15 10:00:00 -0700
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 22
 description: "Questions for evaluating AI incident-response pilots: recorded evidence, staged checks, approval policies, and test results beyond a fluent demo."
@@ -10,9 +11,9 @@ tags: [ai-agents, production, sre, evaluation, hitl, workflows, aiden, compound-
 permalink: /blog/demo-to-deploy-receipts/
 ---
 
-An artificial intelligence (AI) agent is software that uses a model to choose steps and call tools. In a demo, it can turn a clean alert into a fluent root-cause analysis (RCA), a report explaining why an incident happened. That is useful, but it does not establish how the same workflow handles missing data, stale instructions, or a failed tool call.
+In a demo, an AI agent turns a clean alert into a fluent RCA. That does not tell you how the same workflow handles missing data, stale instructions, or a failed tool call.
 
-For a site reliability engineering (SRE) team—the people responsible for keeping services running—those conditions are routine. While shipping [AI agents for SRE](/topics/ai-agents-sre/), we found it more useful to ask for **receipts**: recorded evidence of what the agent checked and whether each step succeeded. This post maps several failure modes to concrete checks. It is a guide to questions for a pilot, not a claim that any checklist guarantees safe deployment.
+For an SRE team, those conditions are routine. While shipping [AI agents for SRE](/topics/ai-agents-sre/), we found it more useful to ask for **receipts**: recorded evidence of what the agent checked and whether each step succeeded. This post maps several failure modes to concrete checks. It is a guide to questions for a pilot, not a claim that any checklist guarantees safe deployment.
 
 ---
 
@@ -22,7 +23,7 @@ Demos assume:
 
 - Telemetry—the measurements and event records used to monitor a system—is complete and labeled as expected
 - The “right” runbook is in context
-- Tool calls finish fast and return tidy JavaScript Object Notation (JSON)
+- Tool calls finish fast and return tidy JSON
 - The stop condition (“investigation complete”) reflects a checked outcome
 - A human will not approve blindly under load
 
@@ -36,7 +37,7 @@ Each mode follows the same shape: **demo illusion**, **production reality**, **r
 
 ### 1. Fluent but wrong
 
-**The demo illusion:** The report looks like an RCA: “The database failed due to high central processing unit (CPU) usage.” That sentence does not say which query was run or how high CPU caused the failure.
+**The demo illusion:** The report looks like an RCA: “The database failed due to high CPU usage.” That sentence does not say which query was run or how high CPU caused the failure.
 
 **What to check:** A report with all the expected sections can still be wrong. Require evidence before the explanation: predefined stages should record checkable results before a summary is written. See [Evidence-Gated RCA](/blog/evidence-gated-multiplane-rca/) for checks across metrics (numeric measurements), logs (event records), and traces (records of a request across services).
 
@@ -181,7 +182,7 @@ Elevator version: *“Before relying on the summary, show what the investigation
 - [AI Incident Triage for SREs](/blog/ai-incident-triage-sre/) — shrink the first thirty minutes with parallel context gather
 - [How We Debug Multi-Stage AI Agent Workflows](/blog/bring-up-agent-workflows-like-hardware/) — stage-by-stage golden gates under live variance
 - [The HITL Paradox](/blog/hitl-paradox/) — risk-tiered approvals so review stays real
-- [Large Language Model (LLM) Tokenomics for Production Agents](/blog/maintaining-tokenomics-with-aiden/) — finish rate and compression as an operating model
+- [LLM Tokenomics for Production Agents](/blog/maintaining-tokenomics-with-aiden/) — finish rate and compression as an operating model
 - [The Diary Learning Loop](/blog/diary-learning-loop/) — digests become human-approved workflow/policy changes
 - [The Hypothesis Ladder](/blog/hypothesis-ladder/) — hypothesis-driven debugging: prove first, narrate last
 - Topic hubs: [AI agent workflows](/topics/ai-agent-workflows/) · [AI agents for SRE](/topics/ai-agents-sre/)

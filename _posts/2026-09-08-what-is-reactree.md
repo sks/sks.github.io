@@ -3,7 +3,7 @@ layout: post
 title: "What Is ReAcTree? Hierarchical Agent Trees for Long-Horizon Work"
 date: 2026-09-08 09:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 57
+series_order: 55
 description: "Plain English: ReAct is one reason→act→observe loop. ReAcTree is a tree of agent nodes with sequence, parallel, and fallback control flow — for SRE-style tool-heavy jobs."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, react, orchestration, multi-agent, sre, evaluation]
@@ -25,7 +25,7 @@ A **single-agent ReAct (reasoning and acting) loop** uses one model trajectory: 
 
 **ReAcTree** organizes several such loops into a hierarchy. A parent can divide a goal into child tasks and specify whether they run in order, concurrently, or as fallbacks. The parent must then combine their reports. That structure can keep one noisy log search out of the parent prompt, but costs extra model calls and requires the runtime to preserve child evidence.
 
-Paper ([Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424)) · [reference code](https://github.com/Choi-JaeWoo/ReAcTree) · production scars: [ReAcTree bugs we hit](/blog/reactree-bugs/).
+Paper ([PDF](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424)) · [reference code](https://github.com/Choi-JaeWoo/ReAcTree) · production scars: [ReAcTree bugs we hit](/blog/reactree-bugs/).
 
 ---
 
@@ -79,7 +79,7 @@ Short labels we use in benches:
 
 ---
 
-## Why operations / site reliability engineering (SRE) people care
+## Why operations / SRE people care
 
 Some incident investigations span metrics, logs, deployments, and tickets. When independent queries can run concurrently, a tree may shorten elapsed time; when they depend on each other or all hit one contended server, parallel branches may add load instead. A single-agent loop can drown in catalog tools and megabyte tool dumps. A tree can:
 

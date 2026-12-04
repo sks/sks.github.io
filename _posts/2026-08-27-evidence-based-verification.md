@@ -11,7 +11,7 @@ tags: [ai-agents, sre, verification, observability, production, golang]
 
 An agent can say "I've confirmed the issue is resolved" after a remediation. That sentence is useful only if an operator can see what was checked, when, and against which system. A deployment request being accepted, for example, does not mean the new pods are serving traffic.
 
-For site reliability engineering (SRE) workflows, we use **evidence-based verification**: the agent can propose and explain checks, but monitoring, deployment, and configuration systems supply the observations used to decide whether a workflow is complete. This is a downstream gate for [evidence-gated agent workflows](/topics/ai-agent-workflows/). It complements [Artificial intelligence (AI)-augmented incident triage](/blog/ai-incident-triage-sre/): triage develops a hypothesis; verification tests the outcome of a change.
+For SRE workflows, we use **evidence-based verification**: the agent can propose and explain checks, but monitoring, deployment, and configuration systems supply the observations used to decide whether a workflow is complete. This is a downstream gate for [evidence-gated agent workflows](/topics/ai-agent-workflows/). It complements [AI-augmented incident triage](/blog/ai-incident-triage-sre/): triage develops a hypothesis; verification tests the outcome of a change.
 
 ---
 
@@ -119,7 +119,7 @@ For each automated remediation, list the external systems that must agree before
 
 The tradeoff is extra queries and, sometimes, a longer path to closure. That cost is visible. An unverified closure can hide a still-failing service, which is why we keep the gate and give operators the artifacts to challenge it.
 
-In [Evidence-Gated RCA — Prove, Then Narrate](/blog/evidence-gated-multiplane-rca/), we apply the same idea earlier in an investigation: fixed stages and structural evaluations prevent a root-cause analysis (RCA) from being marked complete merely because its narrative sounds finished.
+In [Evidence-Gated RCA — Prove, Then Narrate](/blog/evidence-gated-multiplane-rca/), we apply the same idea earlier in an investigation: fixed stages and structural evaluations prevent an RCA from being marked complete merely because its narrative sounds finished.
 
 ---
 

@@ -3,7 +3,7 @@ layout: post
 title: "Stop Spawning Duplicate Workers: What a Handoff Gate Changed in Agent Evals"
 date: 2026-08-17 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 49
+series_order: 47
 description: "Stop duplicate agent workers: combined handoff and tool-registration fixes improved fairness to 5/5 and reduced measured planner tokens on one AppWorld slice — partial pass% rose while strict TGC remains a separate harness goal."
 image: /assets/images/og-appworld-handoff-gate.jpg
 tags: [ai-agents, evaluation, multi-agent, orchestration, workflows, handoff, subagent, aiden, production]
@@ -23,7 +23,7 @@ faqs:
 
 **Rule for this benchmark run:** once a delegated worker returns successfully, later `create_agent` (launch-worker) attempts return that result instead of launching duplicate workers. This avoids repeating the same AppWorld work. It does not remove the planner turns spent *attempting* those launches, and a production system may need a way to start a genuinely different follow-up job.
 
-We fixed **fair artificial intelligence (AI) agent evaluations (evals)** and cut **agent orchestration tax** on a five-task AppWorld slice — the wins were in **measurement and cost**, not in declaring a benchmark champion. **Strict judge pass stayed 0/5** on this slice; the gate did not “win AppWorld,” it stopped invalid comparisons.
+We fixed **fair AI agent evaluations (evals)** and cut **agent orchestration tax** on a five-task AppWorld slice — the wins were in **measurement and cost**, not in declaring a benchmark champion. **Strict judge pass stayed 0/5** on this slice; the gate did not “win AppWorld,” it stopped invalid comparisons.
 
 Parts [one](/blog/fair-agent-evals-before-performance/), [two](/blog/agent-orchestration-tax-evals/), and [three](/blog/ai-agent-eval-failure-modes/) documented unfair handoffs, ~1.6× token overhead, and failure classes. This sequel covers what changed after we shipped the **handoff gate**, re-enabled note tooling, soft-dropped missing infra names on spawn, and capped worker nodes to one.
 
@@ -79,7 +79,7 @@ Same five delegation-fit tasks (phone → notes → Short Message Service (SMS),
 
 *Caption: `plan_fit_5` cohort, n=5 task pairs · fairness and token ratio improved post-gate.*
 
-**Interpretation:** the combined changes improved tool-access parity and lowered measured cost on this slice. The rerun cannot attribute that difference to the gate alone. Strict AppWorld TGC still failed; budgets, tool discovery and redaction merit investigation, but task correctness may also be at issue. These numbers do not evaluate [production site reliability engineering (SRE) agents](/blog/what-are-sre-ai-agents/).
+**Interpretation:** the combined changes improved tool-access parity and lowered measured cost on this slice. The rerun cannot attribute that difference to the gate alone. Strict AppWorld TGC still failed; budgets, tool discovery and redaction merit investigation, but task correctness may also be at issue. These numbers do not evaluate [production SRE agents](/blog/what-are-sre-ai-agents/).
 
 ---
 
@@ -132,7 +132,7 @@ Without all three, you will over-count workers and under-estimate wasted planner
 
 Even with fairness **5/5** and lower token tax:
 
-- **`wrong_method_422`** — wrong documented application programming interface (API) names after docs search
+- **`wrong_method_422`** — wrong documented API names after docs search
 - **`budget_no_eval`** — iteration cap before evaluate on both modes
 - **`pii_poison`** — redacted placeholders copied into tool calls (plan, 1/5 tasks)
 - **`discovery_hit = 0`** — harness signal still flat despite search tools being called
@@ -174,4 +174,4 @@ Strict `judge.success` did not flip on this five-task rerun. Next increments: di
 
 **Acknowledgments.** Built with the [StackGen Aiden team](/about/) — the engineers behind the agent runtime and platform this series describes.
 
-> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

@@ -3,7 +3,7 @@ layout: post
 title: "Aiden the Hard Way: Vague GitHub Issues to Review PRs"
 date: 2026-08-07 18:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 38
+series_order: 36
 description: "Aiden the hard way: turn a vague GitHub issue into a review PR — GitHub integration, agent, workflow, webhook, and status poll wired by hand."
 image: /assets/images/og-default.png
 tags: [ai-agents, github, workflows, aiden, terraform, opentofu, sdlc, beginners]
@@ -21,7 +21,7 @@ faqs:
 
 A GitHub Project card that says “make nav better” leaves the scope and acceptance criteria to its reviewers.
 
-Someone still has to define acceptance criteria (**Specify**), inspect the repository (**Research**), write an implementable proposal (**Plan**), and perhaps open a pull request (PR) (**Implement**).
+Someone still has to define acceptance criteria (**Specify**), inspect the repository (**Research**), write an implementable proposal (**Plan**), and perhaps open a PR (**Implement**).
 
 I tested whether [Aiden](/blog/aiden-platform/) could take a vague GitHub issue through those stages and open a **review PR**. Issue comments provide a review trail; they do not replace human review of the proposed code.
 
@@ -31,7 +31,7 @@ We dogfooded this on this blog’s repo and a personal GitHub Project. This post
 
 ---
 
-## Best practices for artificial intelligence (AI) kanban automation
+## Best practices for AI kanban automation
 
 ![GitHub event drives Specify, Research, Plan, and optional review PR, while merge remains a human decision](/assets/images/diagrams/aug-runtime/github-issue-to-pr.svg)
 
@@ -98,7 +98,7 @@ This example uses **OpenTofu** (`tofu`) for `fmt`, `init`, `plan`, and `apply`; 
 
 ---
 
-## Step 1: Configure the large language model (LLM) provider and models
+## Step 1: Configure the LLM provider and models
 
 You only need **one** working model for this demo. We use OpenAI here; attach Anthropic the same way if you prefer Claude.
 
@@ -264,7 +264,7 @@ Start the **workflow**, not a naked agent chat — inputs stay structured.
 
 ## Step 6: Trigger workflows with GitHub webhooks
 
-Register the repo webhook for **Issues** (opened), content type JavaScript Object Notation (JSON), and secret = `webhook_token`.
+Register the repo webhook for **Issues** (opened), content type JSON, and secret = `webhook_token`.
 
 ```hcl
 resource "sg_webhook" "issues" {
@@ -333,7 +333,7 @@ resource "sg_agent_schedule" "status_poll" {
 
 If you hit a wall during your `tofu apply` loop, check these:
 
-* **Dragging a card did nothing:** Repo Issues deliveries only show `opened` and `ping`. Dragging a Projects v2 card is not an `issues` event. The schedule block in Step 7 is the fix for personal boards — eventual, not instant. Match the trigger to the user interface (UI) gesture.
+* **Dragging a card did nothing:** Repo Issues deliveries only show `opened` and `ping`. Dragging a Projects v2 card is not an `issues` event. The schedule block in Step 7 is the fix for personal boards — eventual, not instant. Match the trigger to the UI gesture.
 * **The agent posted `@comment.md` as text:** For `gh api`, a capital **`-F`** expands the `@file`, while a lowercase `-f` sends the literal path string. Make sure your runbook explicitly uses `-F`:
 
 ```bash
@@ -397,4 +397,4 @@ Our dogfooding closed with [navigation polish PR #31](https://github.com/sks/sks
 
 ---
 
-> StackGen develops AI tools for site reliability engineering (SRE), including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

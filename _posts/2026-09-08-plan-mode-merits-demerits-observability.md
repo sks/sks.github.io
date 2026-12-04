@@ -3,7 +3,7 @@ layout: post
 title: "Hierarchical vs Single-Agent on a Dual-Part Observability Job"
 date: 2026-09-08 18:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 61
+series_order: 58
 description: "When a hierarchical ReAcTree planner earns its tax on alert+logs triage — and when a single-agent ReAct loop is the better default. Real ratios from a six-combo bench."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, react, orchestration, evaluation, tokenomics, sre, aiden]
@@ -17,7 +17,7 @@ faqs:
     answer: "When you need structured multi-part collection, tool packing on workers, or a coordinator that keeps the root from drowning in large tool dumps. Measure with the same prompt — do not assume."
 ---
 
-[What is ReAcTree?](/blog/what-is-reactree/) defines the two shapes: a **single-agent ReAct (reasoning and acting) loop** (one reason→act→observe trajectory) versus a **hierarchical ReAcTree planner** (parent decomposes subgoals, may spawn child nodes, control-flow coordination). Paper: [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424). Older AppWorld notes: [simple vs plan when to use which](/blog/simple-vs-plan-when-to-use-which/).
+[What is ReAcTree?](/blog/what-is-reactree/) defines the two shapes: a **single-agent ReAct (reasoning and acting) loop** (one reason→act→observe trajectory) versus a **hierarchical ReAcTree planner** (parent decomposes subgoals, may spawn child nodes, control-flow coordination). Paper: [PDF](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424). Older AppWorld notes: [simple vs plan when to use which](/blog/simple-vs-plan-when-to-use-which/).
 
 This comparison concerns one session with two deliverables: investigate a firing alert, then compare a log anomaly with its baseline. It tests whether coordination overhead buys enough structure on this particular Grafana/Loki plane; it does not establish a default orchestration mode.
 

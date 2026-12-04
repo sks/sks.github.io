@@ -21,7 +21,7 @@ faqs:
 
 Same replica. Different instance every hour.
 
-I run a log analytics platform on self-managed ClickHouse. Most queries go to the readers. A reader is a replica: it serves read queries (SELECT) and holds a full copy of the data. If one reader dies, the others answer its queries. That makes readers good candidates for Amazon Elastic Compute Cloud (EC2) Spot. Spot instances are spare Amazon Web Services (AWS) capacity. They cost up to about 70% less than normal on-demand machines. In exchange, AWS can take a spot machine back at any time, with a two-minute warning ([AWS Spot](https://aws.amazon.com/ec2/spot/)).
+I run a log analytics platform on self-managed ClickHouse. Most queries go to the readers. A reader is a replica: it serves read queries (SELECT) and holds a full copy of the data. If one reader dies, the others answer its queries. That makes readers good candidates for EC2 Spot. Spot instances are spare AWS capacity. They cost up to about 70% less than normal on-demand machines. In exchange, AWS can take a spot machine back at any time, with a two-minute warning ([AWS Spot](https://aws.amazon.com/ec2/spot/)).
 
 The problem is not price. It is identity. Imagine a company with three shared reception desks, numbered 0, 1, and 2. Those desks are our readers: `reader-0`, `reader-1`, `reader-2`. The desks are staffed by temporary workers, who cost much less than permanent staff and arrive and leave all the time. Those workers are spot instances. Each desk has a logbook. The logbook records everything that happened at that desk, and it belongs to the desk number, not to the person sitting there. In ClickHouse terms, the logbook is the replication state: the record of which data parts a replica holds, stored under paths in [ClickHouse Keeper](https://clickhouse.com/docs/en/operations/clickhouse-keeper), the coordination service that replaced ZooKeeper. A new worker must take over a desk number together with its logbook. If she sits at a desk with a random new number, she has no logbook. If she shares desk 2's logbook, two people write in the same book and the records get damaged. This post describes the fix: a DynamoDB ordinal claimer.
 
@@ -30,7 +30,7 @@ The problem is not price. It is identity. Imagine a company with three shared re
 - Spot readers are ~70% cheaper, but ClickHouse replica identity must be stable across instance generations; the Auto Scaling Group (ASG) will not give you that.
 - A one-table DynamoDB claimer arbitrates who is `reader-0`: one conditional PutItem per ordinal, no locks and no leader.
 - A 15-minute lease renewed every 5 minutes frees a dead reader's name on its own and tolerates two missed cron runs.
-- The 2-minute spot warning handler releases the claim and drains ClickHouse; without it every eviction leaves a ghost and an Amazon Simple Storage Service (S3) re-warm.
+- The 2-minute spot warning handler releases the claim and drains ClickHouse; without it every eviction leaves a ghost and an S3 re-warm.
 {: .key-takeaways}
 
 ---
@@ -55,7 +55,7 @@ ReplicatedMergeTree tables keep per-replica bookkeeping under Keeper paths like 
 1. The replacement boots as `ip-10-0-1-42`. Keeper has no state for that name, so the table starts cold (from an empty state) and re-fetches every part from S3 and peers. On a reader with tiered storage (data kept in S3, a small local cache), that is many S3 downloads and a large bill. It is the worker sitting at a desk number with no logbook, rebuilding her records from nothing.
 2. Worse: the replacement claims a name that a live replica already owns. Two writers on one Keeper path is split-brain — two replicas writing the same record at the same time. ClickHouse's own docs warn it can corrupt data. It is two workers writing in one logbook, destroying each other's pages.
 
-An ASG is the AWS service that adds and removes machines automatically. It gives you temporary instance identifiers (IDs). ClickHouse needs a stable name. Nothing in AWS provides one for free. That is the gap.
+An ASG is the AWS service that adds and removes machines automatically. It gives you temporary instance IDs. ClickHouse needs a stable name. Nothing in AWS provides one for free. That is the gap.
 
 ## The ordinal claimer
 

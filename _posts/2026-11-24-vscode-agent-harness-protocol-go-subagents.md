@@ -4,7 +4,7 @@ title: "Building a Native VS Code Agent Harness in Go: Agent Host Protocol (AHP)
 date: 2026-11-24 09:00:00 -0800
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 89
+series_order: 82
 mermaid: true
 math: true
 description: "How we turned our Go agent runtime (built on trpc-agent-go) into a native VS Code agent harness using Microsoft's JSON-RPC 2.0 Agent Host Protocol (AHP), replaced free-form subagent spawning with typed archetypes, and added stateful running-to-idle multi-turn subagents with Git worktree isolation."
@@ -235,4 +235,4 @@ Mounting live subagent transcripts into VS Code introduces three subtle trust an
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

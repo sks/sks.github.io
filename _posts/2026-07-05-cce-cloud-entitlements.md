@@ -7,13 +7,13 @@ image: /assets/images/og-governance.png
 tags: [cce, aws, iam, security, devops, ai-coding, go, github-actions]
 ---
 
-You asked the editor or coding agent to "sync Kubernetes services to Route 53" or "fetch the partner signing key before uploading the batch." It wrote the Go or Python code. Unit tests mock the cloud client and pass. `go.mod` and `requirements.txt` didn't change because the AWS SDK was already installed. The pull request (PR) looks clean.
+You asked the editor or coding agent to "sync Kubernetes services to Route 53" or "fetch the partner signing key before uploading the batch." It wrote the Go or Python code. Unit tests mock the cloud client and pass. `go.mod` and `requirements.txt` didn't change because the AWS SDK was already installed. The PR looks clean.
 
 Then the deploy hits staging and crashes with `AccessDenied`. Under deadline pressure, someone slaps `route53:*` or `secretsmanager:*` onto the workload's Identity and Access Management (IAM) role just to unblock the release.
 
 **CCE ([Code Context Engine](https://appcd-dev.github.io/cce/))** is an open-source static-analysis command-line interface (CLI) and [GitHub Action (`stackgenhq/cce-action@v1`)](https://github.com/marketplace/actions/stackgen-cce-scan) that parses Go, Python, Java, and JavaScript with [tree-sitter](https://tree-sitter.github.io/) and answers one question in a few seconds:
 
-> *Which cloud application programming interface (API) operations does this code actually call, at which `file:line`, and what did this pull request add or remove?*
+> *Which cloud API operations does this code actually call, at which `file:line`, and what did this pull request add or remove?*
 
 This guide covers what CCE genuinely solves, what static analysis **cannot** do (and shouldn't pretend to do), how to run it locally and in GitHub Actions, and a worked walkthrough on [`kubernetes-sigs/external-dns`](https://github.com/kubernetes-sigs/external-dns).
 
@@ -30,7 +30,7 @@ Strip away compliance buzzwords. Between **package scanners** (Dependabot, Syft,
 ### 1. `git diff` for Cloud API calls on Pull Requests (before `AccessDenied` hits staging)
 
 Almost every cloud service already has `aws-sdk-go-v2`, `boto3`, `@azure/storage-blob`, or `google-cloud-storage` in its dependency manifest.
-- When a developer or artificial intelligence (AI) coding agent adds `secretsmanager.get_secret_value()` or `sts.assume_role()`, **dependency scanners and package Software Bills of Materials (SBOMs) report zero diff**.
+- When a developer or AI coding agent adds `secretsmanager.get_secret_value()` or `sts.assume_role()`, **dependency scanners and package Software Bills of Materials (SBOMs) report zero diff**.
 - **Unit tests mock the SDK client and pass.**
 - CCE diffs the abstract syntax tree (AST) between the PR base and head revisions and posts a sticky PR comment (`Cloud API surface changed: +2 / −0` with exact `file:line` receipts) so you update your Terraform or OpenTofu IAM role *with* the code change—not after a failed deploy. ([See a live example on PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1).)
 
@@ -44,7 +44,7 @@ Runtime IAM right-sizing tools look at 30 to 90 days of CloudTrail logs and tell
 |---------|----------------|
 | **Pre-merge Cloud API review** | Flag newly added AWS, Google Cloud Platform (GCP), or Microsoft Azure SDK calls on the PR before merge |
 | **Cold failover protection** | Prove a permission is still referenced by a disaster-recovery function before stripping it based on 30-day CloudTrail logs |
-| **Starting an IAM review** | Give reviewers deterministic `file:line` call sites and candidate action names in seconds without dumping a 100k-line repo into a large language model (LLM) |
+| **Starting an IAM review** | Give reviewers deterministic `file:line` call sites and candidate action names in seconds without dumping a 100k-line repo into an LLM |
 | **Internal SDK wrappers & tech debt** | Map internal platform libraries or deprecated packages (`TECH_DEBT`) via declarative YAML lenses (`--mapper-file` + `--mapper-sha256`) |
 | **Strict policy drafts** | Export starter `aws-iam.json` and strict catalog-mapped `gcp-iam.yaml` / `azure-rbac.json` drafts (failing closed whenever an operation isn't catalog-verified) |
 
@@ -61,7 +61,7 @@ A security tool earns trust by being upfront about where static AST analysis sto
 | Limitation | Why it matters in the real world |
 |------------|--------|
 | **Not a finished, deploy-ready IAM policy generator** | Real least privilege requires resource Amazon Resource Names (ARNs)—bucket names, Key Management Service (KMS) keys, queue URLs—and `Condition` blocks. Those almost always come from runtime environment variables or Terraform outputs, not string literals in source code. CCE gives you the candidate *actions*; you still scope the *resources*. |
-| **Does not see implicit downstream wire calls** | A single SDK call in your code (e.g., writing to an encrypted Amazon Simple Storage Service (S3) bucket or DynamoDB table) can trigger multiple IAM checks on the wire (`kms:GenerateDataKey`, `kms:Decrypt`) that do not appear as method calls in your AST. Combine static call-site diffs with deployment tests or runtime audit logs. |
+| **Does not see implicit downstream wire calls** | A single SDK call in your code (e.g., writing to an encrypted S3 bucket or DynamoDB table) can trigger multiple IAM checks on the wire (`kms:GenerateDataKey`, `kms:Decrypt`) that do not appear as method calls in your AST. Combine static call-site diffs with deployment tests or runtime audit logs. |
 | **Internal wrappers need a lens** | If your microservice calls `platform.Storage.Save()` from an internal Go module or Python package instead of raw `boto3`, scanning only the microservice repo won't see inside the wrapper unless you either scan the wrapper repo or add a custom YAML lens rule. |
 | **Never guesses permissions into strict roles** | For GCP IAM (`gcp-iam.yaml`) and Azure RBAC (`azure-rbac.json`), `stackgenhq/cce-action` runs in strict catalog mode (never passing `--allow-inferred`). If even one operation lacks an exact catalog match, role generation fails closed instead of publishing a partial or guessed role. |
 | **An empty scan is not a security proof** | Dynamic reflection, runtime plugin loading, or shelling out to external CLI binaries won't show up in a static syntax tree. |
@@ -176,7 +176,7 @@ CCE proposes action names from mapped static call sites; confirm them against th
 | **route53** | Hosted zones, record sets, change batches |
 | **sts** | Assume-role chain for cross-account Route 53 |
 
-Optional DynamoDB registry backend: scan `registry/dynamodb` separately — a second IAM story. There is **no Amazon Simple Storage Service (S3)** in the AWS provider package.
+Optional DynamoDB registry backend: scan `registry/dynamodb` separately — a second IAM story. There is **no S3** in the AWS provider package.
 
 ### Local PR gate
 

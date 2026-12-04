@@ -3,7 +3,7 @@ layout: post
 title: "Stop Retrying the Same Failed Observability Query"
 date: 2026-09-09 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 62
+series_order: 59
 description: "Host-side gates for typed query failures, unchanged observations, and same-tool fan-out — why prompt-only retries fail on high-thinking models."
 image: /assets/images/og-default.png
 tags: [ai-agents, reactree, loop-detection, observability, evaluation, production, aiden]
@@ -17,11 +17,11 @@ faqs:
     answer: "Not on absolute wall for a contended six-way Grafana rematch. They did coincide with a hierarchical ReAcTree Responses seat jumping from 0.69 to 1.0 correctness on the same prompt."
 ---
 
-An agent can receive a failed Prometheus Query Language (PromQL) query, change its labels, and issue the same ineffective probe again. If the backend returns Hypertext Transfer Protocol (HTTP) 200 with an application-level `failed` outcome, transport status alone will not tell the runtime to stop.
+An agent can receive a failed Prometheus Query Language (PromQL) query, change its labels, and issue the same ineffective probe again. If the backend returns HTTP 200 with an application-level `failed` outcome, transport status alone will not tell the runtime to stop.
 
 We already had [loop detection](/blog/ai-agent-loop-detection-salvage/) and habits that prefer parent measurement before spawning children ([single vs multi](/blog/single-agent-vs-multi-agent/)). Those controls did not identify repeated terminal observations. We added an observation fingerprint for failed or empty results so the host could detect a repeated response even when the agent changed superficial query arguments. Identical errors can justify a different probe or an explicit Unknown, not an automatic conclusion that the incident signal is absent.
 
-Shapes in the rematch: **single-agent ReAct (reasoning and acting)** vs **hierarchical ReAcTree** ([what is ReAcTree?](/blog/what-is-reactree/) · [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424)).
+Shapes in the rematch: **single-agent ReAct (reasoning and acting)** vs **hierarchical ReAcTree** ([what is ReAcTree?](/blog/what-is-reactree/) · [PDF](https://arxiv.org/pdf/2511.02424)).
 
 ---
 
@@ -83,4 +83,4 @@ Keep "required completion tool names" (the calls a workflow must make) separate 
 3. Re-run one golden dual-part prompt after every gate change.  
 4. Inspect the final Theory: an Undetermined answer should name the failed query and preserve any usable measurements. Fail the evaluation if it presents a gap as a measured negative.
 
-Related: [empty query is data](/blog/empty-query-not-absent-signal/), [deliver findings at the budget cap](/blog/deliver-findings-at-the-budget-cap/), [how models write Theories](/blog/what-reasoning-models-write-on-triage/).
+Related: [empty query is data](/blog/empty-query-not-absent-signal/), [deliver findings at the budget cap](/blog/deliver-findings-at-the-budget-cap/), [how models write Theories](/blog/six-model-mode-combos-alert-logs-bench/#same-score-different-diagnoses).

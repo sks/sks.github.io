@@ -1,12 +1,10 @@
 ---
 layout: page
-title: AI Agents for SRE
+title: "AI SRE Reading List: Triage, RCA and On-Call Posts"
 permalink: /topics/ai-agents-sre/
-description: "SRE AI agents for incident triage, RCA, and on-call: what helps versus demo theater, plus observability, evals, and evidence gates."
+description: "Every post on AI agents for SRE work in one place: incident triage, RCA, on-call, observability, evals and evidence gates. Start with What Is an AI SRE?"
 hub: ai-agents-sre
 faqs:
-  - question: "What are SRE AI agents?"
-    answer: "AI agents that help site reliability and on-call teams triage incidents, query observability and change planes, and draft evidence-backed next steps — with budgets and human review, not open-ended auto-remediation theater."
   - question: "What actually helps on-call SRE teams with AI agents?"
     answer: "Parallel context gathering with bounded tool loops, evidence from observability planes, and human-reviewable outputs — not open-ended autonomous remediation in the first iteration."
   - question: "How do you observe AI agent workloads in production?"
@@ -19,7 +17,7 @@ faqs:
     answer: "That is abandon-after-lead — different from inventing under emptiness. When the rule payload matches the pasted alert, ignore mismatched firing peers, pin query windows to fire time, and require Theory to cite the strongest metric or log lead instead of restating the checklist."
 ---
 
-**SRE AI agents** sit at the intersection of on-call pain and demo hype. Start with the **[SRE on-call starter pack](/start/sre-on-call/)** (five posts), or [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/) for the plain definition, then dig into triage, RCA, and observability below.
+**SRE AI agents** sit at the intersection of on-call pain and demo hype. If you want the overview first, read **[What Is an AI SRE?](/blog/what-are-sre-ai-agents/)**: definition, what it can and cannot do, and how to evaluate one. Then use the [SRE on-call starter pack](/start/sre-on-call/) (five posts) or the list below.
 
 **New here?** Definition → [incident triage hub](/topics/ai-incident-triage/) → [how we evaluate RCA](/blog/how-to-evaluate-ai-agent-root-cause-analysis/). For suite growth after live digs, see the [supervised E2E learning loop](/blog/supervised-e2e-learning-loop/).
 
@@ -33,7 +31,7 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 
 | Post | What you'll learn |
 |------|-------------------|
-| [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/) | Plain definition — triage vs RCA vs remediation |
+| [What Is an AI SRE?](/blog/what-are-sre-ai-agents/) | Plain definition — triage vs RCA vs remediation |
 | [AI Incident Triage for SREs — What Actually Helps On-Call](https://stackgen.com/blog/ai-incident-triage-for-sres-what-works-on-call) | Practitioner take on what helps on-call vs demo theater (on StackGen) |
 | [You Can't Debug What You Can't See — Observability for AI Agents](/blog/observability/) | Why traditional APM fails for agent workloads |
 | [LLM Tokenomics for Production Agents — Context Budgets as an Operating Model](/blog/maintaining-tokenomics-with-aiden/) | Context budgets, compression, FinOps operating model |

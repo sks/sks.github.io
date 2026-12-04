@@ -3,7 +3,7 @@ layout: post
 title: "Observability Tools Agents Actually Call on Triage"
 date: 2026-09-08 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 60
+series_order: 57
 description: "From live combo benches: the short Grafana/Loki tool set that showed up in successful closes — and the dead ends that burned turns."
 image: /assets/images/og-default.png
 tags: [ai-agents, observability, grafana, sre, mcp, tooling, evaluation, reactree, aiden]
@@ -19,7 +19,7 @@ faqs:
 
 An [agent runtime](/blog/what-is-an-ai-agent-runtime/) is the software loop that lets a model call tools and carry results forward. In our [six-combo bench](/blog/six-model-mode-combos-alert-logs-bench/), agents investigated one alert and one log anomaly. The runs that met the grading checklist used a **small set** of live-data tools. This is a description of that job, not evidence that larger catalogs are generally harmful.
 
-We ran both a **single-agent ReAct (reasoning and acting) loop** (one model alternating tool calls and observations) and a **hierarchical ReAcTree planner** (a parent can assign subgoals to children; [primer](/blog/what-is-reactree/) · [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424)). The table below uses the single-agent traces because their tool calls are visible in one stream. Inspect child traces before drawing conclusions about a hierarchical run.
+We ran both a **single-agent ReAct (reasoning and acting) loop** (one model alternating tool calls and observations) and a **hierarchical ReAcTree planner** (a parent can assign subgoals to children; [primer](/blog/what-is-reactree/) · [PDF](https://arxiv.org/pdf/2511.02424)). The table below uses the single-agent traces because their tool calls are visible in one stream. Inspect child traces before drawing conclusions about a hierarchical run.
 
 ---
 

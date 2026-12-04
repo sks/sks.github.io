@@ -3,7 +3,7 @@ layout: post
 title: "Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: Deterministic PlanModeGuard, Byte-Identical ContextFork, and Prompt-Injection Sanitization"
 date: 2026-12-03 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 95
+series_order: 88
 mermaid: true
 math: true
 description: "Prompts decay over long agent trajectories; Go middleware does not. Here is how to build a deterministic PlanModeGuard (with mvdan/sh AST checks and context wipe on plan approval), lean ContextIsolated vs. KV-cached ContextFork subagents, child prompt-injection sanitizers, and cancellation-safe Git worktrees in Go."
@@ -468,4 +468,4 @@ Look at the two invariants enforced in those 55 lines of Go:
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

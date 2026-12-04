@@ -3,7 +3,7 @@ layout: post
 title: "Does a Smaller Go Binary Use Less Memory? Heap-Profiling a Long-Running Go Agent Server (and Cutting Per-Turn Allocations 72%)"
 date: 2026-12-04 10:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 98
+series_order: 91
 description: "After shrinking our Go AI agent binary, we asked whether binary size matters at runtime. It mostly doesn't. Heap profiling a long conversation instead found three O(history) patterns that made every streamed token more expensive the longer a chat ran. Here are the exact pprof, benchmark, and OS commands we used, so you can repeat the process on your own Go service."
 image: /assets/images/diagrams/go-agents/go-heap-profiling-before-after.svg
 tags: [go, performance, profiling, ai-agents, open-source]

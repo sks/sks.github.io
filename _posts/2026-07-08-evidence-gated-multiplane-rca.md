@@ -18,11 +18,11 @@ faqs:
 
 In our incident investigations, a free-form reasoning-and-tool-use loop (often called ReAct) sometimes ended with a convincing report before the required checks had run. A report-shaped answer is not evidence that its underlying queries were completed.
 
-We hardened [multi-stage agent workflows](/topics/ai-agent-workflows/) in Aiden, an incident-investigation agent, after seeing that failure. Site reliability engineering (SRE) work here spans metrics, logs, and warehouse data. The aim was to put checkable control flow around model-generated work, not to make the model deterministic.
+We hardened [multi-stage agent workflows](/topics/ai-agent-workflows/) in Aiden, an incident-investigation agent, after seeing that failure. SRE work here spans metrics, logs, and warehouse data. The aim was to put checkable control flow around model-generated work, not to make the model deterministic.
 
-We used a fixed directed acyclic graph (DAG): a workflow of dependent stages that does not loop back arbitrarily. The large language model (LLM) reasons within each stage; Go code manages state, validates outputs, and decides whether work can move to the next stage. This is a compound system—model plus ordinary software—not a claim that prompts have no role.
+We used a fixed directed acyclic graph (DAG): a workflow of dependent stages that does not loop back arbitrarily. The LLM reasons within each stage; Go code manages state, validates outputs, and decides whether work can move to the next stage. This is a compound system—model plus ordinary software—not a claim that prompts have no role.
 
-This follows [artificial intelligence (AI)-augmented incident triage](/blog/ai-incident-triage-sre/) and [evidence-based verification](/blog/evidence-based-verification/). The examples describe our workflow design, not a controlled comparison of every agent architecture.
+This follows [AI-augmented incident triage](/blog/ai-incident-triage-sre/) and [evidence-based verification](/blog/evidence-based-verification/). The examples describe our workflow design, not a controlled comparison of every agent architecture.
 
 ---
 
@@ -42,13 +42,13 @@ Operators and automated evaluations need checkable artifacts: identities, key pe
 
 ## Pattern 1: Fixed DAG Over Autonomous Loops
 
-We chose a boring, reliable graph for several investigation families (streaming lag, Hypertext Transfer Protocol (HTTP) error-rate, symptom reports):
+We chose a boring, reliable graph for several investigation families (streaming lag, HTTP error-rate, symptom reports):
 
 | Node | Job |
 |------|-----|
 | **Plan / scope** | Parse structured fields. Write a short plan. Forbid root-cause claims. |
 | **Gather evidence** | Run diagnostic branches. Persist machine-checkable evidence tokens. |
-| **Present** | Merge state. Draft the human summary. Format for the user interface (UI). |
+| **Present** | Merge state. Draft the human summary. Format for the UI. |
 
 In these workflows, **one investigator persona** across nodes was easier to manage than a mesh of hyper-specialized micro-agents ("metrics agent" talking to "logs agent"). More specialists add handoffs, duplicate tool discovery, and context overhead; they may still be useful where expertise or independent work justifies that cost.
 
@@ -62,7 +62,7 @@ The LLM still reasons inside a node. The **graph** decides when the node is allo
 
 A gate that matches the phrase `"investigation complete"` will promote hollow runs. We learned this the hard way: English-fragment gates rejected correct answers that used a universally unique identifier (UUID); shape-only gates accepted empty shells that *looked* like finished reports.
 
-Treat the model like an **untrusted third-party application programming interface (API)**. Before promoting a payload, run **deterministic guardrails** — structural evals that ask:
+Treat the model like an **untrusted third-party API**. Before promoting a payload, run **deterministic guardrails** — structural evals that ask:
 
 - Did the primary branch emit a concrete identity (or an explicit "none found after full ladder")?
 - Did presentation include a numeric KPI, not just a heading?
@@ -80,7 +80,7 @@ Navigation nodes that only emit "FINISH / GO_BACK" are great for control flow an
 
 That is a **context-window / state-merging bug**, not an intelligence bug.
 
-We changed the graph so presentation receives **gather output + gate**. The gate decides *whether* to proceed; gather carries *what* to say. Control-flow JavaScript Object Notation (JSON) is not an investigation transcript.
+We changed the graph so presentation receives **gather output + gate**. The gate decides *whether* to proceed; gather carries *what* to say. Control-flow JSON is not an investigation transcript.
 
 The gate carries the decision; gathered evidence carries the facts the summary must use.
 

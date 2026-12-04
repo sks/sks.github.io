@@ -19,7 +19,7 @@ faqs:
 
 An alert fires. Chat says “investigating,” but no diagnostic query appears yet. In these incident patterns, some of that wait came before the model could use a tool: the worker rechecked its secrets vault and rebuilt an unchanged catalog of available actions. Measure that wait separately from the model’s response time.
 
-*The incident patterns below are composite and anonymized. Counts are rounded. Names, identifiers (IDs), and infrastructure details are fictionalized to protect customer confidentiality.*
+*The incident patterns below are composite and anonymized. Counts are rounded. Names, IDs, and infrastructure details are fictionalized to protect customer confidentiality.*
 
 ---
 
@@ -45,10 +45,10 @@ Tokenomics context: [maintaining tokenomics](/blog/maintaining-tokenomics-with-a
 
 ---
 
-## If you lead a site reliability engineering (SRE) team
+## If you lead an SRE team
 
 - Measure time-to-first-useful-tool-call on investigate
-- Page on sustained cold-start regressions the way you page on application programming interface (API) latency
+- Page on sustained cold-start regressions the way you page on API latency
 - Do not accept “the model is thinking” as the explanation for repeated vault readiness checks
 
 ## If you ship the agent platform
@@ -69,4 +69,4 @@ Tokenomics context: [maintaining tokenomics](/blog/maintaining-tokenomics-with-a
 
 **Acknowledgments.** Cold-start and Grafana retry lessons from Aiden integration work. Patterns composite.
 
-*Building artificial intelligence (AI) for incident triage without the demo theater? Find me on [GitHub](https://github.com/sks) or [LinkedIn](https://linkedin.com/in/sabithks).*
+*Building AI for incident triage without the demo theater? Find me on [GitHub](https://github.com/sks) or [LinkedIn](https://linkedin.com/in/sabithks).*

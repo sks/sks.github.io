@@ -4,7 +4,7 @@ title: "Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) and 5-Tie
 date: 2026-11-22 09:30:00 -0800
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 88
+series_order: 81
 mermaid: true
 math: true
 description: "Regex allowlists on AI agent shell tools fail on $() subshells, unquoted heredocs, and piped chains. Here is how we built an AST-based POSIX/Bash severity classifier (mvdan.cc/sh/v3/syntax), a 5-tier approval matrix, TurnOrigin webhook escalation, and rolling action budgets in Go."

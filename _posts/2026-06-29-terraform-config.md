@@ -23,7 +23,7 @@ We built a custom Terraform provider to manage agent personas, tool attachments,
 
 ## What a Change Looks Like
 
-Agent configuration and its policies live in Git. An engineer opens a pull request (PR), continuous integration (CI) runs `terraform plan`, reviewers inspect the proposed changes, and merging triggers an apply. Git history and Terraform's state record help reconstruct what changed. This is a GitOps workflow: versioned configuration is proposed and reviewed in Git before deployment.
+Agent configuration and its policies live in Git. An engineer opens a PR, CI runs `terraform plan`, reviewers inspect the proposed changes, and merging triggers an apply. Git history and Terraform's state record help reconstruct what changed. This is a GitOps workflow: versioned configuration is proposed and reviewed in Git before deployment.
 
 A plan is particularly valuable when adding a production tool or changing an approval policy: it shows the proposed diff before the update. It is not a guarantee that nothing else can change. Provider behavior, values not known until apply, concurrent updates, and differences between plan and apply environments still matter. Reviewers need to understand what the provider will do, not just read a reassuring summary.
 
@@ -35,7 +35,7 @@ The invocation boundary matters: an applied tool or policy change does not rewri
 
 ## References Between Resources
 
-Terraform's dependency graph lets an agent refer to a governance policy by its resource identifier (ID). The policy can be created before the agent that uses it. A plan can also expose a proposed deletion of a referenced policy before apply. That is useful, though the provider and platform still need to validate references and handle external changes; a graph alone does not prevent every orphaned reference.
+Terraform's dependency graph lets an agent refer to a governance policy by its resource ID. The policy can be created before the agent that uses it. A plan can also expose a proposed deletion of a referenced policy before apply. That is useful, though the provider and platform still need to validate references and handle external changes; a graph alone does not prevent every orphaned reference.
 
 ## Secrets Need Separate Care
 
@@ -64,4 +64,4 @@ Treat tool and policy changes as production changes, preview them, and give revi
 
 ---
 
-> **StackGen builds artificial intelligence (AI)-assisted site reliability engineering (SRE) tools.** Our offering at [ai.stackgen.com](https://ai.stackgen.com) supports incident triage, diagnostics, and draft root-cause analyses.
+> **StackGen builds AI-assisted SRE tools.** Our offering at [ai.stackgen.com](https://ai.stackgen.com) supports incident triage, diagnostics, and draft root-cause analyses.

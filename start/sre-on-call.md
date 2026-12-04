@@ -14,7 +14,7 @@ A short path for on-call and platform SREs evaluating AI agents. No blueprint �
 
 ## The five posts
 
-1. **[What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/)** — triage vs RCA vs remediation without theater  
+1. **[What Is an AI SRE?](/blog/what-are-sre-ai-agents/)** — triage vs RCA vs remediation without theater  
 2. **[AI Incident Triage for SREs](https://stackgen.com/blog/ai-incident-triage-for-sres-what-works-on-call)** — what actually helps on-call (on StackGen)  
 3. **[Evidence-Gated Multi-Plane RCA](/blog/evidence-gated-multiplane-rca/)** — prove before you narrate  
 4. **[You Can't Debug What You Can't See](/blog/observability/)** — why APM misses agent failures ([CNCF reprint](https://www.cncf.io/blog/2026/08/04/you-cant-debug-what-you-cant-see-observability-for-ai-agents/))  

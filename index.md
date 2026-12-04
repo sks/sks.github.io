@@ -105,7 +105,7 @@ Copy these into an incident review or agent launch review. No proprietary schema
 
 ## About these notes
 
-I’m Sabith K S, a Principal Engineer at [StackGen](https://stackgen.com). I write about the systems we build, the mistakes we make, and what we can learn from them. The examples often come from building **[Aiden](/blog/aiden-platform/)**, StackGen’s platform for running agents for multiple teams, and from site reliability engineering (SRE) work.
+I’m Sabith K S, a Principal Engineer at [StackGen](https://stackgen.com). I write about the systems we build, the mistakes we make, and what we can learn from them. The examples often come from building **[Aiden](/blog/aiden-platform/)**, StackGen’s platform for running agents for multiple teams, and from SRE work.
 
 These are engineering notes from a particular production setting, not a claim that every team needs an agent—or needs to build one in Go.
 

@@ -23,7 +23,7 @@ faqs:
 
 Let's start with an honest question: **does the security industry really need another "SBOM" acronym?**
 
-Security and platform teams are already swimming in Software Package Data Exchange (SPDX), CycloneDX, Vulnerability Exploitability eXchange (VEX), Supply-chain Levels for Software Artifacts (SLSA), and Static Analysis Results Interchange Format (SARIF) artifacts that get generated in continuous integration (CI), uploaded to an object bucket, and never read again. If we pitch **Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)** as *"yet another compliance JSON document to archive,"* engineers will rightfully roll their eyes.
+Security and platform teams are already swimming in Software Package Data Exchange (SPDX), CycloneDX, Vulnerability Exploitability eXchange (VEX), Supply-chain Levels for Software Artifacts (SLSA), and Static Analysis Results Interchange Format (SARIF) artifacts that get generated in CI, uploaded to an object bucket, and never read again. If we pitch **Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)** as *"yet another compliance JSON document to archive,"* engineers will rightfully roll their eyes.
 
 The real problem isn't a shortage of compliance artifacts—it is a blind spot between **what application code intends to call** and **what cloud infrastructure grants**:
 
@@ -66,7 +66,7 @@ Modern cloud-native supply chain frameworks—including Supply-chain Levels for 
 
 None of those three artifacts answers the authorization question that every platform and security team faces before deployment (**Table 1**):
 
-> **Which cloud application programming interface (API) operations does this commit intend to call, and did this pull request expand the workload's cloud privilege perimeter?**
+> **Which cloud API operations does this commit intend to call, and did this pull request expand the workload's cloud privilege perimeter?**
 
 *Table 1: Comparison of Cloud-Native Supply Chain Metadata Artifacts and Cloud Capability Drift Detection.*
 
@@ -84,7 +84,7 @@ Because application repositories and infrastructure-as-code (IaC) repositories a
 
 ## 2. Anatomy of a Static Code-to-Cloud E-SBOM
 
-A Static Code-to-Cloud E-SBOM is generated directly from the abstract syntax tree (AST) of the source repository (using [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars across Go, Python, Java, and JavaScript) without executing application code, requiring cloud credentials, or sending proprietary source files to a large language model (LLM).
+A Static Code-to-Cloud E-SBOM is generated directly from the abstract syntax tree (AST) of the source repository (using [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars across Go, Python, Java, and JavaScript) without executing application code, requiring cloud credentials, or sending proprietary source files to an LLM.
 
 In [`cce`](https://appcd-dev.github.io/cce/) (`>= 0.0.59`, installed in CI via SHA-256-pinned and SLSA build-provenance-attested release archives) and [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan), a single scan produces four complementary machine-readable evidence artifacts:
 

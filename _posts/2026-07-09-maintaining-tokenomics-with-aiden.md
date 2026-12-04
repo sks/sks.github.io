@@ -16,7 +16,7 @@ faqs:
     answer: "Keep context budget, tool compression, and session completion in balance so triage finishes instead of dying mid-investigation."
 ---
 
-Finance asked us to reduce large language model (LLM) spend. Routing simple greetings to a smaller model helped with those calls, but it did not address an incident investigation that exhausted its context window—the amount of text a model can handle in one request—after a large log-query result.
+Finance asked us to reduce LLM spend. Routing simple greetings to a smaller model helped with those calls, but it did not address an incident investigation that exhausted its context window—the amount of text a model can handle in one request—after a large log-query result.
 
 That failure reframed the problem. For [production incident agents](/topics/ai-agents-sre/), **tokenomics** means managing the volume and cost of text sent to models while preserving enough evidence to finish a task. We track three competing outcomes:
 
@@ -48,7 +48,7 @@ Data should flow **into** the model from the right tier — not all tiers at ful
   [Tier 1: Active task]       --> hard-pinned instructions ----+
 ```
 
-Several published approaches use related techniques. [Prosus ARC context-management approach](https://medium.com/prosus-ai-tech-blog/context-compression-for-production-ai-agents-d6cc34bd3358) replaces a single condensation pass with a structured rolling summary plus optional retrieval when the summary is not enough. [Maxim's context-engineering guide](https://www.getmaxim.ai/articles/context-engineering-for-ai-agents-production-optimization-strategies/) argues for proactive compaction before you hit the wall, not after the application programming interface (API) returns a context-length error. The cited [long-horizon agent research](https://arxiv.org/html/2606.10209v1) reports that pruning whole tool call/response pairs and summarizing what was removed can improve task success while reducing tokens in its studied setting; that result is not a measurement of our incident workload.
+Several published approaches use related techniques. [Prosus ARC context-management approach](https://medium.com/prosus-ai-tech-blog/context-compression-for-production-ai-agents-d6cc34bd3358) replaces a single condensation pass with a structured rolling summary plus optional retrieval when the summary is not enough. [Maxim's context-engineering guide](https://www.getmaxim.ai/articles/context-engineering-for-ai-agents-production-optimization-strategies/) argues for proactive compaction before you hit the wall, not after the API returns a context-length error. The cited [long-horizon agent research](https://arxiv.org/html/2606.10209v1) reports that pruning whole tool call/response pairs and summarizing what was removed can improve task success while reducing tokens in its studied setting; that result is not a measurement of our incident workload.
 
 We were already building toward tiers 3 and 4 in places. We had not named the model clearly enough for operators.
 
@@ -73,7 +73,7 @@ Think of tokenomics as **defense in depth**: ingress caps, tool middleware, sess
 
 A broad log request can return far more data than the next model turn can accommodate. Returning the entire payload also makes it harder to find the incident signal.
 
-We shape tool output **before** it enters the model's working memory — not "hope the model ignores the noise." In production, every tool call runs through a **composable middleware chain** in Go: the tool executes first; shaping runs on the **return path**. Cheap byte work happens on the hot path; an LLM summarizer is invoked only when mechanical cuts are not enough. That ordering matters when you are processing large JavaScript Object Notation (JSON) blobs on every integration response.
+We shape tool output **before** it enters the model's working memory — not "hope the model ignores the noise." In production, every tool call runs through a **composable middleware chain** in Go: the tool executes first; shaping runs on the **return path**. Cheap byte work happens on the hot path; an LLM summarizer is invoked only when mechanical cuts are not enough. That ordering matters when you are processing large JSON blobs on every integration response.
 
 Illustrative shape — one link in a longer chain, not production source:
 
@@ -126,7 +126,7 @@ The tiered pattern in plain language:
 3. **Summarization** — when the payload is still too large and thematic understanding matters, compress with a dedicated summarizer profile; cache when payloads repeat, but do not expect byte-identical log dumps to hit often
 4. **Hard ceiling** — nothing above a maximum string size enters context, period
 
-The design tension is **lossy compression with intent preservation**. Blind truncation is worse than bloat — you cut the one line that explains the outage. We preserve identifiers **mechanically** (trace identifiers (IDs), commit Secure Hash Algorithm (SHA) digests, error codes) and let summarization handle the surrounding narrative. That mirrors what [Thomson Reuters Labs observed in proactive compression work](https://medium.com/tr-labs-ml-engineering-blog/keeping-the-lights-on-proactive-context-compression-for-pydanticai-agents-6ee3e4e84f6d): arbitrary string chopping breaks agent reasoning, but structural, hierarchical summarization keeps the lights on when you still need an LLM in the loop.
+The design tension is **lossy compression with intent preservation**. Blind truncation is worse than bloat — you cut the one line that explains the outage. We preserve identifiers **mechanically** (trace IDs, commit SHAs, error codes) and let summarization handle the surrounding narrative. That mirrors what [Thomson Reuters Labs observed in proactive compression work](https://medium.com/tr-labs-ml-engineering-blog/keeping-the-lights-on-proactive-context-compression-for-pydanticai-agents-6ee3e4e84f6d): arbitrary string chopping breaks agent reasoning, but structural, hierarchical summarization keeps the lights on when you still need an LLM in the loop.
 
 Operators still get the full payload in audit and replay; the model sees a shaped view. That split matters for postmortems — see [observability for agents](/blog/observability/) and [defense in depth for tool calls](/blog/defense-in-depth/).
 
@@ -222,10 +222,10 @@ A short checklist that does not require reading our config:
 
 ## Related reading
 
-- [Prompt caching for artificial intelligence (AI) agents is an architecture problem](/blog/prompt-caching-ai-agents/) — make stable context reusable across turns
+- [Prompt caching for AI agents is an architecture problem](/blog/prompt-caching-ai-agents/) — make stable context reusable across turns
 - [You Can't Debug What You Can't See — Observability for AI Agents](/blog/observability/) — see token burn before the session dies
 - [Why One JSON Repair Pass Isn't Enough](/blog/json-repair-layers/) — tool-call reliability at the boundary
-- More on [AI agents for site reliability engineering (SRE)](/topics/ai-agents-sre/) · full [series](/series/enterprise-ai-agents-go/)
+- More on [AI agents for SRE](/topics/ai-agents-sre/) · full [series](/series/enterprise-ai-agents-go/)
 
 ---
 

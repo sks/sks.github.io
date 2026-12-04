@@ -3,7 +3,7 @@ layout: post
 title: "AI SRE Agent Benchmarks: Wall Time, Tool Calls, Tokens, and ReAcTree Tax"
 date: 2026-08-13 16:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 43
+series_order: 41
 description: "AI SRE agent benchmarks: wall time, tool calls, tokens, and ReAcTree tax — fair A/B numbers so you know when orchestration is worth the cost."
 image: /assets/images/og-default.png
 tags: [ai-agents, sre, benchmarking, tokenomics, reactree, multi-agent, incident-response, observability, aiden, production, evaluation]
@@ -21,7 +21,7 @@ faqs:
     answer: "Every tool result re-enters the next model context unless middleware compresses or stubs it. Measuring tool response length (and truncation markers) predicts prompt-token growth better than counting tool names alone."
 ---
 
-An [artificial intelligence (AI) agent for site reliability engineering (SRE)](/topics/ai-agents-sre/) can finish a run without producing useful incident findings. A benchmark should measure both the result and the resources used.
+An [AI agent for SRE](/topics/ai-agents-sre/) can finish a run without producing useful incident findings. A benchmark should measure both the result and the resources used.
 
 For this incident-triage comparison, the useful questions were:
 
@@ -45,7 +45,7 @@ The scorecard below keeps the two axes separate; each pair is a small comparison
 
 - **Measure four numbers together:** wall time, tool-call starts, tool result bytes, model completion units — then ask whether Theory named real loci.
 - **ReAcTree tax is real on single-plane work:** ~**1.6×** wall (~95s vs ~58s) and ~**3.9×** tools (27 vs 7) for the **same** findings.
-- **Fair evidence middleware A/B (Node Not Ready):** both sides closed **probable** Theories on the same Ready=unknown locus. OFF finished in **~39s** vs ON **~46s**, tied at **10** tools, kept ~**584 kilobytes (KB)** vs ~**199 KB** of tool-result text, and showed **0** `[HIDDEN:]` placeholders in the stream (ON had soft-caps + a few redacted tokens).
+- **Fair evidence middleware A/B (Node Not Ready):** both sides closed **probable** Theories on the same Ready=unknown locus. OFF finished in **~39s** vs ON **~46s**, tied at **10** tools, kept ~**584 KB** vs ~**199 KB** of tool-result text, and showed **0** `[HIDDEN:]` placeholders in the stream (ON had soft-caps + a few redacted tokens).
 - **Misconfigured OFF is not a middleware A/B:** rehydrate-off with BeforeModel personally identifiable information (PII) still on → both undetermined, **0** fat Collect queries. Fix PII-off + exact tool allowlists before debating summarizers.
 - **Human-in-the-loop (HITL) waits affect wall time:** unattended benchmarks that allow knowledge / notes-index tools can sit for **minutes** waiting for approval.
 
@@ -77,7 +77,7 @@ Job: read-only **cluster health triage** (one tool plane). The paths differ only
 
 ## Axis 2 — Evidence middleware on vs off (data & token path)
 
-Job: investigate a **Node Not Ready** alert through Grafana tools — parent-first only (no planner). Differ by whether the runtime **rewrites** tool input/output (I/O) (loop traps, semantic cache, context shaping, auto-summarize, session compaction, large language model (LLM)-boundary + note PII) or **passes evidence through** (those gates off, including **PII redaction off**).
+Job: investigate a **Node Not Ready** alert through Grafana tools — parent-first only (no planner). Differ by whether the runtime **rewrites** tool input/output (I/O) (loop traps, semantic cache, context shaping, auto-summarize, session compaction, LLM-boundary + note PII) or **passes evidence through** (those gates off, including **PII redaction off**).
 
 Prompt (same paste both sides):
 
@@ -182,7 +182,7 @@ For every A/B run, record:
 6. **PII / Collect contract** — redaction off on the pass-through twin? Exact tool pins? Zero `[HIDDEN:]` in the OFF stream?  
 7. **Outcome** — Theory present? Concrete loci? Same as human golden?
 
-Then label the axis you changed. Changing ReAcTree spawning and middleware in one pull request (PR) makes attribution difficult.
+Then label the axis you changed. Changing ReAcTree spawning and middleware in one PR makes attribution difficult.
 
 ---
 

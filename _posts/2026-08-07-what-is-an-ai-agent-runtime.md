@@ -1,10 +1,10 @@
 ---
 layout: post
-title: "What Is an AI Agent Runtime? (Not a Chatbot or Platform)"
+title: "What Is an AI Agent Runtime? Definition and Examples"
 date: 2026-08-07 10:00:00 -0700
-last_modified_at: 2026-11-13 14:20:00 -0800
+last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 36
+series_order: 34
 description: "An AI agent runtime owns the plan→tool→context loop in production. Not a GenAI platform, chatbot, or notebook. Bounds, traces, and mid-run steer live here."
 image: /assets/images/diagrams/aug-runtime/agent-runtime-boundary.svg
 tags: [ai-agents, runtime, golang, production, aiden]
@@ -20,9 +20,9 @@ faqs:
     answer: "Use a testing pyramid: fast stubbed bounds and contracts on every push, few live trials by opt-in or schedule, and honest CI that fails missing required tasks."
 ---
 
-## What is an artificial intelligence (AI) agent runtime?
+## What is an AI agent runtime?
 
-An **AI agent runtime** is the software that owns an AI agent’s execution loop: the repeated model decision, optional tool call, and result-handling step. It plans the next step, calls tools, adds useful results to context, and decides when to stop. Chat user interfaces (UIs), control planes, and notebooks sit around that loop. They are not the loop.
+An **AI agent runtime** is the software that owns an AI agent’s execution loop: the repeated model decision, optional tool call, and result-handling step. It plans the next step, calls tools, adds useful results to context, and decides when to stop. Chat UIs, control planes, and notebooks sit around that loop. They are not the loop.
 
 **Key takeaways**
 
@@ -33,7 +33,7 @@ An **AI agent runtime** is the software that owns an AI agent’s execution loop
 
 A one-call wrapper can still be useful; it does not need the controls required by a long-running tool loop. The distinction is about which component owns execution and its limits.
 
-This post gives the short definition and the practical boundaries. The longer engineering story explains [why we split runtime from platform](/blog/aiden-platform/) and [why we chose Go](/blog/why-go/). For how we place checks around that loop, see the [AI agent testing pyramid](/blog/ai-agent-testing-pyramid/) and the [supervised end-to-end (E2E) learning loop](/blog/supervised-e2e-learning-loop/). Reading paths: [Go agent runtime starter pack](/start/go-runtime/), [runtime topic hub](/topics/ai-agent-runtime/). Related site reliability engineering (SRE) path: [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/).
+This post gives the short definition and the practical boundaries. The longer engineering story explains [why we split runtime from platform](/blog/aiden-platform/) and [why we chose Go](/blog/why-go/). For how we place checks around that loop, see the [AI agent testing pyramid](/blog/ai-agent-testing-pyramid/) and the [supervised end-to-end (E2E) learning loop](/blog/supervised-e2e-learning-loop/). Reading paths: [Go agent runtime starter pack](/start/go-runtime/), [runtime topic hub](/topics/ai-agent-runtime/). Related SRE path: [What Is an AI SRE?](/blog/what-are-sre-ai-agents/).
 
 ---
 
@@ -51,7 +51,7 @@ The distinction also keeps platform work honest. A polished catalog of agents is
 
 ## What it is not
 
-Not a chatbot. A chat product may *host* a runtime. The runtime still decides which tools fire and when the turn ends. The same runtime may also serve an application programming interface (API), a scheduled job, or an event-driven workflow.
+Not a chatbot. A chat product may *host* a runtime. The runtime still decides which tools fire and when the turn ends. The same runtime may also serve an API, a scheduled job, or an event-driven workflow.
 
 Not a notebook. Research agents that live in a read-eval-print loop (REPL) are valuable. They are not a production runtime until sessions and failures survive without someone babysitting the kernel.
 
@@ -166,12 +166,28 @@ We wrote up the split in [AI Agent Runtime vs Platform](/blog/aiden-platform/). 
 
 ---
 
+## Open-source agent runtimes in 2026
+
+The category got real names this year. A short map, by what each one owns:
+
+| Project | What it is | Owns the loop? |
+|---------|------------|----------------|
+| [NVIDIA OpenShell](https://docs.nvidia.com/openshell) | Sandboxed runtime for running and governing autonomous agents. Accepted as a CNCF Sandbox project; policies are written in Cedar. | Wraps the agent's execution and enforces policy around it |
+| [Agent Substrate](https://github.com/cncf/sandbox/issues/523) | Google-originated CNCF Sandbox project for running long-lived agents on Kubernetes | Hosting and lifecycle, closer to the platform layer |
+| [Google ADK](https://google.github.io/adk-docs/) (Go and Python) | Agent development kit with its own run loop | Yes, inside your process |
+| [Microsoft Agent Framework](https://devblogs.microsoft.com/go/microsoft-agent-framework-for-go-public-preview/) (Go preview since July 2026) | Successor to AutoGen and Semantic Kernel | Yes, inside your process |
+| Your own runtime | What we built for [Aiden](/blog/aiden-platform/), in [Go](/blog/why-go/) | Yes, with your own bounds, traces and policy hooks |
+
+Use the checklist above on any of them. A sandbox like OpenShell answers "what can this agent touch?"; it does not answer "when does this loop stop, and what did it check?". You usually need both. For policy at the tool boundary, see [authorizing tool calls with OPA](/blog/authorize-ai-agent-tool-calls-opa/).
+
+---
+
 ## Where to go next
 
 - Definition and related posts: [AI runtime reading map](/topics/ai-agent-runtime/)
 - Language: [Go vs Python for AI agents](/blog/why-go/)
-- Testing the loop: [Testing pyramid](/blog/ai-agent-testing-pyramid/) · [Evaluations in continuous integration/continuous delivery (CI/CD)](/blog/ai-agent-evals-cicd-flakes/) · [Supervised E2E learning loop](/blog/supervised-e2e-learning-loop/)
-- On-call use: [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/) · [AI incident triage](/topics/ai-incident-triage/)
+- Testing the loop: [Testing pyramid](/blog/ai-agent-testing-pyramid/) · [Evaluations in CI/CD](/blog/ai-agent-evals-cicd-flakes/) · [Supervised E2E learning loop](/blog/supervised-e2e-learning-loop/)
+- On-call use: [What Is an AI SRE?](/blog/what-are-sre-ai-agents/) · [AI incident triage](/topics/ai-incident-triage/)
 - Multi-stage pipelines: [AI agent workflows](/topics/ai-agent-workflows/)
 
 ---

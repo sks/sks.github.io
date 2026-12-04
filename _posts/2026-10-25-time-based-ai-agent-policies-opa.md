@@ -4,7 +4,7 @@ title: "Time-based AI agent policies with OPA"
 date: 2026-10-25 10:00:00 -0700
 last_modified_at: 2026-10-19 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 85
+series_order: 78
 description: "Business hours and freeze-window Rego for AI agent tool permissions using input.timestamp and OPA time builtins."
 image: /assets/images/diagrams/oct/time-window-clock.svg
 tags: [ai-agents, opa, rego, time-based-policy, guardrails, aiden]
@@ -22,13 +22,13 @@ faqs:
 
 Same agent. Different risk by the clock.
 
-Time-based artificial intelligence (AI) agent policies use Open Policy Agent (OPA)’s time builtins so tool permissions follow business hours, lunch blocks, and change freezes. Official reference: [OPA time builtins](https://openpolicyagent.org/docs/policy-reference/builtins/time). You already have [authorize](/blog/authorize-ai-agent-tool-calls-opa/) and [Terraform attach](/blog/manage-ai-agent-policies-terraform/). This post adds the clock.
+Time-based AI agent policies use Open Policy Agent (OPA)’s time builtins so tool permissions follow business hours, lunch blocks, and change freezes. Official reference: [OPA time builtins](https://openpolicyagent.org/docs/policy-reference/builtins/time). You already have [authorize](/blog/authorize-ai-agent-tool-calls-opa/) and [Terraform attach](/blog/manage-ai-agent-policies-terraform/). This post adds the clock.
 
 **Key takeaways**
 
 - Drive windows from `input.timestamp`, not only wall clock, so tests stay fixed.
 - Allow-list hours and freeze windows are different postures: one denies everything off-hours; the other denies change actions on weekdays.
-- Put fixed timestamps in `opa test` fixtures so continuous integration (CI) does not depend on wall clock.
+- Put fixed timestamps in `opa test` fixtures so CI does not depend on wall clock.
 {: .key-takeaways}
 
 ---

@@ -23,7 +23,7 @@ faqs:
 I thought replacing hand-written ClickHouse cluster Extensible Markup Language (XML) was a config cleanup.
 It was actually a tour of the identity machinery that most ClickHouse
 documentation waves at: the macros that name a replica, the Keeper paths
-those macros expand into, the raft identifiers (IDs) that name a keeper, and the exact
+those macros expand into, the raft IDs that name a keeper, and the exact
 places where "just regenerate the config" silently re-identifies a node
 with live data.
 
@@ -36,12 +36,12 @@ ReplicatedMergeTree anywhere, they apply to you.
 **Key takeaways**
 
 - The `<macros>` block is not metadata. It is the *name* your data is filed
-  under: Keeper paths and, with Amazon Simple Storage Service (S3)-tiered storage, part of the S3 prefix.
+  under: Keeper paths and, with S3-tiered storage, part of the S3 prefix.
   Changing a macro value on a live cluster does not migrate anything —
   it re-keys every table.
 - The Altinity operator's value off-Kubernetes is its domain code: the
   spec normalizer, the config generators, the schemer that propagates
-  schema to scaled-out replicas. chctl runs those against Amazon Elastic Compute Cloud (EC2), virtual machines (VMs), or
+  schema to scaled-out replicas. chctl runs those against EC2, virtual machines (VMs), or
   bare metal.
 - Keeper identity (server_id, raft_configuration IDs) must be treated as
   state that outlives the instance — it lives in the raft log, and the
@@ -336,7 +336,7 @@ would have saved my afternoon:
    your spec and diff the output against the live files — byte by byte.
    The one that differs by "one character" is the migration.
 3. **Check the macro expansion sites.** Keeper paths, S3-tiered storage
-   prefixes, `ON CLUSTER` data definition language (DDL) — everything that interpolates `{shard}`
+   prefixes, `ON CLUSTER` DDL — everything that interpolates `{shard}`
    or `{replica}`. Those are the contracts your config must honor.
 4. **Keepers: read the myid before you write any config.** Then verify
    with `ss -tln` that the client port actually bound where you think.

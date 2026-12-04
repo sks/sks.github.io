@@ -17,7 +17,7 @@ faqs:
     answer: "A longer prompt alone may not prevent early conclusions. Record competing explanations and check required evidence before accepting a strong claim."
 ---
 
-A root-cause analysis (RCA) explains why an incident happened. An artificial intelligence (AI) investigator can write one before it has checked alternatives. In our work on [AI agents for site reliability engineering (SRE)](/topics/ai-agents-sre/)—software operations and incident response—we saw the model favor a recent deployment even when the available measurements did not yet support that explanation.
+An RCA explains why an incident happened. An AI investigator can write one before it has checked alternatives. In our work on [AI agents for SRE](/topics/ai-agents-sre/)—software operations and incident response—we saw the model favor a recent deployment even when the available measurements did not yet support that explanation.
 
 We used a **hypothesis ladder** to structure the search: identify the affected system and start time, test competing explanations, then write a conclusion no stronger than the evidence. It does not make every cause discoverable; it makes an unresolved cause easier to report honestly.
 
@@ -35,7 +35,7 @@ If a smoke alarm sounds, locate the smoke and establish when it appeared before 
 
 Human on-call teams know the trap. Alert fires. Someone says "probably the deploy." Forty minutes later you are still arguing about that story while the real epicenter smolders — a shared dependency, a mis-scoped metric, a blast radius that does not match the ticket.
 
-A large language model (LLM) can amplify that trap: a sentence naming a service, a change, and a dependency *looks* like an RCA even when none of those links has been tested.
+An LLM can amplify that trap: a sentence naming a service, a change, and a dependency *looks* like an RCA even when none of those links has been tested.
 
 > **The trap in action**
 >
@@ -63,7 +63,7 @@ The **ladder** adds an order to those checks:
 4. **Grade the claim** — events occurring together, moving together over time, and having a causal mechanism support different levels of certainty; the write-up should reflect that distinction.
 5. **Stop or escalate honestly** — unknown with ranked next probes beats a confident wrong answer.
 
-The ladder is not a runbook replacement. Runbooks still teach *what* to query for Kafka lag or application programming interface (API) error spikes. The ladder teaches *when* you are allowed to say "root cause" at all.
+The ladder is not a runbook replacement. Runbooks still teach *what* to query for Kafka lag or API error spikes. The ladder teaches *when* you are allowed to say "root cause" at all.
 
 ---
 

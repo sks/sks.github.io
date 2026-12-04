@@ -17,9 +17,9 @@ faqs:
     answer: "Force measuring the rule's real query before parallel tool digs. Do not invent PromQL from the title alone."
 ---
 
-An alert title suggested latency, but the stored rule queried ClickHouse. An artificial intelligence (AI) agent used for site reliability engineering (SRE) could infer a Prometheus Query Language (PromQL) metric from that title and produce the wrong root cause analysis (RCA).
+An alert title suggested latency, but the stored rule queried ClickHouse. An AI agent used for SRE could infer a Prometheus Query Language (PromQL) metric from that title and produce the wrong RCA.
 
-*The incident patterns below are composite and anonymized. Counts are rounded. Names, identifiers (IDs), and infrastructure details are fictionalized to protect customer confidentiality.*
+*The incident patterns below are composite and anonymized. Counts are rounded. Names, IDs, and infrastructure details are fictionalized to protect customer confidentiality.*
 
 ---
 

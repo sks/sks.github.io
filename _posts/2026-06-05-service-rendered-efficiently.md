@@ -17,17 +17,17 @@ faqs:
     answer: "The Go series explains how the runtime and platform work. This series explains why SRE AI should be shipped as a service product — culture, incentives, and operator outcomes."
 ---
 
-Site reliability engineering (SRE) teams run and improve the systems other teams depend on. I have seen a team spend more effort demonstrating its engineering capability than reducing work for people on call. A framework can be good engineering and still fail to help during an incident.
+SRE teams run and improve the systems other teams depend on. I have seen a team spend more effort demonstrating its engineering capability than reducing work for people on call. A framework can be good engineering and still fail to help during an incident.
 
 I use **Service Rendered Efficiently** as a way to ask who benefits from our work, how the service is delivered, and whether the effort is proportionate.
 
-*The incident patterns below are composite and anonymized. Counts are rounded. Names, identifiers (IDs), and infrastructure details are fictionalized to protect customer confidentiality.*
+*The incident patterns below are composite and anonymized. Counts are rounded. Names, IDs, and infrastructure details are fictionalized to protect customer confidentiality.*
 
 ---
 
 ## Three words
 
-**Service** means you exist for the teams building the product — not competing with them. If a bot starts a full investigation every time someone mentions it on the same alert, it may be more useful to link the existing root-cause analysis (RCA): the record of what happened and why. Re-investigation still makes sense when the evidence has changed.
+**Service** means you exist for the teams building the product — not competing with them. If a bot starts a full investigation every time someone mentions it on the same alert, it may be more useful to link the existing RCA: the record of what happened and why. Re-investigation still makes sense when the evidence has changed.
 
 **Rendered** means operational craft: how you run systems, respond to incidents, build automation, and maintain reliability. The doing, not just the designing. If the cause is still undetermined, a triage update should say what was checked, what was found, and what remains unknown. An “Incomplete” status alone cannot guide the next shift.
 
@@ -50,7 +50,7 @@ This comparison shows how rewarding a shipped framework differs from designing a
 
 The right measures depend on the service: a platform framework may matter when it enables safer changes, but its existence alone does not show whether incident response improved.
 
-Definitions of triage vs RCA vs remediation for artificial intelligence (AI) agents still live in [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/). This series is the culture and product layer on top.
+Definitions of triage vs RCA vs remediation for AI agents still live in [What Is an AI SRE?](/blog/what-are-sre-ai-agents/). This series is the culture and product layer on top.
 
 ---
 

@@ -3,7 +3,7 @@ layout: post
 title: "Why Coding Harnesses Stopped Building 'Multi-Agent by Default': The 15× Token Tax, Flappy Bird Write Collisions, and Reason → Probe → Delegate"
 date: 2026-12-03 08:30:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
-series_order: 94
+series_order: 87
 mermaid: true
 math: true
 description: "Why Claude Code, Codex CLI, Cursor, OpenHands, Cognition, and LangGraph converged away from Turn-1 multi-agent swarms toward context-engineered single-threaded loops, lightweight direct probes, and selective read-only subagent isolation."
@@ -231,4 +231,4 @@ In **[Part 2 (`#95`): Engineering Plan Mode and Prefix-Cached `Fork` Subagents i
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
