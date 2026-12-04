@@ -37,7 +37,7 @@ This reflection separates three choices: **context engineering** (what informati
 - **Pick orchestration by task.** A fixed workflow suits a known path; a ReAct loop (reason, act with a tool, observe, repeat) suits a short open-ended task; longer work may justify a planning and offload harness. Compare outcomes before adopting the extra machinery.
 - **Manage the context window deliberately.** Write useful findings outside it, select what this step needs, compress older material, and isolate noisy work. Each operation can also lose evidence if used carelessly.
 - **Language affects delivery, not a model's reasoning directly.** Holding model, tools, and context fixed is a useful comparison, though different software development kits (SDKs) may make those inputs easier or harder to implement.
-- **Our week:** [simple vs plan](/blog/simple-vs-plan-when-to-use-which/) both have uses; [observation masking](/blog/host-reclaim-plan-mode-ab-lessons/) cut spend but failed the root-cause analysis (RCA) quality gate.
+- **Our week:** [simple vs plan](/blog/simple-vs-plan-when-to-use-which/) both have uses; [observation masking](/blog/host-reclaim-plan-mode-ab-lessons/) cut spend but failed the RCA quality gate.
 - **Places to start:** The public repositories and context tools below offer examples, not a required stack. Trace cost and tool use alongside outcome quality.
 
 ---
@@ -61,7 +61,7 @@ LangChain's [context engineering for agents](https://www.langchain.com/blog/cont
 
 Anthropic's [building effective agents](https://www.anthropic.com/engineering/building-effective-agents) makes a complementary case for starting with the simplest workable design and defining tool interfaces carefully. A framework helps when it exposes state and decisions; it hinders debugging when it hides them.
 
-Provider application programming interfaces (APIs) such as Claude's memory tools, tool-result clearing, and server-side compaction offer ways to implement these operations. Clearing removes older tool responses from active context; compaction reduces the transcript. Neither is a Python-only idea, and neither guarantees that important evidence survives.
+Provider APIs such as Claude's memory tools, tool-result clearing, and server-side compaction offer ways to implement these operations. Clearing removes older tool responses from active context; compaction reduces the transcript. Neither is a Python-only idea, and neither guarantees that important evidence survives.
 
 ### 2. Deep harnesses, not “more agents”
 
@@ -164,7 +164,7 @@ These **public** repositories show different implementation patterns. The tables
 | **Python** | [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai) | Type-safe agents and tools with validation as a first-class citizen. A starting point for a typed single-agent loop in Python. |
 | **Python** | [huggingface/smolagents](https://github.com/huggingface/smolagents) | Minimal code-first agents. A compact example for examining tool calls and the agent loop. |
 | **Python / TypeScript** | [openai/openai-agents-python](https://github.com/openai/openai-agents-python) · [openai/openai-agents-js](https://github.com/openai/openai-agents-js) | Small primitives: agent, tools, handoffs, sessions, guardrails. Provider-friendly and easy to read end-to-end. |
-| **TypeScript** | [vercel/ai](https://github.com/vercel/ai) | Streaming + user interface (UI) + agent loop helpers for product teams. Reach for this when the agent is a feature inside a Next.js app, not a separate control plane. |
+| **TypeScript** | [vercel/ai](https://github.com/vercel/ai) | Streaming + UI + agent loop helpers for product teams. Reach for this when the agent is a feature inside a Next.js app, not a separate control plane. |
 | **Go** | [cloudwego/eino](https://github.com/cloudwego/eino) | CloudWeGo’s Go agent/orchestration toolkit. Another public Go path if you want to compare designs next to trpc-agent-go. |
 
 ### Multi-agent / role crews (use carefully)
@@ -222,7 +222,7 @@ A session cleaner built for one interactive host may still be useful there, but 
 
 | Tool | Mental model | Clients / access | Why checkout |
 |------|--------------|------------------|--------------|
-| Provider context APIs (Claude memory tool, tool-result clearing, server compaction) | Clear re-fetchable payloads; compact the transcript; note durable facts | Hypertext Transfer Protocol (HTTP) clients / official SDKs | Compare provider clearing and compaction before building a custom summarizer, and test recovery of evidence. See Anthropic’s [context engineering cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools). |
+| Provider context APIs (Claude memory tool, tool-result clearing, server compaction) | Clear re-fetchable payloads; compact the transcript; note durable facts | HTTP clients / official SDKs | Compare provider clearing and compaction before building a custom summarizer, and test recovery of evidence. See Anthropic’s [context engineering cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools). |
 | [langchain-ai/deepagents](https://github.com/langchain-ai/deepagents) | Offload bulky results to a filesystem, then summarize; isolate work in subagents | Python (patterns travel) | An open example of offload-before-summarize and context isolation; the pattern can be applied in another runtime. |
 | MCP resources + spill/note stores | Pointer in-window, payload out-of-window | Any MCP client language | Durable note first, then a smaller active window; check that the pointer can retrieve the source. |
 
@@ -269,7 +269,7 @@ A practical distinction is Mem0 for a bolt-on memory store, Graphiti/Zep when re
 - [Simple vs plan](/blog/simple-vs-plan-when-to-use-which/)
 - [Agent orchestration tax](/blog/agent-orchestration-tax-evals/)
 - [Claim-aware evidence packing](/blog/claim-aware-evidence-packing/)
-- [Go vs Python for artificial intelligence (AI) agents](/blog/why-go/)
+- [Go vs Python for AI agents](/blog/why-go/)
 - [Prompt caching for agents](/blog/prompt-caching-ai-agents/)
 
 ---
@@ -278,4 +278,4 @@ A practical distinction is Mem0 for a bolt-on memory store, Graphiti/Zep when re
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports, check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports, check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

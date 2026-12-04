@@ -23,7 +23,7 @@ faqs:
 
 After fixing [unattended-test failures](/blog/how-to-evaluate-ai-agents-clarifying-questions-zero-tool-calls/), we saw a planner help on some AppWorld tasks while using more total model input. A planner coordinates a worker with a narrower goal; a single agent keeps all available actions in one conversation. Measure both the largest prompt in any one model call and the sum across calls before choosing.
 
-Same [AppWorld](https://github.com/stonybrooknlp/appworld) stack rebuild (453 Model Context Protocol (MCP) tools) through the **Aiden agent runtime**. Part of the [Artificial intelligence (AI) agent evaluation series](/blog/fair-agent-evals-before-performance/). Earlier posts often showed plan **losing** to a direct MCP baseline when orchestration blocked before domain bugs mattered. In two task pairs after fixes, plan improved partial scores, but only one of those two passed the strict judge check. A follow-up smoke cohort ([simple vs plan: when to use which](/blog/simple-vs-plan-when-to-use-which/)) shows plan is not universal: simple ties on hard action tasks and wins on speed/cost.
+Same [AppWorld](https://github.com/stonybrooknlp/appworld) stack rebuild (453 Model Context Protocol (MCP) tools) through the **Aiden agent runtime**. Part of the [AI agent evaluation series](/blog/fair-agent-evals-before-performance/). Earlier posts often showed plan **losing** to a direct MCP baseline when orchestration blocked before domain bugs mattered. In two task pairs after fixes, plan improved partial scores, but only one of those two passed the strict judge check. A follow-up smoke cohort ([simple vs plan: when to use which](/blog/simple-vs-plan-when-to-use-which/)) shows plan is not universal: simple ties on hard action tasks and wins on speed/cost.
 
 ---
 
@@ -67,7 +67,7 @@ When comparing modes, record **failure class** next to pass% — an 85.7% with m
 
 With **453 MCP tools** after stack rebuild, simple mode pays the full catalog in one prompt. Plan’s coordinator sees meta-tools (`search_tools`, `create_agent`, …) plus compact handoffs.
 
-| Task | Mode | Coordinator peak prompt | Total prompt (all agents) | Large language model (LLM) calls |
+| Task | Mode | Coordinator peak prompt | Total prompt (all agents) | LLM calls |
 |------|------|------------------------:|--------------------------:|----------:|
 | Movie SMS (`29caf6f_1`) | Simple | **17,268** | 17,268 | 1 |
 | Movie SMS (`29caf6f_1`) | Plan | **9,398** | ~32,000 | 4 |
@@ -97,7 +97,7 @@ On plan **movie SMS** (`29caf6f_1`), it held:
 | Stage | What we measured |
 |-------|------------------|
 | Worker full tool transcript | Peak prompt **9,003** |
-| `create_agent` handoff | **292 bytes** JavaScript Object Notation (JSON) summary |
+| `create_agent` handoff | **292 bytes** JSON summary |
 | Coordinator next turn | Peak **9,398** |
 | Final answer | Two movie titles |
 
@@ -166,4 +166,4 @@ Log **failure class per attempt** (`instruction_over_broad`, `clarifying_questio
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

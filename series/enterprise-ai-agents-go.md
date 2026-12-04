@@ -13,7 +13,7 @@ faqs:
     answer: "Engineers interested in how agents run and fail in practice. The starter packs introduce the terms before the more detailed implementation posts."
 ---
 
-This series follows our work on an **AI agent runtime**—the software that manages a language model's tool calls, state, and retries—and **Aiden**, StackGen's platform for running agents across teams. Many examples involve site reliability engineering (SRE): investigating incidents and keeping services available. The posts mix implementation details, experiments, and lessons from things that went wrong. Results from our setup may not transfer directly to yours; the useful part is often the test or tradeoff, not our choice.
+This series follows our work on an **AI agent runtime**—the software that manages a language model's tool calls, state, and retries—and **Aiden**, StackGen's platform for running agents across teams. Many examples involve SRE: investigating incidents and keeping services available. The posts mix implementation details, experiments, and lessons from things that went wrong. Results from our setup may not transfer directly to yours; the useful part is often the test or tradeoff, not our choice.
 
 ## Start with a pack
 

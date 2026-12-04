@@ -12,7 +12,7 @@ permalink: /blog/diary-learning-loop/
 
 Retrieving a past note can help an agent remember an incident, but it does not change the workflow that produced a recurring mistake. By “learning loop” here, I mean using reviewed operational history to propose a change to that workflow or its policy.
 
-For example, repeated denials, a recurring sequence of site reliability engineering (SRE) steps, or an expensive integration could lead to a proposed change. These are patterns to investigate, not proof that a change will help. A human should be able to approve, edit, or dismiss the proposal.
+For example, repeated denials, a recurring sequence of SRE steps, or an expensive integration could lead to a proposed change. These are patterns to investigate, not proof that a change will help. A human should be able to approve, edit, or dismiss the proposal.
 
 In Aiden, our agent platform, we use a **diary → insight → human gate → materialize** path for [agent workflows](/topics/ai-agent-workflows/). “Materialize” means creating a reviewable draft, not changing production automatically. This is an operating model rather than a measured claim that proposals have already reduced incidents.
 
@@ -27,7 +27,7 @@ Then the digests sit unread.
 Three patterns the loop is intended to surface:
 
 1. **Recurring failure with no owner.** The same error class appears every maintenance window. The diary records it. Nobody promotes a guardrail.
-2. **Repetitive human choreography.** Discovery → triage → root-cause analysis (RCA) often in that order. Humans already invented a composite playbook; the platform never proposes one.
+2. **Repetitive human choreography.** Discovery → triage → RCA often in that order. Humans already invented a composite playbook; the platform never proposes one.
 3. **Policy friction that looks like security.** Legitimate team requests bounce for weeks. Operators work around with tickets. The policy never gets a refinement proposal.
 
 Adding memories may improve recall, but reducing repeated incidents or policy friction would require approved changes and outcome measurement.
@@ -50,7 +50,7 @@ Three jobs — map them to whatever runtime you already run:
 |---|---|
 | **Summarizer** | Bounds the token context and extracts boring facts (failures, sequences, spend, feedback) — honest about what it sampled. |
 | **Evaluator** | Compares those facts against a small taxonomy (table below) and emits **proposals only** — never silent deploys. |
-| **Materializer** | Turns an *approved* proposal into a typed draft artifact humans already know how to review (workflow draft, policy draft, documentation pull request (PR), ticket). |
+| **Materializer** | Turns an *approved* proposal into a typed draft artifact humans already know how to review (workflow draft, policy draft, documentation PR, ticket). |
 
 ```
 Daily digests + feedback + cost signals
@@ -88,7 +88,7 @@ A concise proposal makes review more feasible; complex policy changes may still 
 
 How you approve matters as much as *that* you approve.
 
-- **Prefer GitOps—reviewed changes in Git—when the change is code.** Policies, workflow definitions, and persona prompts that already live in git should materialize as a **draft pull request** (or equivalent reviewable diff) against that repo. Same review bar as Rego, runbooks, or Terraform — artificial intelligence (AI) does not get a side door.
+- **Prefer GitOps—reviewed changes in Git—when the change is code.** Policies, workflow definitions, and persona prompts that already live in git should materialize as a **draft pull request** (or equivalent reviewable diff) against that repo. Same review bar as Rego, runbooks, or Terraform — AI does not get a side door.
 - **A dashboard approval can help triage proposals, but is not enough by itself for production policy.** A dashboard “Approve / Dismiss” queue works for work in progress (WIP) and noise control. Shipping deny-rule text with only a button click — and no reviewable artifact — is how you recreate shadow information technology (IT) with nicer user experience (UX).
 - **A weekly queue too large to review carefully** recreates the [human-in-the-loop (HITL) paradox](/blog/hitl-paradox/). Cap WIP; shorter queues get real read time.
 
@@ -171,7 +171,7 @@ Related: [Pensieve memory](/blog/pensieve-memory/) is about forgetting and curat
 ## Related reading
 
 - [The HITL Paradox](/blog/hitl-paradox/) — approvals that create false confidence
-- [Large Language Model (LLM) Tokenomics for Production Agents](/blog/maintaining-tokenomics-with-aiden/) — bounding digests so offline jobs finish
+- [LLM Tokenomics for Production Agents](/blog/maintaining-tokenomics-with-aiden/) — bounding digests so offline jobs finish
 - [Evidence-Gated RCA — Prove, Then Narrate](/blog/evidence-gated-multiplane-rca/) — receipts before narrative
 - [From Demo to Deploy — Failure Modes with Receipts](/blog/demo-to-deploy-receipts/) — umbrella for prod-hardening lessons
 - More on [AI agent workflows](/topics/ai-agent-workflows/) · [AI agents for SRE](/topics/ai-agents-sre/)

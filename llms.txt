@@ -20,7 +20,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 - [ClickHouse on AWS: Self-Managed from First Principles]({{ "/series/clickhouse-on-aws/" | absolute_url }}): Full 48-post series on self-hosting ClickHouse at scale on cloud VMs without Kubernetes or data loss, powered by `chinit`.
 - [Service Rendered Efficiently]({{ "/series/service-rendered-efficiently/" | absolute_url }}): Sibling series on service culture, investigation product decisions, and operator outcomes.
 - [What Is an AI Agent Runtime?]({{ "/blog/what-is-an-ai-agent-runtime/" | absolute_url }}): Plain definition of the production agent loop vs platform, chatbot, or notebook demo.
-- [What Are SRE AI Agents?]({{ "/blog/what-are-sre-ai-agents/" | absolute_url }}): SRE AI agents for triage, RCA, and bounded autonomy, not demo theater.
+- [What Is an AI SRE?]({{ "/blog/what-are-sre-ai-agents/" | absolute_url }}): What an AI SRE is, what it can do on call, how it shows confidence, and how to evaluate one.
 - [Go vs Python for AI Agents: Concurrency, Deployment & Tools]({{ "/blog/why-go/" | absolute_url }}): Go vs Python for production agent runtimes: concurrency, deployment, and when Python still wins.
 
 ## Featured arcs

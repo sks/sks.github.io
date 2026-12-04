@@ -23,7 +23,7 @@ faqs:
 
 Passing unit tests does not establish that the live **Investigate** workflow still works in the internal test environment.
 
-While wiring a nightly black-box check—one that exercises the product through its external interfaces—for [Aiden](/blog/aiden-platform/)'s site reliability engineering (SRE) investigation path, we selected an active alert, started fresh investigations, judged each structured root cause analysis (RCA), and checked whether the conclusions agreed. The first continuous integration (CI) run failed because the harness misread an intermediate status. A later local full pass succeeded after the poller was corrected; that does not establish nightly reliability across alerts.
+While wiring a nightly black-box check—one that exercises the product through its external interfaces—for [Aiden](/blog/aiden-platform/)'s SRE investigation path, we selected an active alert, started fresh investigations, judged each structured RCA, and checked whether the conclusions agreed. The first CI run failed because the harness misread an intermediate status. A later local full pass succeeded after the poller was corrected; that does not establish nightly reliability across alerts.
 
 This sits next to [benchmarks for wall time and tool tax](/blog/ai-sre-agent-benchmarks-wall-time-tools-tokens/) and [“is the task actually done?”](/blog/is-the-task-actually-done/). Different axis: not “how expensive was the dig,” but **“does the live product path still produce stable RCAs tonight?”**
 
@@ -62,7 +62,7 @@ This tests the live workflow rather than comparing model quality in isolation. R
 
 *Prove the live path works once before paying to judge repeated runs.*
 
-The full path uses both live investigation wall time and large language model (LLM) judge and concurrence calls.
+The full path uses both live investigation wall time and LLM judge and concurrence calls.
 
 Running three investigations immediately cost time and model calls before we had checked:
 
@@ -153,7 +153,7 @@ For any live “button path” eval on an agent product:
 5. **Opt-in strict emptiness** — quiet nights warn unless forced  
 6. **Unbuffered logs** — if you cannot see poll ticks, you will sabotage yourself  
 
-Then schedule the expensive full mode nightly. Keep canary for pull request (PR) confidence and “did we break dogfood?” mornings.
+Then schedule the expensive full mode nightly. Keep canary for PR confidence and “did we break dogfood?” mornings.
 
 ---
 
@@ -171,4 +171,4 @@ Next steps are broader alert coverage, a cheaper deterministic agreement check b
 
 ---
 
-> StackGen develops artificial intelligence (AI) tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

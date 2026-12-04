@@ -10,7 +10,7 @@ tags: [ai-agents, sre, root-cause-analysis, incident-response, on-call, evaluati
 permalink: /blog/evidence-discarded/
 ---
 
-A site reliability engineering (SRE) agent—software that helps investigate service incidents—can also fail after finding a useful lead. In an internal test, the agent collected a concentrated metric signal, then concluded that the case could not be investigated. That is distinct from inventing a root cause. The signal supported further investigation, not necessarily a confirmed root-cause analysis (RCA).
+An SRE agent can also fail after finding a useful lead. In an internal test, the agent collected a concentrated metric signal, then concluded that the case could not be investigated. That is distinct from inventing a root cause. The signal supported further investigation, not necessarily a confirmed RCA.
 
 The alert card was real. The rule fetch returned the right title and triage queries. A broadened metrics window lit up a clear failure concentration near fire time: integration, environment, reason code, path. A responder reviewing the transcript would at least have had a reason to inspect the corresponding logs (event records).
 
@@ -18,7 +18,7 @@ The agent focused instead on a fingerprint miss and an unrelated firing alert in
 
 **This was not an empty-data case: the report dropped an observed lead.**
 
-That is a different epistemic bug than invention under emptiness, and a different one than [closing RCA before homework](/blog/curiosity-before-confidence/). Invention fills gaps with fiction. Premature confidence skips digs. **Abandon-after-lead** describes that loss between collection and summary. A mismatch in a secondary alert identifier or a quiet current window may warrant a check, but neither automatically erases a relevant measurement from the fire-time window. For [artificial intelligence (AI) agents for SRE](/topics/ai-agents-sre/), the tool log and final report should be reconcilable.
+That is a different epistemic bug than invention under emptiness, and a different one than [closing RCA before homework](/blog/curiosity-before-confidence/). Invention fills gaps with fiction. Premature confidence skips digs. **Abandon-after-lead** describes that loss between collection and summary. A mismatch in a secondary alert identifier or a quiet current window may warrant a check, but neither automatically erases a relevant measurement from the fire-time window. For [AI agents for SRE](/topics/ai-agents-sre/), the tool log and final report should be reconcilable.
 
 ---
 
@@ -126,7 +126,7 @@ A transcript fixture is not a substitute for tests against live, changing system
 2. **Match the rule before weighing peer alerts.** A matching rule payload should prompt careful continuation, not an automatic request for a new unique identifier (UID); verify any direct conflict.
 3. **Carry leads forward.** If notes contain `reason=…` / `path=…`, the conclusion should discuss their relevance or explain why they were rejected.
 4. **Time is part of the query.** Include the alert’s fire time and evaluation window in the first search.
-5. **Test omissions in continuous integration (CI).** If a recorded lead disappears from the summary, flag the test before adding a procedure that reinforces the omission.
+5. **Test omissions in CI.** If a recorded lead disappears from the summary, flag the test before adding a procedure that reinforces the omission.
 
 ---
 

@@ -21,9 +21,9 @@ faqs:
     answer: "No. Any planner-worker shape — LangGraph, CrewAI, AutoGen, OpenAI Agents, or an in-house tree — needs the same fairness gate before you compare modes."
 ---
 
-If you are trying to **evaluate artificial intelligence (AI) agents** on a tool-using benchmark, the first question is not “which mode wins?” It is **whether both modes could use the same tools on the worker that does the work.**
+If you are trying to **evaluate AI agents** on a tool-using benchmark, the first question is not “which mode wins?” It is **whether both modes could use the same tools on the worker that does the work.**
 
-We ran paired evaluations (evals) on [AppWorld](https://github.com/stonybrooknlp/appworld) — a controllable multi-app benchmark ([paper](https://arxiv.org/abs/2407.18901)) — through our agent runtime in Aiden, with domain application programming interfaces (APIs) exposed via [Model Context Protocol](https://modelcontextprotocol.io/) (MCP). The early cost comparison was misleading. The planner path looked cheaper until we found that its delegated workers often made **zero** calls to the app APIs, while the single-agent path actually attempted the task.
+We ran paired evaluations (evals) on [AppWorld](https://github.com/stonybrooknlp/appworld) — a controllable multi-app benchmark ([paper](https://arxiv.org/abs/2407.18901)) — through our agent runtime in Aiden, with domain APIs exposed via [Model Context Protocol](https://modelcontextprotocol.io/) (MCP). The early cost comparison was misleading. The planner path looked cheaper until we found that its delegated workers often made **zero** calls to the app APIs, while the single-agent path actually attempted the task.
 
 This post is part one of the **AppWorld agent eval series**: fix tool parity, then measure orchestration tax, then classify failure modes. Later posts cover [handoff gates](/blog/stop-duplicate-agent-workers-handoff-gate/), [local setup](/blog/running-appworld-locally-genie-agent-eval/), [unattended harness rules](/blog/how-to-evaluate-ai-agents-clarifying-questions-zero-tool-calls/), [MCP tool tax + pass@k](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/), and [simple vs plan routing](/blog/simple-vs-plan-when-to-use-which/). Part two: [orchestration tax](/blog/agent-orchestration-tax-evals/). Part three: [failure modes](/blog/ai-agent-eval-failure-modes/).
 
@@ -39,7 +39,7 @@ This is a **methodology** series about how to run fair planner-vs-single-agent e
 
 | Lens | What we measured | What Aiden ships in production |
 |------|------------------|-------------------------------|
-| **Benchmark** | [AppWorld](https://github.com/stonybrooknlp/appworld) — multi-app API mutation tasks (phone, payments, notes, …) | [Site reliability engineering (SRE) triage](/blog/ai-sre-agent-benchmarks-wall-time-tools-tokens/), [evidence-gated root cause analysis (RCA)](/blog/evidence-gated-multiplane-rca/), operator workflows |
+| **Benchmark** | [AppWorld](https://github.com/stonybrooknlp/appworld) — multi-app API mutation tasks (phone, payments, notes, …) | [SRE triage](/blog/ai-sre-agent-benchmarks-wall-time-tools-tokens/), [evidence-gated RCA](/blog/evidence-gated-multiplane-rca/), operator workflows |
 | **Goal of the run** | Calibrate fairness gates, orchestration tax, failure classes | Incident response, diagnostics, audit trails |
 | **Sample size** | 5–10 tasks per cohort (directional) | Customer environments with different service-level objectives (SLOs) |
 

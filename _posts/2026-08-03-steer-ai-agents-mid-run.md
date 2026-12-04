@@ -5,7 +5,7 @@ date: 2026-08-03 10:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 31
-description: "How do you contain an AI agent mid-incident or redirect it mid-run? Stop side effects at a safe tool boundary, enforce 5-tier AST shell severity and TurnOrigin gates, preserve the execution record, and require completion debt before finishing."
+description: "How to stop, redirect or contain an AI agent mid-run: deliver the correction at the next tool boundary, keep valid evidence, and block \"done\" until the change shows."
 image: /assets/images/og-hitl.png
 tags: [ai-agents, hitl, human-in-the-loop, feedback, orchestration, ux, aiden, production]
 permalink: /blog/steer-ai-agents-mid-run/
@@ -20,7 +20,7 @@ faqs:
     answer: "Stop new side effects at a safe boundary, preserve the execution record, keep authorization and approval checks in force, and resume only with a narrow target, allowed tools, budget, and completion check."
 ---
 
-## How do I let users interrupt or redirect an artificial intelligence (AI) agent mid-response?
+## How do I let users interrupt or redirect an AI agent mid-response?
 
 Deliver the correction at the next safe checkpoint between tool calls, keep trusted evidence when the task is still the same, and refuse to mark the run done until the final answer addresses that feedback. A stored comment that never reaches the loop is not mid-run steering.
 
@@ -252,4 +252,4 @@ Human-in-the-loop should mean more than approving a button at the end. A correct
 
 ---
 
-> StackGen develops AI tools for site reliability engineering (SRE), including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

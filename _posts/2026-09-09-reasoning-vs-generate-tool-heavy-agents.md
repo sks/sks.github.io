@@ -17,9 +17,9 @@ faqs:
     answer: "Higher elapsed time and tokens, hierarchical ReAcTree quality collapse without gates, and a habit of exploring catalogs before measuring."
 ---
 
-[Reasoning effort is not free](/blog/reasoning-effort-is-not-a-free-upgrade/). This is the cousin question: **reasoning model vs normal chat model** when the job is mostly tools. Which OpenAI application programming interface (API) you call is a third choice ([Completions vs Responses](/blog/chat-completions-vs-responses-api/)). A response identifier with the `resp_` prefix identifies the Responses endpoint, not the cause of a slow dig. Compare per-turn reasoning tokens, tool wait, and retries before attributing time to a model or API.
+[Reasoning effort is not free](/blog/reasoning-effort-is-not-a-free-upgrade/). This is the cousin question: **reasoning model vs normal chat model** when the job is mostly tools. Which OpenAI API you call is a third choice ([Completions vs Responses](/blog/chat-completions-vs-responses-api/)). A response identifier with the `resp_` prefix identifies the Responses endpoint, not the cause of a slow dig. Compare per-turn reasoning tokens, tool wait, and retries before attributing time to a model or API.
 
-Data: [six combos](/blog/six-model-mode-combos-alert-logs-bench/), voice: [what they write](/blog/what-reasoning-models-write-on-triage/). We ran one **single-agent ReAct (reasoning and acting)** and one **hierarchical ReAcTree** trial for each class ([what is ReAcTree?](/blog/what-is-reactree/) · [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424)).
+Data: [six combos](/blog/six-model-mode-combos-alert-logs-bench/), voice: [what they write](/blog/six-model-mode-combos-alert-logs-bench/#same-score-different-diagnoses). We ran one **single-agent ReAct (reasoning and acting)** and one **hierarchical ReAcTree** trial for each class ([what is ReAcTree?](/blog/what-is-reactree/) · [PDF](https://arxiv.org/pdf/2511.02424)).
 
 ---
 

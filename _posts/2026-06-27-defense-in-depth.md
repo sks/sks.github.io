@@ -9,7 +9,7 @@ image: /assets/images/og-governance.png
 tags: [security, ai-agents, hitl, governance, production]
 ---
 
-An agent with access to a shell, application programming interfaces (APIs), code repositories, or infrastructure can affect real systems. A prompt that asks it not to do harm is useful guidance, but it is not an access-control boundary. When we gave agents these tools, we added checks outside the model and applied them at tool execution.
+An agent with access to a shell, APIs, code repositories, or infrastructure can affect real systems. A prompt that asks it not to do harm is useful guidance, but it is not an access-control boundary. When we gave agents these tools, we added checks outside the model and applied them at tool execution.
 
 The layers below address different risks. They reduce exposure in our implementation; none proves that a system is secure.
 
@@ -23,7 +23,7 @@ The layers below address different risks. They reduce exposure in our implementa
 4. **Data exfiltration:** sensitive data, including personally identifiable information (PII), leaves through an output or external call.
 5. **Recursive resource use:** delegated agents spawn more work than the system can safely support.
 
-These are different failure modes for [production artificial intelligence (AI) agents](/topics/ai-agents-sre/). A policy on tool calls cannot, on its own, prevent secret exposure in every read result, and a good audit log cannot prevent a destructive action.
+These are different failure modes for [production AI agents](/topics/ai-agents-sre/). A policy on tool calls cannot, on its own, prevent secret exposure in every read result, and a good audit log cannot prevent a destructive action.
 
 ## Layer 1: Check the Request
 
@@ -43,7 +43,7 @@ Human-in-the-loop (HITL) approval applies to calls that can change external stat
 
 ## Layer 4: Check Claims Against Execution
 
-A completed agent may say it deployed successfully when a tool returned an error. We use a second large language model (LLM) to compare the response with the raw execution trace: which tools ran, and what they returned. Unsupported claims are flagged before being presented or used downstream. A different model looking at the raw trace is more independent than asking the agent to grade its own summary, but the reviewer can still miss a problem. For important changes, also verify the actual system state.
+A completed agent may say it deployed successfully when a tool returned an error. We use a second LLM to compare the response with the raw execution trace: which tools ran, and what they returned. Unsupported claims are flagged before being presented or used downstream. A different model looking at the raw trace is more independent than asking the agent to grade its own summary, but the reviewer can still miss a problem. For important changes, also verify the actual system state.
 
 ## Layer 5: Keep an Audit Record
 
@@ -63,7 +63,7 @@ The diagram separates preventive gates from post-execution claim review and audi
 
 - [The HITL Paradox](/blog/hitl-paradox/) — when human approval helps or hurts
 - [AI Agent Runtime vs Platform — Why We Split Them](/blog/aiden-platform/) — where policy enforcement lives
-- More on [AI agents for site reliability engineering (SRE)](/topics/ai-agents-sre/) · full [series](/series/enterprise-ai-agents-go/)
+- More on [AI agents for SRE](/topics/ai-agents-sre/) · full [series](/series/enterprise-ai-agents-go/)
 
 ---
 

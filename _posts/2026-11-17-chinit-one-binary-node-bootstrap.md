@@ -25,7 +25,7 @@ faqs:
 ---
 
 This is a story about the least-reviewed production code in any
-self-managed fleet. The data definition language (DDL) gets reviewed. The dashboards get reviewed. The
+self-managed fleet. The DDL gets reviewed. The dashboards get reviewed. The
 thing that runs between an instance launching and the first successful
 query — the boot script — gets templated by the infrastructure-as-code
 (IaC) tool, grown to three thousand lines, and read by no one until

@@ -18,9 +18,9 @@ faqs:
 
 An agent can remain available while its decisions become less useful. Availability alone will not show that failure.
 
-A Hypertext Transfer Protocol (HTTP) 200 response confirms that a request completed, not that an artificial intelligence (AI) agent classified an alert correctly. A misclassification can still return a successful response. For example, even 10,000 misclassified PagerDuty alerts would not necessarily lower application programming interface (API) uptime.
+An HTTP 200 response confirms that a request completed, not that an AI agent classified an alert correctly. A misclassification can still return a successful response. For example, even 10,000 misclassified PagerDuty alerts would not necessarily lower API uptime.
 
-**Site reliability engineering (SRE)** for agentic systems adds checks on decisions made by AI agents—software that can select tools and take steps toward a task. If an agent can propose or perform bounded production changes, latency, error rate, and saturation still matter, but they do not measure whether the decision was appropriate.
+**SRE** for agentic systems adds checks on decisions made by AI agents—software that can select tools and take steps toward a task. If an agent can propose or perform bounded production changes, latency, error rate, and saturation still matter, but they do not measure whether the decision was appropriate.
 
 Decision quality needs separate measurement.
 
@@ -28,7 +28,7 @@ Decision quality needs separate measurement.
 
 ## The Problem: Agentic Drift and Silent Failures
 
-When we deployed the agent runtime for [Aiden](/blog/aiden-platform/) to handle incident triage, process health and latency dashboards looked normal. The large language model (LLM) provider latency was within bounds.
+When we deployed the agent runtime for [Aiden](/blog/aiden-platform/) to handle incident triage, process health and latency dashboards looked normal. The LLM provider latency was within bounds.
 
 But behind the scenes, a subtle change in the underlying foundational model caused the agent to become overly cautious. It started escalating alerts to humans that it previously handled autonomously. Infrastructure metrics did not capture the change; in our observed workflow, utility dropped by 40%. That figure describes this deployment, not a general rate of agent drift.
 

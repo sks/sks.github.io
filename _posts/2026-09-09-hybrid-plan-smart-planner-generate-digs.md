@@ -46,7 +46,7 @@ User → plan root (task_type=planning)
 
 The cost came from the model map. Every `good_for_task` entry, including `tool_calling`, selected the same high-effort Responses reasoning model. Thus every dig worker paid for reasoning before its Grafana calls. The runtime correctly followed the configuration; the configuration failed to distinguish planning from measurement.
 
-That is not “reasoning is bad at site reliability engineering (SRE).” It is **reasoning spent on the wrong turn**.
+That is not “reasoning is bad at SRE.” It is **reasoning spent on the wrong turn**.
 
 ---
 
@@ -71,7 +71,7 @@ In this harness, planning and `tool_calling` were already separate task types, s
 
 ## Receipt (obfuscated)
 
-Job: hierarchical plan on a live **application programming interface (API) availability burn-rate** card. One Grafana tool plane. Same prompt across seats.
+Job: hierarchical plan on a live **API availability burn-rate** card. One Grafana tool plane. Same prompt across seats.
 
 | Roster | Wall | Digs | What closed |
 |--------|------|------|-------------|

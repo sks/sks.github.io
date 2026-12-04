@@ -23,7 +23,7 @@ faqs:
 
 In an unattended benchmark run, nobody is available to answer a clarifying question. A worker that reports completion without calling the simulated apps has not shown that it changed their state. Treat both as test-run failures here; in an interactive product, asking the user may be exactly the right behavior.
 
-This is part of our [Artificial intelligence (AI) agent evaluation series](/blog/fair-agent-evals-before-performance/) on [AppWorld](https://github.com/stonybrooknlp/appworld) ([paper](https://arxiv.org/abs/2407.18901)) through the **Aiden agent runtime**. Prerequisite: [running AppWorld locally](/blog/running-appworld-locally-genie-agent-eval/). **Next in the pair:** [multi-agent vs single-agent quality and token tax](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/). **Capstone:** [simple vs plan: when to use which](/blog/simple-vs-plan-when-to-use-which/).
+This is part of our [AI agent evaluation series](/blog/fair-agent-evals-before-performance/) on [AppWorld](https://github.com/stonybrooknlp/appworld) ([paper](https://arxiv.org/abs/2407.18901)) through the **Aiden agent runtime**. Prerequisite: [running AppWorld locally](/blog/running-appworld-locally-genie-agent-eval/). **Next in the pair:** [multi-agent vs single-agent quality and token tax](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/). **Capstone:** [simple vs plan: when to use which](/blog/simple-vs-plan-when-to-use-which/).
 
 ---
 
@@ -59,7 +59,7 @@ In a four-task plan cohort, **3/4** met the reported pass condition after the un
 | Signal | Harness action |
 |--------|----------------|
 | `ask_clarifying_question` in logs | Force `success = false` even if evaluate later passes |
-| Coordinator blocked on human-in-the-loop | Same — unattended mode must not wait on a user interface (UI) |
+| Coordinator blocked on human-in-the-loop | Same — unattended mode must not wait on a UI |
 
 The runtime persona already says “infer from tools, don’t ask.” Benchmark config must **enforce** it:
 
@@ -81,7 +81,7 @@ On the same playlist task, a plan worker logged **“task completed with zero to
 
 What happened:
 
-- Lightweight plan steps defaulted to **structured planning JavaScript Object Notation (JSON)** instead of **tool_calling** when AppWorld tools were on the worker.
+- Lightweight plan steps defaulted to **structured planning JSON** instead of **tool_calling** when AppWorld tools were on the worker.
 - The stage router treated zero-tool prose as **early exit** — later stages never ran.
 
 **Monday-morning rule:** log **domain tool calls per worker** in handoff payloads. If a task requires app mutations and a spawned worker made no domain calls, retry within a bounded budget or fail — do not accept coordinator prose as completion. A legitimate read-only task needs a different check.
@@ -98,7 +98,7 @@ Same errand, same judge, two shapes — **Spotify playlist from workout note** (
 
 | Mode | Score (pre-fix cohort) | Dominant blocker |
 |------|------------------------:|------------------|
-| MCP baseline (direct script) | **60%** | AppWorld `show_song` / `search_songs` Hypertext Transfer Protocol (HTTP) 500s; queue duration eval |
+| MCP baseline (direct script) | **60%** | AppWorld `show_song` / `search_songs` HTTP 500s; queue duration eval |
 | Plan (planner tree) | **0%** | Zero-tool workers, clarify stalls, auth loop traps |
 
 That gap is not “MCP is smarter.” It is **layer separation**:
@@ -124,7 +124,7 @@ Unattended AppWorld policy is easy to put in the wrong layer.
 
 **Do not fork the production agent runtime** for AppWorld-only guards. Product runtime stays general; the benchmark is opinionated. If a knob only exists to make AppWorld green, keep it in the [open-source harness](https://github.com/stackgenhq/genie/tree/main/examples/appworld-routing).
 
-Product code can still grow **generic** gates (handoff size, domain tool counts) when they help every customer. AppWorld task identifiers (IDs) in `pkg/` is the smell.
+Product code can still grow **generic** gates (handoff size, domain tool counts) when they help every customer. AppWorld task IDs in `pkg/` is the smell.
 
 ---
 
@@ -169,4 +169,4 @@ Pair with [Anthropic’s agent eval guide](https://www.anthropic.com/engineering
 
 ---
 
-> 🚀 **We're building AI-powered site reliability engineering (SRE) at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft root cause analysis (RCA) reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.
+> 🚀 **We're building AI-powered SRE at StackGen.** If you're tired of 3 AM pages and want AI agents that triage incidents, run diagnostics, and draft RCA reports — check out [ai.stackgen.com](https://ai.stackgen.com) and try our new SRE offering.

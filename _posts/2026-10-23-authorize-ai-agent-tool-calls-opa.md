@@ -20,7 +20,7 @@ faqs:
     answer: "For allow-list catalogs, yes (default allow := false). For a single deny rule like blocking secret writes, default allow := true and flip only matching calls is easier to reason about."
 ---
 
-How do you authorize artificial intelligence (AI) agent tool calls with Open Policy Agent (OPA)? You put a decision between the model and the tool.
+How do you authorize AI agent tool calls with Open Policy Agent (OPA)? You put a decision between the model and the tool.
 
 The agent can still *choose* `gh secret set`. Policy decides whether that call ever reaches the shell. That is the same enforcement-point story Model Context Protocol (MCP) tutorials and [OpenShell](https://developer.nvidia.com/blog/run-autonomous-self-evolving-agents-more-safely-with-nvidia-openshell/) tell: controls outside the agent, evaluated before side effects. [Why OPA](/blog/why-opa-for-ai-agent-guardrails/) covered the history. This post ships the first Rego lab.
 
@@ -49,7 +49,7 @@ Architecture in one sequence:
 
 1. Model emits a tool call (name + arguments).
 2. **Policy enforcement point (PEP)** (Guild runtime) loads policies attached to that agent.
-3. Runtime builds a **factsheet** JavaScript Object Notation (JSON) document and sends it to the **policy decision point (PDP)** (OPA).
+3. Runtime builds a **factsheet** JSON document and sends it to the **policy decision point (PDP)** (OPA).
 4. Rego returns allow, deny, or ask (`approval_required`).
 5. Only on allow (or after human approve) does the tool execute.
 
@@ -131,7 +131,7 @@ make opa-test
 # or: opa test 01-deny-secret-write
 ```
 
-Lab `01-deny-secret-write/` holds `policy.rego` and `policy_test.rego`. Fixtures under `fixtures/` show the factsheet shape for playground or evaluate application programming interfaces (APIs).
+Lab `01-deny-secret-write/` holds `policy.rego` and `policy_test.rego`. Fixtures under `fixtures/` show the factsheet shape for playground or evaluate APIs.
 
 Do not attach a policy you have not tested. A wrong deny bricks a demo; a missing deny ships a secret write.
 

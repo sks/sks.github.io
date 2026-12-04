@@ -21,13 +21,13 @@ faqs:
     answer: "If the team is under 10 with no dedicated DBA, you need ClickPipes or warehouse connectors now, or you want zero upgrade labor, buy. If the workload is predictable and large, spot economics are available, or per-tenant chargeback and air-gapped compliance matter, self-managed wins. Remember leaving Cloud means a data export plus DDL cleanup, because SharedMergeTree does not exist in OSS."
 ---
 
-Everything so far in this series is the honest current answer. ReplicatedMergeTree for durability, Keeper for coordination, Amazon Simple Storage Service (S3)-backed tiered policies for cheap storage, spot readers for cheap compute. Run it, and the bill stays predictable.
+Everything so far in this series is the honest current answer. ReplicatedMergeTree for durability, Keeper for coordination, S3-backed tiered policies for cheap storage, spot readers for cheap compute. Run it, and the bill stays predictable.
 
 But the architecture has one structural cost. Structural means it is built into the design, not caused by bad settings. Each replica keeps its own copy of the data, so S3 storage scales with replica count. Three readers means three copies of everything. I run a log analytics platform on this design, and I think about that line item every month. This post covers what is coming to fix it — Content-Addressed Storage (CAS) and Iceberg from Project Antalya — and the honest decision about when to stop building and buy ClickHouse Cloud.
 
 **Key takeaways**
 
-- CAS (experimental, Altinity Antalya 26.6) makes storage content-addressed: one object pool shared by all replicas, ~14-second initialization on a new replica, no data definition language (DDL) rewrite. Altinity's guidance: cold tier today, not primary storage.
+- CAS (experimental, Altinity Antalya 26.6) makes storage content-addressed: one object pool shared by all replicas, ~14-second initialization on a new replica, no DDL rewrite. Altinity's guidance: cold tier today, not primary storage.
 - Iceberg puts table data in an open format other engines (Spark, Trino, DuckDB) can read — a different trade than CAS's drop-in simplicity.
 - ClickHouse Cloud buys SharedMergeTree, compute-compute separation, and ClickPipes — at metered pricing and with lock-in: `SHOW CREATE TABLE` returns `Shared*` engines that don't exist in open-source software (OSS).
 {: .key-takeaways}
@@ -60,7 +60,7 @@ After CAS — one object pool, references shared
 
 CAS — Content-Addressed Storage — shipped experimental in [Altinity Antalya 26.6](https://altinity.com/blog/introducing-cas-drop-in-compute-storage-separation-for-clickhouse-mergetree-tables) (September 2026). The design is one change: `metadata_type=cas` on an existing `object_storage` disk type. It is a **disk type, not a new table engine**, so it works with every MergeTree engine — no DDL rewrite, no re-ingestion, no application changes.
 
-The core idea is a fingerprint. Think of parcel tracking, or how git version control stores files: every page gets an identifier (ID) stamped from its content, not from where it came from. Two branches that print the same page discover they hold the same fingerprint, so the page exists only once. Any branch can find any page by fingerprint alone.
+The core idea is a fingerprint. Think of parcel tracking, or how git version control stores files: every page gets an ID stamped from its content, not from where it came from. Two branches that print the same page discover they hold the same fingerprint, so the page exists only once. Any branch can find any page by fingerprint alone.
 
 How it works, in order:
 
@@ -71,11 +71,11 @@ How it works, in order:
 5. Garbage collection (GC) — identifying and deleting unreferenced objects — is proven with Temporal Logic of Actions (TLA+). TLA+ is a formal method: a mathematical proof that a protocol has no bad interleavings. (GC is where zero-copy died.)
 6. A 200-million-row table initializes on a **new** replica in ~14 seconds: the new replica publishes references to the existing objects instead of copying 200M rows over the network — like a new branch office receiving the archive's catalog and finding every page already exists.
 
-Current state: functionally complete for Amazon Web Services (AWS) S3 and Google Cloud Storage (GCS); Azure pending. Limits: experimental status, and insert-heavy paths are not fully optimized. Altinity's own guidance is to run CAS as a **cold tier** — write locally, TTL-move merged parts to the CAS disk — not as primary storage. Discussion and operator feedback live in [altinity/clickhouse-operator#1951](https://github.com/Altinity/clickhouse-operator/issues/1951).
+Current state: functionally complete for AWS S3 and Google Cloud Storage (GCS); Azure pending. Limits: experimental status, and insert-heavy paths are not fully optimized. Altinity's own guidance is to run CAS as a **cold tier** — write locally, TTL-move merged parts to the CAS disk — not as primary storage. Discussion and operator feedback live in [altinity/clickhouse-operator#1951](https://github.com/Altinity/clickhouse-operator/issues/1951).
 
 ## Why CAS beats the zero-copy approach
 
-ClickHouse tried this before, and the failure is worth studying. Zero-copy replication stamped every page with the **owner's** name: "borrowed from branch 1." When branch 1 left, the pages it "owned" became orphans nobody dared throw away. That is why its garbage collection was broken: no one could prove a page was safe to delete. Zero-copy was deprecated in 2025 ([pull request (PR) #82250](https://github.com/ClickHouse/ClickHouse/pull/82250)).
+ClickHouse tried this before, and the failure is worth studying. Zero-copy replication stamped every page with the **owner's** name: "borrowed from branch 1." When branch 1 left, the pages it "owned" became orphans nobody dared throw away. That is why its garbage collection was broken: no one could prove a page was safe to delete. Zero-copy was deprecated in 2025 ([PR #82250](https://github.com/ClickHouse/ClickHouse/pull/82250)).
 
 The fix is not better bookkeeping on "who owns this object." It is removing ownership entirely:
 
@@ -84,7 +84,7 @@ The fix is not better bookkeeping on "who owns this object." It is removing owne
 
 ## Iceberg: share with everyone
 
-[Apache Iceberg](https://iceberg.apache.org/) is the other half of [Project Antalya](https://altinity.com/blog). Iceberg is an open table format — data plus metadata files on S3 that define tables, partitions, and snapshots. Compare publishing your archive in Portable Document Format (PDF) instead of a company-only filing system: anyone with a PDF reader can open it, not just your own staff. Write table data in Iceberg and Spark, Trino, and DuckDB read it directly, no ClickHouse in between.
+[Apache Iceberg](https://iceberg.apache.org/) is the other half of [Project Antalya](https://altinity.com/blog). Iceberg is an open table format — data plus metadata files on S3 that define tables, partitions, and snapshots. Compare publishing your archive in PDF instead of a company-only filing system: anyone with a PDF reader can open it, not just your own staff. Write table data in Iceberg and Spark, Trino, and DuckDB read it directly, no ClickHouse in between.
 
 That is a different trade than CAS:
 
@@ -114,7 +114,7 @@ The decision checklist, in order:
 
 ## What this series chose, and why
 
-I self-manage. The workload is log analytics: predictable in shape, bursty in arrival, spot-tolerant on the reader side. Spot economics are available. Per-tenant isolation and chargeback are requirements, and per-tenant S3 prefixes deliver both without extra infrastructure. The team is small but has SRE skills — site reliability engineering, the practice of running systems with automation and monitoring — and the platform already runs Amazon Elastic Compute Cloud (EC2), S3, and Terraform.
+I self-manage. The workload is log analytics: predictable in shape, bursty in arrival, spot-tolerant on the reader side. Spot economics are available. Per-tenant isolation and chargeback are requirements, and per-tenant S3 prefixes deliver both without extra infrastructure. The team is small but has SRE skills — site reliability engineering, the practice of running systems with automation and monitoring — and the platform already runs EC2, S3, and Terraform.
 
 If any of those changed — team under 10 with no SRE skill, no spot availability, or a hard requirement for ClickPipes next quarter — the checklist above says Cloud, and I would buy it. Self-managed is not an identity. It is an answer for a specific shape of workload, and it must keep being the cheaper answer every month. And to make self-hosting at scale accessible without building 3,600 lines of custom boot and recovery scripts, we open-sourced the entire VM lifecycle manager — supporting both standard `ReplicatedMergeTree` and `1×` S3 `CAS` — as **[`chinit`](https://github.com/stackgenhq/chinit)** ([documentation](https://stackgenhq.github.io/chinit/)).
 

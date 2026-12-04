@@ -19,7 +19,7 @@ faqs:
 
 A runbook can tell an incident agent which queries to try, but it cannot describe every dependency or data gap in a changing environment. We found that the agent also needed a map of the services and evidence it could check.
 
-Our site reliability engineering (SRE) copilot investigated incidents across several data sources. The work spanned **multiple observability planes** (metrics, logs, traces, and an analytics warehouse), **fixed-stage pipelines** (a directed graph of plan → gather → present — not a free-form chat loop), and two intake shapes: firing alerts and human symptom tickets.
+Our SRE copilot investigated incidents across several data sources. The work spanned **multiple observability planes** (metrics, logs, traces, and an analytics warehouse), **fixed-stage pipelines** (a directed graph of plan → gather → present — not a free-form chat loop), and two intake shapes: firing alerts and human symptom tickets.
 
 Both intake paths exposed a similar limit:
 
@@ -37,11 +37,11 @@ A map is not another markdown standard operating procedure (SOP). In our design 
 
 Discovery already knows which integrations exist (metrics, logs, warehouse, Git), which services and env tags appear in your estate, and which repos deploy to which workloads. Inject the available graph at investigation launch so the agent starts with known connections rather than assuming dependencies. Discovery can be incomplete or stale, so the graph remains a starting hypothesis.
 
-Without it, every incident is a blind crawl. With it, "check deploy correlation" is a first-class probe, not folklore buried in a static Portable Document Format (PDF).
+Without it, every incident is a blind crawl. With it, "check deploy correlation" is a first-class probe, not folklore buried in a static PDF.
 
 ### 2. Verify-first probes
 
-Each investigation branch must write **structured evidence** — machine-checkable keys like `queue_depth_spike=true`, `readiness_pct=96.6`, or `warehouse_crosscheck=mismatch`. Root-cause analysis (RCA) prose comes *after* those fields exist.
+Each investigation branch must write **structured evidence** — machine-checkable keys like `queue_depth_spike=true`, `readiness_pct=96.6`, or `warehouse_crosscheck=mismatch`. RCA prose comes *after* those fields exist.
 
 A proposed **hypothesis verifier** would map those keys to a root-cause class using deterministic code rather than a second model. Structured fields support checking but do not themselves establish causality; an operator must be able to challenge the class.
 
@@ -101,7 +101,7 @@ Runbooks stay valid when:
 | **Stable, bounded archetypes** | You've closed the same alert class fifty times; the probe sequence is known (queue depth → consumer tag → rebalance). Encode that as **recipes on the map**, not rediscovery every run. |
 | **Reference demo** | Greenfield estates need a worked example before discovery is rich. A reference notebook as an **optional demo** while the platform map matures is fine. |
 | **Human-in-the-loop (HITL) remediation** | The map ends at evidence and class. The runbook documents who approves scale-down, which job to run, what lands in the ticket. Investigation vs blast-radius governance are different artifacts. |
-| **Local overlay** | Env-specific dashboard identifiers (IDs), tag quirks, "always widen to 7d on this monitor." **Templates on top of** topology + verifier — not the entire navigation layer. |
+| **Local overlay** | Env-specific dashboard IDs, tag quirks, "always widen to 7d on this monitor." **Templates on top of** topology + verifier — not the entire navigation layer. |
 
 The failure mode was **runbook as sole navigation**: many estate-specific pages compensated for missing discovery and verification. Topology, gates, and memory are intended to supplement those pages; their effectiveness still has to be tested against live investigations.
 
@@ -117,7 +117,7 @@ Common patterns:
 - **Loudest spike wins** — rank correlation over causation.
 - **Hollow gather** — fluent narrative while a middle stage never committed tool receipts.
 - **Premature "observability gap"** — give up before widening the window, fixing env tags, or running tag discovery.
-- **Sub-agent loops** — spawn helpers until a **spawn budget** (max large language model (LLM) turns per worker) exhausts, leaving `pending_from_*` stubs the gate accepts anyway.
+- **Sub-agent loops** — spawn helpers until a **spawn budget** (max LLM turns per worker) exhausts, leaving `pending_from_*` stubs the gate accepts anyway.
 
 Operators need **receipts**: concrete IDs, numeric key performance indicators (KPIs), ruled-out branches, and next probes that survive a deterministic check.
 
@@ -143,7 +143,7 @@ Different alerts, same script failures — two parallel use cases, one failure t
 | Primary scope key identified with evidence | Pasted **redacted placeholder tokens** into Structured Query Language (SQL) → syntax errors → retry loop |
 | Cross-plane **crosscheck** resolved | Left `pending` forever while gather declared complete |
 | Queue consumer or pod health with concrete fields | Wrote `blocked: no data` or `pending_from_*` while gate cheered on non-empty text |
-| Presentation uses gather transcript | Read only navigation JavaScript Object Notation (JSON) ("FINISH, iter=1") and ignored evidence |
+| Presentation uses gather transcript | Read only navigation JSON ("FINISH, iter=1") and ignored evidence |
 
 Fixes were rarely "more poetry in the runbook." They were **topology + verifier + gates**: universally unique identifier (UUID)-aware regex, forbidden hollow stubs (`branch dispatched…` is not evidence), spawn contracts that allow tag-discovery tools, and headlines that say **no active incident on scoped path** when the signal is inactive. The runbook's *probe ideas* were often right; the platform had not encoded them as structured evidence and gates.
 
@@ -171,7 +171,7 @@ Gates are only as honest as their tests. We learned that the hard way:
 - **The reality:** The agent correctly emitted a raw **`UUID`**.
 - **The result:** False failure — and shape-only gates that accepted **empty shells** while rejecting valid data.
 
-We also shipped a gate regular expression with **negative lookahead**. Go’s RE2 regular-expression engine does not support that syntax, so the gate crashed after gather had produced evidence. Both passing and failing fixtures, plus compilation of gate expressions in continuous integration (CI), would have caught this before a run.
+We also shipped a gate regular expression with **negative lookahead**. Go’s RE2 regular-expression engine does not support that syntax, so the gate crashed after gather had produced evidence. Both passing and failing fixtures, plus compilation of gate expressions in CI, would have caught this before a run.
 
 **Lesson:** treat gates like unit tests — pass *and* fail fixtures, run in CI, score tool effects not mood words.
 
@@ -227,7 +227,7 @@ Possible next experiments include hypothesize-then-verify, causal graphs pruned 
 **Further reading (same series):**
 
 - [Evidence-Gated RCA — Prove, Then Narrate](/blog/evidence-gated-multiplane-rca/)
-- [How We Debug Multi-Stage Artificial Intelligence (AI) Agent Workflows](/blog/bring-up-agent-workflows-like-hardware/)
+- [How We Debug Multi-Stage AI Agent Workflows](/blog/bring-up-agent-workflows-like-hardware/)
 - [Evidence-Based Verification](/blog/evidence-based-verification/)
 - [AI-Augmented Incident Triage](/blog/ai-incident-triage-sre/)
 

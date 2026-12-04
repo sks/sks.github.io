@@ -21,7 +21,7 @@ faqs:
     answer: "No. An S3 gateway endpoint keeps traffic inside the VPC for free. NAT gateway processing costs $0.045/GB, which adds up fast on write-heavy log ingestion."
 ---
 
-Amazon Simple Storage Service (S3) is cheap and effectively unlimited. Amazon Elastic Compute Cloud (EC2) instances are neither. So all table data in the log analytics platform I run lives in S3, and the ClickHouse nodes are replaceable compute. They cache hot data on local disks, merge parts, and write the results back to the bucket.
+S3 is cheap and effectively unlimited. EC2 instances are neither. So all table data in the log analytics platform I run lives in S3, and the ClickHouse nodes are replaceable compute. They cache hot data on local disks, merge parts, and write the results back to the bucket.
 
 Think of an unlimited cheap warehouse outside the city, plus a small shop counter in town where you keep bestsellers. The warehouse holds everything; the counter holds only what customers ask for most. In ClickHouse terms, the warehouse is the S3 bucket, and the counter is the EC2 instance's local disk. That is the same separated-storage idea ClickHouse Cloud is built on, self-managed. Onboarding is the win: a new tenant is an S3 prefix plus a storage policy, not a capacity-planning project. This post covers the storage policy, the insert and read tuning S3 forces on you, and the one Elastic Block Store (EBS) volume you cannot lose. Reference: [storing data](https://clickhouse.com/docs/en/operations/storing-data).
 

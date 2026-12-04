@@ -24,9 +24,9 @@ faqs:
 
 > **[updated 2026-Dec-03 — added follow-up links to the 10-harness multi-agent teardown & `Reason → Probe → Delegate` matrix (`#94`) and Go `PlanModeGuard` / `ContextFork` blueprint (`#95`).]**
 
-For an artificial intelligence (AI) agent that investigates incidents—software that uses a model to select tools and examine results—one design decision is **single-agent vs multi-agent orchestration**: one loop with tools, or a planner coordinating several loops. More loops can enable parallel work, but they also add handoffs and cost.
+For an AI agent that investigates incidents—software that uses a model to select tools and examine results—one design decision is **single-agent vs multi-agent orchestration**: one loop with tools, or a planner coordinating several loops. More loops can enable parallel work, but they also add handoffs and cost.
 
-We compared the two shapes on one [incident triage](/topics/ai-incident-triage/) job for site reliability engineering (SRE): **same prompt, models, tools, and budgets**; the intended difference was execution shape. One path was a **single parent-first agent**. The other kept a **ReAcTree-style planner** that could spawn children.
+We compared the two shapes on one [incident triage](/topics/ai-incident-triage/) job for SRE: **same prompt, models, tools, and budgets**; the intended difference was execution shape. One path was a **single parent-first agent**. The other kept a **ReAcTree-style planner** that could spawn children.
 
 This is not a takedown of either. Both paths produced the **same class of findings** in this single run. The comparison helps decide what to test next, not which architecture always wins.
 
@@ -62,7 +62,7 @@ Counting tools does not make a system multi-agent. **Counting cognitive loops** 
 
 We used a **read-only cluster health triage**: inspect nodes and workloads, mark unavailable planes as not applicable, satisfy a completion gate, then write Theory / Impact / Do-this-now with concrete unhealthy names.
 
-That is a **single-plane** job on purpose. It is where orchestration either proves useful — or shows up as pure coordination cost. It is *not* a claim that every SRE investigation looks like this. Multi-plane root cause analysis (RCA) (metrics + logs + change history) is a different beast ([evidence-gated RCA](/blog/evidence-gated-multiplane-rca/), [hypothesis ladder](/blog/hypothesis-ladder/)).
+That is a **single-plane** job on purpose. It is where orchestration either proves useful — or shows up as pure coordination cost. It is *not* a claim that every SRE investigation looks like this. Multi-plane RCA (metrics + logs + change history) is a different beast ([evidence-gated RCA](/blog/evidence-gated-multiplane-rca/), [hypothesis ladder](/blog/hypothesis-ladder/)).
 
 ---
 
@@ -154,7 +154,7 @@ Ask these before you pick a shape:
 Early runs lied until we fixed setup. Worth naming so your own A/Bs stay honest:
 
 1. **Budgets that do not actually apply** to the path under test
-2. **Redaction that hides tool names and identifiers (IDs)** the model must use
+2. **Redaction that hides tool names and IDs** the model must use
 3. **HITL clarify** on unattended benches (multi-agent especially)
 4. **Completion at the wrong altitude** (child done, root still retries)
 5. **Loop detectors** that punish legitimate batch inspection

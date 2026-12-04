@@ -19,7 +19,7 @@ faqs:
     answer: "No. A single run is a receipt you can argue about, not a reliability claim. Repeat the same incident, and treat missing registry models as skipped seats, not losses."
 ---
 
-A continuous-integration (CI) evaluation reran nine times, but each attempt drew a different injected incident. Ranking those attempts by wall time would conflate model behavior with fault difficulty.
+A CI evaluation reran nine times, but each attempt drew a different injected incident. Ranking those attempts by wall time would conflate model behavior with fault difficulty.
 
 Each attempt investigated a **different** injected fault. The cheap seat got a two-call image-tag miss. The expensive Correct seat got a long database-authentication miss. The combined efficiency number printed **100** for four different Correct runs because they all finished under the token and wall allowances.
 
@@ -34,7 +34,7 @@ For a narrower comparison, we fixed the checkout incident and bound **one regist
 - Sampling a random incident per rerun mixes **fault difficulty** with **model skill**. Rank only after everyone sits the same case.
 - On a checkout outage caused by a payment feature flag set to fail every charge, **claude-fable-5** was the efficient Correct close (113s, 26k new input tokens, 6 model turns / 16 tools, judge 100).
 - **claude-opus-4-8** was reasonably fast and still **Incorrect** (it blamed a sibling catalog CrashLoop). Cheap-and-wrong is last.
-- A combined “session efficiency” score saturated at 100 for every Correct seat under about 1M billed tokens and 3 minutes. Do not use it to pick a model. See [session efficiency should not beat accuracy](/blog/session-efficiency-should-not-beat-accuracy/) and [relative efficiency scores lie](/blog/relative-efficiency-scores-lie/).
+- A combined “session efficiency” score saturated at 100 for every Correct seat under about 1M billed tokens and 3 minutes. Do not use it to pick a model. See [session efficiency should not beat accuracy](/blog/session-efficiency-should-not-beat-accuracy/) and [relative efficiency scores lie](/blog/six-model-mode-combos-alert-logs-bench/#why-relative-efficiency-scores-mislead).
 - One model from the earlier random wave was not in the organization registry that day. Skip the seat. Do not invent a substitute.
 
 
@@ -98,7 +98,7 @@ Same fault: the payment service evaluates a feature flag and throws a synthetic 
 
 Prompt-resend totals (the number many dashboards still call “billed”) followed the same order among Correct seats: 317k → 451k → 658k → 943k. Opus 4.8 used 760k **and was wrong**.
 
-Dollar totals were a **priced subset**. Fable 5.1 had no priced model-call cost at all. So dollars do not pick the winner. That is the same “publish absolutes, label the composite” rule as the [root cause analysis (RCA) evaluation checklist](/blog/how-to-evaluate-ai-agent-root-cause-analysis/).
+Dollar totals were a **priced subset**. Fable 5.1 had no priced model-call cost at all. So dollars do not pick the winner. That is the same “publish absolutes, label the composite” rule as the [RCA evaluation checklist](/blog/how-to-evaluate-ai-agent-root-cause-analysis/).
 
 "New input" counts prompt tokens not served from cache; "cached input" counts repeated prompt material eligible for provider cache treatment. Cache discounts and prices depend on the provider and contract, so token columns alone do not establish dollar cost. Prompt-resend totals can be much larger than new reads: I have seen a 700k sent-token session with only 100k new-read tokens. Report both; neither alone is a complete dollar figure.
 
@@ -128,7 +128,7 @@ On a single incident, Correct is 0 or 1. If both ratios **cap at 1**, every Corr
 
 That is the capped shape from [session efficiency should not beat accuracy](/blog/session-efficiency-should-not-beat-accuracy/) (no bonus above Correct). It still cannot rank four Correct seats against each other. Use wall, new input tokens, and tool churn for that. [AgentSLABench](https://arxiv.org/abs/2608.00805) makes the same point: efficiency-adjusted success cannot exceed success.
 
-Scores normalized to the **cohort median** answer a different question and cannot compare runs across cohorts without a fixed baseline ([relative efficiency scores lie](/blog/relative-efficiency-scores-lie/)). This frozen-incident table therefore shows absolute resources and judge outcomes instead.
+Scores normalized to the **cohort median** answer a different question and cannot compare runs across cohorts without a fixed baseline ([relative efficiency scores lie](/blog/six-model-mode-combos-alert-logs-bench/#why-relative-efficiency-scores-mislead)). This frozen-incident table therefore shows absolute resources and judge outcomes instead.
 
 ---
 
@@ -139,7 +139,7 @@ Scores normalized to the **cohort median** answer a different question and canno
 3. **Restore the previous binding.** Shared investigators are shared.
 4. **Correct first.** Then wall. Then new input tokens and tool churn. Then dollars if the trace priced the calls.
 5. **Skip missing registry seats.** Do not silently swap in whatever is attached today.
-6. **Read the write-up.** Two Correct scores can still differ in honesty ([how we grade RCA](/blog/how-to-evaluate-ai-agent-root-cause-analysis/), [what reasoning models write](/blog/what-reasoning-models-write-on-triage/)).
+6. **Read the write-up.** Two Correct scores can still differ in honesty ([how we grade RCA](/blog/how-to-evaluate-ai-agent-root-cause-analysis/), [what reasoning models write](/blog/six-model-mode-combos-alert-logs-bench/#same-score-different-diagnoses)).
 7. **One trial is a receipt, not a default.** Repeat the same incident before you change production bindings. Consistency is a different gate ([canary first](/blog/canary-first-sre-investigate-consistency-evals/)).
 
 The random-wave wrong-image case and the frozen checkout outage are different tests. On the checkout case, Fable 5 was the fastest Correct seat in one trial. That supports a targeted follow-up evaluation, not an across-incident production default.
@@ -150,9 +150,9 @@ The random-wave wrong-image case and the frozen checkout outage are different te
 
 - [Six model×orchestration combos on one alert+logs job](/blog/six-model-mode-combos-alert-logs-bench/) — same prompt, six seats
 - [Session efficiency should not beat accuracy](/blog/session-efficiency-should-not-beat-accuracy/) — cap composites at Correct
-- [Relative efficiency scores lie](/blog/relative-efficiency-scores-lie/) — medians hide slower labs
+- [Relative efficiency scores lie](/blog/six-model-mode-combos-alert-logs-bench/#why-relative-efficiency-scores-mislead) — medians hide slower labs
 - [Fair agent evaluations before performance](/blog/fair-agent-evals-before-performance/) — tool parity before mode wars
-- [Artificial intelligence (AI) site reliability engineering (SRE) agent benchmarks](/blog/ai-sre-agent-benchmarks-wall-time-tools-tokens/) — wall, tools, tokens, orchestration tax
+- [AI SRE agent benchmarks](/blog/ai-sre-agent-benchmarks-wall-time-tools-tokens/) — wall, tools, tokens, orchestration tax
 - [Reasoning vs generate for tool-heavy agents](/blog/reasoning-vs-generate-tool-heavy-agents/) — do not assume the “bigger” model is the efficient closer
 - [Reasoning effort is not a free upgrade](/blog/reasoning-effort-is-not-a-free-upgrade/) — thinking budget vs tool turns
 

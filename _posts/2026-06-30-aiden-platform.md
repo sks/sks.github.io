@@ -18,13 +18,13 @@ faqs:
 
 A command-line interface (CLI) agent on one developer's machine can assume one user, one set of credentials, and a short-lived task. Those assumptions did not hold when we needed agents for multiple teams, each with its own tools, policies, model choices, budgets, and notifications.
 
-We kept the Go agent runtime—the loop that chooses steps and calls tools—as an embeddable library. We built **Aiden** around it to handle shared operations. For a short introduction to the loop used by artificial intelligence (AI) agents, see [What Is an AI Agent Runtime?](/blog/what-is-an-ai-agent-runtime/) and the [AI agent runtime hub](/topics/ai-agent-runtime/).
+We kept the Go agent runtime—the loop that chooses steps and calls tools—as an embeddable library. We built **Aiden** around it to handle shared operations. For a short introduction to the loop used by AI agents, see [What Is an AI Agent Runtime?](/blog/what-is-an-ai-agent-runtime/) and the [AI agent runtime hub](/topics/ai-agent-runtime/).
 
 ---
 
 ## What Aiden Adds
 
-**Aiden** is [StackGen](https://stackgen.com)'s platform for deploying agents used by site reliability engineering (SRE) and platform teams. Those agents can investigate incidents, query monitoring systems, run diagnostics, draft root-cause analysis (RCA) reports, and perform approved remediation. The platform manages tenants (teams sharing infrastructure but requiring separate access), policies, audit records, knowledge, and cost limits. The SRE-focused offering is at [ai.stackgen.com](https://ai.stackgen.com); more on [Go agents](/topics/go-ai-agents/).
+**Aiden** is [StackGen](https://stackgen.com)'s platform for deploying agents used by SRE and platform teams. Those agents can investigate incidents, query monitoring systems, run diagnostics, draft RCA reports, and perform approved remediation. The platform manages tenants (teams sharing infrastructure but requiring separate access), policies, audit records, knowledge, and cost limits. The SRE-focused offering is at [ai.stackgen.com](https://ai.stackgen.com); more on [Go agents](/topics/go-ai-agents/).
 
 A local runtime needs to execute a task. A shared platform must also recover interrupted tasks, apply permissions consistently, and prevent one team's data or spending from affecting another team. That is the boundary we chose; it does not imply every organization needs this architecture.
 
@@ -40,7 +40,7 @@ The tradeoff is weaker process isolation. A severe failure in one agent's execut
 
 ## Long Tasks Need Resumption
 
-An investigation may run for minutes, make several tool calls, and pause for human approval. A stateless Hypertext Transfer Protocol (HTTP) request does not fit that work well. We use a durable workflow engine to checkpoint progress and resume after a worker crash or approval wait. This avoids redoing some completed steps and paying for their model calls again, though individual external actions still need safe retry behavior; a checkpoint by itself cannot guarantee exactly-once effects. A suspended workflow does not keep a worker thread blocked throughout an approval wait.
+An investigation may run for minutes, make several tool calls, and pause for human approval. A stateless HTTP request does not fit that work well. We use a durable workflow engine to checkpoint progress and resume after a worker crash or approval wait. This avoids redoing some completed steps and paying for their model calls again, though individual external actions still need safe retry behavior; a checkpoint by itself cannot guarantee exactly-once effects. A suspended workflow does not keep a worker thread blocked throughout an approval wait.
 
 ## Two Speeds of Governance
 
@@ -66,7 +66,7 @@ The other posts cover language choice, configuration, memory, delegation, securi
 
 - [What Is an AI Agent Runtime?](/blog/what-is-an-ai-agent-runtime/) — the loop we separated from platform responsibilities
 - [Go vs Python for AI Agents](/blog/why-go/) — the language choice under both layers
-- [What Are SRE AI Agents?](/blog/what-are-sre-ai-agents/) — the operations work these agents support
+- [What Is an AI SRE?](/blog/what-are-sre-ai-agents/) — the operations work these agents support
 - [Terraform for Agent Configuration](/blog/terraform-config/) — infrastructure as code for agent governance
 - More on [Go AI agents](/topics/go-ai-agents/) · full [series](/series/enterprise-ai-agents-go/)
 

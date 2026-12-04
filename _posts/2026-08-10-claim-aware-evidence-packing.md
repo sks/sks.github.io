@@ -19,7 +19,7 @@ faqs:
     answer: "In integrations or tool wrappers. The shared verifier should stay generic: string membership, budgets, and fail-open policy — not product-specific JSON layouts."
 ---
 
-A **grounding guard** checks whether an artificial intelligence (AI) agent’s claims are supported by captured tool results. A false accusation of invention can make the guard less useful: reviewers may stop trusting its alerts.
+A **grounding guard** checks whether an AI agent’s claims are supported by captured tool results. A false accusation of invention can make the guard less useful: reviewers may stop trusting its alerts.
 
 The trap is subtle: you built a verifier that compares the answer to “what tools returned,” but you only fed the verifier a **budgeted slice** of those returns. Truncate the wrong slice and honest citations look invented.
 
@@ -77,7 +77,7 @@ What usually sits at the start?
 
 What often sits later?
 
-- The large JavaScript Object Notation (JSON) / table / series that actually contains the id the answer cites.
+- The large JSON / table / series that actually contains the id the answer cites.
 
 Head-first truncation can keep procedural text and drop the relevant observation. The judge sees a short “tool results” section, sees an identifier that is absent, and labels the answer a hallucination. In this case, the verifier lacked the relevant row even though the tool returned it.
 
@@ -216,7 +216,7 @@ Fail-open without telemetry is how you delete the guard while keeping the checkb
 
 ## Pattern: cheap gates in code, judgment in the model
 
-Not every check needs another large language model (LLM) call.
+Not every check needs another LLM call.
 
 **Good in code (deterministic, cheap):**
 
@@ -284,7 +284,7 @@ A generic stopword package covers the first half. It does not know your tool env
 - [ ] Shared verifier has **no** product-specific JSON compactors  
 - [ ] Stopword / noise lists are local and owned  
 
-Shareable cousin: [Evidence-gated root cause analysis (RCA) checklist](/checklists/evidence-gated-rca/).
+Shareable cousin: [Evidence-gated RCA checklist](/checklists/evidence-gated-rca/).
 
 ---
 
@@ -305,4 +305,4 @@ Pack evidence relevant to the claims, expose incomplete capture as unverifiable,
 
 ---
 
-> StackGen develops AI tools for site reliability engineering (SRE), including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

@@ -64,8 +64,8 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [Multi-Agent Handoff Testing](/blog/multi-agent-handoff-testing-context-loss/) | Short brief contracts; mutation tests for context loss |
 | [AI Agent Evals in CI/CD](/blog/ai-agent-evals-cicd-flakes/) | Opt-in suites, best attempt, fail missing baseline tasks |
 | [Supervised E2E Learning Loop](/blog/supervised-e2e-learning-loop/) | Draft PRs are proposals; humans close with deploy and re-assert |
-| [Two E2E Feedback Loops](/blog/e2e-coverage-and-failure-loops/) | Product-change coverage vs failure RCA as separate loops |
-| [When Is an E2E Finding Closed?](/blog/closing-e2e-findings/) | Authority boundaries and a seven-point closure checklist |
-| [E2E Learning Loop Blind Spots](/blog/e2e-learning-loop-blind-spots/) | Skip-as-success and other bookkeeping failures |
+| [Two E2E Feedback Loops](/blog/supervised-e2e-learning-loop/#two-loops-coverage-and-failures) | Product-change coverage vs failure RCA as separate loops |
+| [When Is an E2E Finding Closed?](/blog/supervised-e2e-learning-loop/#when-is-a-finding-closed) | Authority boundaries and a seven-point closure checklist |
+| [E2E Learning Loop Blind Spots](/blog/supervised-e2e-learning-loop/#eight-blind-spots-that-keep-the-loop-open) | Skip-as-success and other bookkeeping failures |
 
 {% include subscribe.html %}

@@ -17,7 +17,7 @@ faqs:
     answer: "When you need structured multi-part collection, tool packing on workers, or a coordinator that keeps the root from drowning in large tool dumps. Measure with the same prompt — do not assume."
 ---
 
-[What is ReAcTree?](/blog/what-is-reactree/) defines the two shapes: a **single-agent ReAct (reasoning and acting) loop** (one reason→act→observe trajectory) versus a **hierarchical ReAcTree planner** (parent decomposes subgoals, may spawn child nodes, control-flow coordination). Paper: [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424). Older AppWorld notes: [simple vs plan when to use which](/blog/simple-vs-plan-when-to-use-which/).
+[What is ReAcTree?](/blog/what-is-reactree/) defines the two shapes: a **single-agent ReAct (reasoning and acting) loop** (one reason→act→observe trajectory) versus a **hierarchical ReAcTree planner** (parent decomposes subgoals, may spawn child nodes, control-flow coordination). Paper: [PDF](https://arxiv.org/pdf/2511.02424) · [abstract](https://arxiv.org/abs/2511.02424). Older AppWorld notes: [simple vs plan when to use which](/blog/simple-vs-plan-when-to-use-which/).
 
 This comparison concerns one session with two deliverables: investigate a firing alert, then compare a log anomaly with its baseline. It tests whether coordination overhead buys enough structure on this particular Grafana/Loki plane; it does not establish a default orchestration mode.
 

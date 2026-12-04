@@ -21,13 +21,13 @@ faqs:
     answer: "Probe environment and APIs with HTTP GET, then list_tools on MCP (non-empty). We gate cohorts on all three; starting the agent when MCP is down produces confusing tool-missing errors."
 ---
 
-> **Skip this post** if you only want evaluation (eval) lessons — start with [how to evaluate artificial intelligence (AI) agents](/blog/how-to-evaluate-ai-agents-clarifying-questions-zero-tool-calls/) or [multi-agent vs single-agent](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/). Come back here when you need to reproduce the stack.
+> **Skip this post** if you only want evaluation (eval) lessons — start with [how to evaluate AI agents](/blog/how-to-evaluate-ai-agents-clarifying-questions-zero-tool-calls/) or [multi-agent vs single-agent](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/). Come back here when you need to reproduce the stack.
 
 **Prerequisite for the AppWorld eval series** ([fair evals](/blog/fair-agent-evals-before-performance/) → [orchestration tax](/blog/agent-orchestration-tax-evals/) → [failure modes](/blog/ai-agent-eval-failure-modes/) → [handoff gate](/blog/stop-duplicate-agent-workers-handoff-gate/)): get the benchmark running on your machine before you argue about planner tax or failure modes.
 
 We wired the **Aiden agent runtime** to the official [AppWorld](https://github.com/stonybrooknlp/appworld) [MCP server](https://github.com/stonybrooknlp/appworld#electric_plug-introducing-appworld-mcp-server-and-client) ([paper](https://arxiv.org/abs/2407.18901)) to compare one agent with a planner and workers. AppWorld is a simulated set of apps; Model Context Protocol (MCP) supplies a standard way for the agent to discover and call their actions. This post is the **ops guide** we wanted on day one: Docker Compose, copy-paste snippets, and the traps that burned an afternoon.
 
-![AppWorld local stack: environment, application programming interfaces (APIs), MCP Hypertext Transfer Protocol (HTTP)](/assets/images/appworld/orchestration-stack.svg)
+![AppWorld local stack: environment, APIs, MCP HTTP](/assets/images/appworld/orchestration-stack.svg)
 
 ---
 
@@ -326,7 +326,7 @@ While a cohort runs, open:
 
 `http://127.0.0.1:8000/dashboard?experiment=genie_routing&task_ids=29caf6f_1,3aa1a22_3,b0a8eae_3,60d0b5b_1`
 
-The user interface (UI) shows per-task status, the latest API call (“where it is now”), and a re-evaluate action. Polls every few seconds.
+The UI shows per-task status, the latest API call (“where it is now”), and a re-evaluate action. Polls every few seconds.
 
 ---
 

@@ -29,7 +29,7 @@ faqs:
 
 ### Purpose
 
-This document defines **Static Code-to-Cloud Entitlement Software Bills of Materials (E-SBOMs)** as a cloud-native software supply chain metadata artifact that inventories the cloud application programming interface (API) operations a cloud-native application workload references in source code, binds those operations to verifiable source-code coordinates and commit digests, and enables continuous least-privilege verification across build, deployment, and runtime environments[^1][^2].
+This document defines **Static Code-to-Cloud Entitlement Software Bills of Materials (E-SBOMs)** as a cloud-native software supply chain metadata artifact that inventories the cloud API operations a cloud-native application workload references in source code, binds those operations to verifiable source-code coordinates and commit digests, and enables continuous least-privilege verification across build, deployment, and runtime environments[^1][^2].
 
 ### Problem Analysis
 
@@ -245,7 +245,7 @@ Execute automated regression verification (`cce lens verify`) against a golden f
 ### Stage 3: Build Pipelines (`CNSWP v2: Distribute`)
 
 #### Controlled Environments: Extract E-SBOMs via deterministic AST parsing without external model exfiltration `[Low Risk]` `[Moderate Risk]` `[High Risk]`
-Execute E-SBOM generation inside isolated build workers using deterministic syntax parsers (such as tree-sitter) rather than probabilistic large language model (LLM) prompts. Disable external telemetry or unmapped-signature diagnostics by default (`diagnostics: false`) in production build pipelines.
+Execute E-SBOM generation inside isolated build workers using deterministic syntax parsers (such as tree-sitter) rather than probabilistic LLM prompts. Disable external telemetry or unmapped-signature diagnostics by default (`diagnostics: false`) in production build pipelines.
 
 #### Automation: Fail closed on inferred permissions during automated role synthesis `[Moderate Risk]` `[High Risk]`
 Never pass heuristic inference flags (`--allow-inferred`) when synthesizing deployable cloud role definitions (such as Google Cloud custom roles or Azure RBAC roles) in CI/CD. If any detected entitlement in the scan report cannot be mapped to a verified catalog permission, abort role emission for that provider and route the E-SBOM to human review.

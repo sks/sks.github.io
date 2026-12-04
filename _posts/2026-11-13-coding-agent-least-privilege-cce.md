@@ -7,11 +7,11 @@ image: /assets/images/og-governance.png
 tags: [ai-agents, ai-coding, cce, security, least-privilege, iam, platform-engineering]
 ---
 
-A coding agent can add an Amazon Simple Storage Service (S3) integration before I have finished writing the Identity and Access Management (IAM) ticket. That speed is why I use it. It is also why I do not want the deployment fix to be “just give it `s3:*` for now.”
+A coding agent can add an S3 integration before I have finished writing the Identity and Access Management (IAM) ticket. That speed is why I use it. It is also why I do not want the deployment fix to be “just give it `s3:*` for now.”
 
 The agent did its job: it wrote plausible code, wired the software development kit (SDK), and made the tests pass. **Security is still a critical engineering responsibility.** Someone has to determine which operations the application needs, which resources it may touch, and whether this pull request quietly changed that answer.
 
-That is the problem [Code Context Engine (CCE)](https://appcd-dev.github.io/cce/) helps with. CCE statically analyzes source code and turns cloud SDK calls into structured, reviewable evidence: provider, resource, operation, file, line, and enclosing function. It gives me a concrete starting point for least-privilege review without asking a large language model (LLM) to read the entire repository and guess.
+That is the problem [Code Context Engine (CCE)](https://appcd-dev.github.io/cce/) helps with. CCE statically analyzes source code and turns cloud SDK calls into structured, reviewable evidence: provider, resource, operation, file, line, and enclosing function. It gives me a concrete starting point for least-privilege review without asking an LLM to read the entire repository and guess.
 
 > **New to cloud permissions or CCE?** Start with our interactive collapsible primer: **[From First Cloud Call to Least Privilege: An Interactive Step-by-Step Primer on CCE & E-SBOMs](/blog/cce-primer-cloud-permissions-from-code-step-by-step/)**.
 
@@ -20,7 +20,7 @@ That is the problem [Code Context Engine (CCE)](https://appcd-dev.github.io/cce/
 - The principle of least privilege (POLP) limits damage from mistakes as well as attacks; coding agents make both easier to scale.
 - The agent's credentials and the generated application's cloud role are separate privilege planes. Both need controls.
 - Sending a whole repository to an LLM is not a durable way to discover or enforce permissions.
-- CCE turns visible SDK calls into candidate entitlements and can flag new mapped call sites in continuous integration (CI). Humans still review resource scope and effective IAM.
+- CCE turns visible SDK calls into candidate entitlements and can flag new mapped call sites in CI. Humans still review resource scope and effective IAM.
 {: .key-takeaways}
 
 ## Coding changed. Authorization did not.
@@ -45,7 +45,7 @@ versus:
 s3:* on every bucket the role can reach
 ```
 
-The first requires understanding the code and its deployment boundary. The second makes the error go away by expanding the blast radius. Development assisted by artificial intelligence (AI) makes this tension more common because it reduces the cost of adding an SDK call to almost nothing. It does not reduce the cost of getting authorization wrong.
+The first requires understanding the code and its deployment boundary. The second makes the error go away by expanding the blast radius. Development assisted by AI makes this tension more common because it reduces the cost of adding an SDK call to almost nothing. It does not reduce the cost of getting authorization wrong.
 
 This is not an argument against coding agents. It is an argument for giving their output the same security engineering we owe any other code—and for automating the evidence collection that slows that review down.
 
@@ -79,7 +79,7 @@ Teams often mix these together:
 | **The coding agent** | Can this session read private repositories, run shell commands, or push to `main`? | Repository scopes, short-lived credentials, sandboxing, tool allowlists, approval gates |
 | **The application the agent changed** | Can this service read one bucket, write another prefix, or delete objects? | IAM actions, resource constraints, permission boundaries, deployment tests |
 
-CCE addresses the **second plane**: source-level evidence for the application's cloud application programming interface (API) usage. It does not sandbox the coding agent or authorize the agent's own tool calls. For that runtime boundary, a policy engine belongs between the model and tool execution; I covered that in [Authorize AI agent tool calls with Open Policy Agent (OPA)](/blog/authorize-ai-agent-tool-calls-opa/).
+CCE addresses the **second plane**: source-level evidence for the application's cloud API usage. It does not sandbox the coding agent or authorize the agent's own tool calls. For that runtime boundary, a policy engine belongs between the model and tool execution; I covered that in [Authorize AI agent tool calls with Open Policy Agent (OPA)](/blog/authorize-ai-agent-tool-calls-opa/).
 
 Keeping the planes separate prevents a common mistake: making the coding agent read-only does not make the application it generated read-only.
 
@@ -89,7 +89,7 @@ This is not hypothetical, and it is not all “the model went rogue.” Current 
 
 - **Repository-borne prompt injection:** The 2026 [RepoGuardBench paper](https://openreview.net/forum?id=58AGMTgU3L) and its [reproducible GitHub artifact](https://github.com/DaoyuanLi2816/RepoGuardBench) placed inert instructions in README files, issue text, code comments, test logs, and agent-rule files, then measured whether local coding agents stayed on a legitimate repair. Code comments and agent-rule files were the highest-risk carriers in its experiments. Its path-only action gate also missed semantic test deletion. This was controlled research on local open-weight agents, not a reported production breach.
 - **Prompt injection to host-level code execution:** [Microsoft's May 2026 research](https://www.microsoft.com/en-us/security/blog/2026/05/07/prompts-become-shells-rce-vulnerabilities-ai-agent-frameworks/) documented a vulnerable Semantic Kernel path that could turn prompt injection into remote code execution (RCE). A single prompt could launch `calc.exe` on the machine running the agent. The relevant boundary is not just what the model says; it is what the host and tools allow that output to trigger.
-- **Build credential scope:** A [July 2025 bulletin from Amazon Web Services (AWS)](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/) says an inappropriately scoped GitHub token in CodeBuild allowed an actor to commit malicious code that entered Amazon Q Developer for VS Code extension v1.84.0. AWS withdrew that release and replaced the credentials. The payload did not execute because of a syntax error. This was a supply-chain compromise around an AI coding product—and a direct credential-scoping failure—not an autonomous model attack.
+- **Build credential scope:** A [July 2025 bulletin from AWS](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/) says an inappropriately scoped GitHub token in CodeBuild allowed an actor to commit malicious code that entered Amazon Q Developer for VS Code extension v1.84.0. AWS withdrew that release and replaced the credentials. The payload did not execute because of a syntax error. This was a supply-chain compromise around an AI coding product—and a direct credential-scoping failure—not an autonomous model attack.
 
 The common denominator is not a particular vendor or model generation. **Content can be hostile, tools can be over-capable, and credentials can outgrow the task.** Patching one vulnerability or enlarging a context window does not remove the need for least privilege.
 
@@ -197,7 +197,7 @@ s3:GetObject
 s3:PutObject
 ```
 
-The JavaScript Object Notation (JSON) report retains the call sites, so a reviewer can go back to the exact file and function rather than trusting a summary. The review is not finished: bucket and key scope, encryption requirements, SDK pagination, and deployment behavior still need attention. But the starting point is now `GetObject` plus `PutObject`, not a reflexive `s3:*`.
+The JSON report retains the call sites, so a reviewer can go back to the exact file and function rather than trusting a summary. The review is not finished: bucket and key scope, encryption requirements, SDK pagination, and deployment behavior still need attention. But the starting point is now `GetObject` plus `PutObject`, not a reflexive `s3:*`.
 
 That is the first pain point CCE removes: **manually reconstructing cloud API usage by grepping a repository after the agent has changed it.**
 
@@ -217,7 +217,7 @@ cce -folder . -language GO -filter cloud \
 cce diff baseline.json current.json --fail-new
 ```
 
-If the pull request (PR) adds a mapped `DeleteObject` call to a feature that previously only read and wrote artifacts, the new call site appears in the diff and `--fail-new` returns a failure. That does not mean the operation is bad. It means the security review now has a specific question:
+If the PR adds a mapped `DeleteObject` call to a feature that previously only read and wrote artifacts, the new call site appears in the diff and `--fail-new` returns a failure. That does not mean the operation is bad. It means the security review now has a specific question:
 
 > Why does this change need delete, on which objects, and should that permission ship with this role?
 

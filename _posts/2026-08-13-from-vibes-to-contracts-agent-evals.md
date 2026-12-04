@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "From Vibes to Contracts: How We Rebuilt Agent Evals Around an Industry Standard"
+title: "Agent Evals with pass^k: Rebuilding Evals Around Eval Sets, Rubrics and Graders"
 date: 2026-08-13 19:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 45
@@ -21,7 +21,7 @@ faqs:
 
 Our earlier agent evaluation used one run and a model-based judge: it scored an answer against a rubric, then compared the score with a threshold. That produced a number, but not a measure of variation across repeated runs.
 
-A live [site reliability engineering (SRE) investigation consistency evaluation](/blog/canary-first-sre-investigate-consistency-evals/) made the gap visible: three investigations of the same alert produced write-ups that agreed on the proposed cause, but the old harness did not check whether each run met the same quality bar. We separated case identity, rubric, gate criteria, and graders. This is an implementation pattern, not a claim that one industry standard governs every evaluation.
+A live [SRE investigation consistency evaluation](/blog/canary-first-sre-investigate-consistency-evals/) made the gap visible: three investigations of the same alert produced write-ups that agreed on the proposed cause, but the old harness did not check whether each run met the same quality bar. We separated case identity, rubric, gate criteria, and graders. This is an implementation pattern, not a claim that one industry standard governs every evaluation.
 
 ---
 
@@ -31,7 +31,7 @@ A live [site reliability engineering (SRE) investigation consistency evaluation]
 - **Several evaluation frameworks use separable pieces:** cases, rubrics, pass/fail criteria, and graders. We adopted those distinctions without adopting a particular software development kit (SDK).
 - **Here `pass^k` means all k sampled trials pass.** It is stricter than their mean score, but a pass on three trials does not guarantee every future run will pass.
 - **Correctness ≠ consistency ≠ reliability.** Three different gates. We used to collapse them into one.
-- **In one internal run:** three root cause analyses (RCAs) concurred on the mechanism, but one missed the evidence-quality bar. Agreement passed; the all-trials gate failed.
+- **In one internal run:** three RCAs concurred on the mechanism, but one missed the evidence-quality bar. Agreement passed; the all-trials gate failed.
 
 A repeated-trial gate asks whether each sampled run meets a specified bar. A separate agreement check asks whether runs name the same mechanism. Neither alone establishes that mechanism is true.
 
@@ -61,7 +61,7 @@ The frameworks we considered differ in implementation, but four useful concerns 
 
 | Concept | What it holds | Why it exists |
 |---|---|---|
-| **Eval set / case** | A stable case: input, expected *shape*, and a durable identifier (ID) | Compare the same case across time even when prompts change |
+| **Eval set / case** | A stable case: input, expected *shape*, and a durable ID | Compare the same case across time even when prompts change |
 | **Rubric** | Prose description of what a good answer contains | Human-readable, argue-able, evolves independently of gates |
 | **Criteria** | The metrics that actually gate, with their bars | Separates "what good means" from "what blocks the build" |
 | **Grader stack** | Multiple scorers — cheap structural checks, model judges, cross-run checks | No single scorer is trusted for everything |
@@ -148,4 +148,4 @@ For tool-using benchmarks, the same contract applies at the wiring layer first: 
 
 ---
 
-> StackGen develops artificial intelligence (AI) tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).
+> StackGen develops AI tools for SRE, including incident triage and diagnostic workflows. Product details are at [ai.stackgen.com](https://ai.stackgen.com).

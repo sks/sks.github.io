@@ -5,7 +5,7 @@ date: 2026-09-09 14:00:00 -0700
 last_modified_at: 2026-11-13 14:20:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 64
-description: "What is the best way to debug a multi-step AI agent? Freeze one golden prompt, export one trace zip, grade step-level tool evidence vs waste, and fix host gates (KV-cache prefixes, CCR compaction, completion checks) before editing the system prompt."
+description: "Debug a multi-step AI agent in 5 steps: freeze one prompt, export one trace, grade each step's tool evidence, fix the harness, then rematch. Edit the prompt last."
 image: /assets/images/og-debug.png
 tags: [ai-agents, debugging, workflows, production, evaluation, observability, reactree, aiden]
 permalink: /blog/best-way-to-debug-multi-step-ai-agent/
@@ -20,7 +20,7 @@ faqs:
     answer: "Bring up one stage at a time against a golden gate, score committed tool effects rather than raw transcripts, and keep a single export per conversation so nested chains stay inspectable."
 ---
 
-## What is the best way to debug a multi-step artificial intelligence (AI) agent?
+## What is the best way to debug a multi-step AI agent?
 
 Freeze one golden prompt you can rematch cold, export one execution bundle for that run, grade what the model saw on each step, separate tools that paid rent from waste, then change one host gate or tool contract. Rewrite the system prompt only after the harness is honest.
 
@@ -51,7 +51,7 @@ When a multi-step agent gives a plausible but unsupported incident diagnosis, st
 
 A two-part test—alert triage plus a log comparison, as in [our bench](/blog/six-model-mode-combos-alert-logs-bench/)—makes omissions visible. Freeze the request, expected evidence, time windows, and tool access; otherwise a rematch may test a different task. A single-part job can still work if its expected observations are explicit.
 
-Record: model, **orchestration shape** (**single-agent** ReAct (reasoning and acting) vs **hierarchical** ReAcTree — [primer](/blog/what-is-reactree/) · [Portable Document Format (PDF)](https://arxiv.org/pdf/2511.02424)), host flags, tool endpoint, session identifier (ID).
+Record: model, **orchestration shape** (**single-agent** ReAct (reasoning and acting) vs **hierarchical** ReAcTree — [primer](/blog/what-is-reactree/) · [PDF](https://arxiv.org/pdf/2511.02424)), host flags, tool endpoint, session ID.
 
 ---
 
@@ -63,7 +63,7 @@ Prefer a single artifact: transcript + tool results + stage timeline. If you onl
 - token in/out  
 - tool names + error strings  
 - final Theory / Unknowns / Do-this-now  
-- per model call: model name, whether the response id starts with `resp_` for the Responses application programming interface (API) or `chatcmpl_` for Chat Completions, and whether usage lists reasoning tokens ([Completions vs Responses](/blog/chat-completions-vs-responses-api/))
+- per model call: model name, whether the response id starts with `resp_` for the Responses API or `chatcmpl_` for Chat Completions, and whether usage lists reasoning tokens ([Completions vs Responses](/blog/chat-completions-vs-responses-api/))
 
 For hierarchical runs, merge parent and child spans (timed records of model and tool calls) using the session id. A parent-only view can miss a child’s measurement or hide a child’s repeated failed query.
 
@@ -76,7 +76,7 @@ For hierarchical runs, merge parent and child spans (timed records of model and 
 *Change one host or tool behavior at a time so the next run is a useful comparison.*
 
 
-Read the sequence from tool request to observation to final claim. For example, a Hypertext Transfer Protocol (HTTP) 200 response may carry a query envelope whose `outcome` is `failed`; transport success is not measurement success. Ask four questions:
+Read the sequence from tool request to observation to final claim. For example, an HTTP 200 response may carry a query envelope whose `outcome` is `failed`; transport success is not measurement success. Ask four questions:
 
 | Question | Fail looks like |
 |----------|-----------------|
@@ -104,7 +104,7 @@ Mid-run steer belongs here too ([steer agents mid-run](/blog/steer-ai-agents-mid
 
 ## Step 5 — Rematch with absolute measures
 
-If wall doubled, say wall doubled ([relative efficiency lies](/blog/relative-efficiency-scores-lie/)). If correctness jumped on one seat, show the Theory text.
+If wall doubled, say wall doubled ([relative efficiency lies](/blog/six-model-mode-combos-alert-logs-bench/#why-relative-efficiency-scores-mislead)). If correctness jumped on one seat, show the Theory text.
 
 Keep both before-and-after traces. If correctness improved but the tool server was less contended, do not attribute the wall-time change to your code. If the new gate halts an agent early, require it to carry the partial evidence and blocked query into the final answer.
 

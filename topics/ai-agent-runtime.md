@@ -1,6 +1,6 @@
 ---
 layout: page
-title: AI Agent Runtime Guides, Debugging & Go Architecture
+title: "AI Agent Runtime Reading List: Architecture, Debugging and Go"
 permalink: /topics/ai-agent-runtime/
 description: "A reading map for AI agent runtimes: definitions, Go architecture, debugging, evaluation, observability, and production testing guides."
 hub: ai-agent-runtime
@@ -45,9 +45,9 @@ Part of the series [Building an Enterprise AI Agent Platform in Go](/series/ente
 | [Multi-Agent Handoff Testing](/blog/multi-agent-handoff-testing-context-loss/) | Brief as contract; catch context loss at the seam |
 | [AI Agent Evals in CI/CD](/blog/ai-agent-evals-cicd-flakes/) | Best-attempt gates, missing-task fails, trial id = trace id |
 | [Supervised E2E Learning Loop](/blog/supervised-e2e-learning-loop/) | Automation proposes; humans merge, deploy, and re-assert |
-| [Two E2E Feedback Loops](/blog/e2e-coverage-and-failure-loops/) | Coverage gaps vs failure fixes as separate cadences |
-| [When Is an E2E Finding Closed?](/blog/closing-e2e-findings/) | Evidence planes and closure checklist, not PR count |
-| [E2E Learning Loop Blind Spots](/blog/e2e-learning-loop-blind-spots/) | Skip-as-success, top-N absence, merge without deploy |
+| [Two E2E Feedback Loops](/blog/supervised-e2e-learning-loop/#two-loops-coverage-and-failures) | Coverage gaps vs failure fixes as separate cadences |
+| [When Is an E2E Finding Closed?](/blog/supervised-e2e-learning-loop/#when-is-a-finding-closed) | Evidence planes and closure checklist, not PR count |
+| [E2E Learning Loop Blind Spots](/blog/supervised-e2e-learning-loop/#eight-blind-spots-that-keep-the-loop-open) | Skip-as-success, top-N absence, merge without deploy |
 | [Cache-Aware Context Compaction: Keeping KV-Cache Prefixes Byte-Stable with CCR Handles](/blog/cache-aware-context-compaction-kv-cache-ccr/) | Why dynamic tool shrinking busts KV caches, and how content-addressed `⟦ccr:sha256⟧` handles + `tidwall/gjson` shapers cut tokens `2.6×` |
 | [Why Regex Guardrails Fail: AST-Based Shell Severity (mvdan/sh) & 5-Tier Tool Approvals in Go](/blog/ast-shell-severity-five-tier-tool-approvals-go/) | Walking POSIX/Bash syntax trees in Go, `TurnOrigin` webhook escalation, rolling action budgets, and forced one-time HITL |
 | [Building a Native VS Code Agent Harness in Go: Agent Host Protocol (AHP) & Stateful Subagents](/blog/vscode-agent-harness-protocol-go-subagents/) | Microsoft's JSON-RPC 2.0 AHP wire protocol, typed subagent archetypes (`explore`, `task`), `running → idle` follow-ups, and Git worktree isolation |

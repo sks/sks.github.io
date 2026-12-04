@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Be Creative. Don't Invent."
+title: "When an AI Agent Gets No Data: Broaden the Search, Don't Invent the Metric"
 date: 2026-07-27 10:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 27
@@ -10,7 +10,7 @@ tags: [ai-agents, sre, root-cause-analysis, incident-response, on-call, prompt-e
 permalink: /blog/be-creative-do-not-invent/
 ---
 
-An artificial intelligence (AI) agent helping with site reliability engineering (SRE)—keeping services available—can search broadly during an incident without inventing facts. In one investigation, the alert was real, but the agent supplied a rule identifier that did not exist, a metric family that was not collected, and a lead drawn from exporter warnings when it could not reproduce the reported symptom. Those details made the resulting explanation look stronger than the tool results allowed.
+An incident agent can search broadly during an incident without inventing facts. In one investigation, the alert was real, but the agent supplied a rule identifier that did not exist, a metric family that was not collected, and a lead drawn from exporter warnings when it could not reproduce the reported symptom. Those details made the resulting explanation look stronger than the tool results allowed.
 
 The useful distinction is between changing how you search and filling a missing result with a plausible-sounding value.
 
@@ -34,7 +34,7 @@ We saw two versions of the shortcut: guessed failure counters after a PromQL sea
 
 ## Why instructions alone are insufficient
 
-A large language model (LLM) can still fill gaps under uncertainty despite an instruction not to guess. A root-cause analysis (RCA) should therefore link names and measurements to their sources.
+An LLM can still fill gaps under uncertainty despite an instruction not to guess. An RCA should therefore link names and measurements to their sources.
 
 Adding another `FORBIDDEN` paragraph to a system prompt did not address these cases. A more testable control is to validate important identifiers and query inputs against the alert or recorded tool output before using them in a conclusion.
 

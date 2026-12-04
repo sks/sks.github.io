@@ -23,7 +23,7 @@ faqs:
 ---
 
 This is the story of the second half of the migration. The first half —
-[provisioning ClickHouse on Amazon Elastic Compute Cloud (EC2) from Terraform](/blog/clickhouse-ec2-vs-k8s-mermaid-data-flow/)
+[provisioning ClickHouse on EC2 from Terraform](/blog/clickhouse-ec2-vs-k8s-mermaid-data-flow/)
 — covered storage, Domain Name System (DNS), and spot autoscaling. This half is the part I keep
 describing to other engineers as "we taught the Altinity operator to work
 without Kubernetes," which sounds impossible. Some of it was.
@@ -35,7 +35,7 @@ without Kubernetes," which sounds impossible. Some of it was.
 *The Altinity operator's controller layer is welded to Kubernetes Pods and StatefulSets, but its Normalizer, XML Config Generators, Schemer, and SQL client import cleanly into Go to run directly on EC2.*
 
 The obvious question. The answer starts with reading the operator's source
-tree as three distinct layers, split by how hard each one leans on the Kubernetes application programming interface (API):
+tree as three distinct layers, split by how hard each one leans on the Kubernetes API:
 
 ```mermaid
 graph LR
@@ -82,7 +82,7 @@ Three things needed handling:
    review, never `@latest`. I've come to like this even as a constraint —
    it matches how infrequently a ClickHouse cluster should change.
 
-3. **YAML parses like JavaScript Object Notation (JSON) if you want the user sections back.** The
+3. **YAML parses like JSON if you want the user sections back.** The
    operator's `Settings` type implements `UnmarshalJSON` only — its YAML
    unmarshaler is commented upstream. A direct `yaml.Unmarshal` into the CR
    silently produces empty users and profiles. Every spec load goes YAML →
@@ -169,7 +169,7 @@ pre-flight check.
 
 The first users render emitted raw user trees at the document root, and my
 wrapper — written to add the `<users>` element — double-wrapped it.
-`SAXParseException: Tag mismatch, line 24`. That XML now goes through a real parser in continuous integration (CI), not a substring check.
+`SAXParseException: Tag mismatch, line 24`. That XML now goes through a real parser in CI, not a substring check.
 
 ## Where the line moved
 
@@ -203,7 +203,7 @@ decision I'd make differently a year from now, and it is worth knowing why
 today's shape is what it is:
 
 - **Operator packages own ClickHouse semantics.** Spec → validation →
-  XML → schema data definition language (DDL) → replica hygiene. Everything upstream might improve;
+  XML → schema DDL → replica hygiene. Everything upstream might improve;
   everything I'd otherwise re-derive and inevitably drift.
 - **chctl (my code) owns the boundary.** Cloud inventory, secret sources,
   the command-line interface (CLI), the version gate. Thin, tested, replaceable.

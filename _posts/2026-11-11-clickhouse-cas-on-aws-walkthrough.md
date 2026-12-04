@@ -20,7 +20,7 @@ faqs:
     answer: "Check system.cas_mounts (state must be 'live'), system.cas_gc_log (no Error outcomes), system.parts (disk_name shows cas_cache_*), and the S3 bucket itself — blobs appear once under the pool prefix regardless of replica count."
 ---
 
-This is the field guide for the CDK-free path: adding Altinity Antalya's content-addressed storage (CAS) to a self-managed ClickHouse cluster on Amazon Simple Storage Service (S3) without betting production on it. Everything here is either from the Antalya docs or from a real dev cluster rollout; where I got burned, the burn is included.
+This is the field guide for the CDK-free path: adding Altinity Antalya's content-addressed storage (CAS) to a self-managed ClickHouse cluster on S3 without betting production on it. Everything here is either from the Antalya docs or from a real dev cluster rollout; where I got burned, the burn is included.
 
 **Key takeaways**
 

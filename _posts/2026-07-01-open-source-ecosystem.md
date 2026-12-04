@@ -9,7 +9,7 @@ image: /assets/images/og-platform.png
 tags: [open-source, community, ai-agents, go, engineering]
 ---
 
-We build a proprietary agent product on an open-source Go framework. We merged 17 pull requests (PRs) into that framework while keeping product-specific code private. The boundary is less about whether code is valuable than whether the change belongs in a reusable framework.
+We build a proprietary agent product on an open-source Go framework. We merged 17 PRs into that framework while keeping product-specific code private. The boundary is less about whether code is valuable than whether the change belongs in a reusable framework.
 
 ![Framework interfaces and fixes flow upstream while product-specific policy stays private; a temporary fork bridges pending review](/assets/images/diagrams/july-workflows/upstream-private-boundary.svg)
 
@@ -19,7 +19,7 @@ We build a proprietary agent product on an open-source Go framework. We merged 1
 
 ## The Dependency Graph
 
-Our agent runtime is built on [trpc-agent-go](https://github.com/trpc-group/trpc-agent-go) — an open-source Go framework for building artificial intelligence (AI) agents. It provides the core abstractions: tool interfaces, wrappers around large language models (LLMs), streaming responses, and memory primitives.
+Our agent runtime is built on [trpc-agent-go](https://github.com/trpc-group/trpc-agent-go) — an open-source Go framework for building AI agents. It provides the core abstractions: tool interfaces, wrappers around LLMs, streaming responses, and memory primitives.
 
 We extend it heavily — custom middleware, governance layers, memory management, multi-model orchestration — but the foundation is open source. Without it, we'd have spent months building plumbing instead of features.
 
@@ -40,7 +40,7 @@ Our contributions fall into three categories:
 - Rate limiter edge cases with concurrent requests
 
 **Features we needed that benefit everyone:**
-- Hypertext Transfer Protocol (HTTP) client override for server-sent events (SSE) connections (needed for corporate proxies)
+- HTTP client override for server-sent events (SSE) connections (needed for corporate proxies)
 - Enhanced tool metadata for governance (needed for our middleware stack)
 - Memory search filtering by type (needed for our multi-type memory model)
 
@@ -179,4 +179,4 @@ We adopted MCP for tool connections, A2A for inter-agent communication, and AG-U
 
 ---
 
-> We build incident-triage agents at StackGen; the site reliability engineering (SRE) offering is at [ai.stackgen.com](https://ai.stackgen.com).
+> We build incident-triage agents at StackGen; the SRE offering is at [ai.stackgen.com](https://ai.stackgen.com).
