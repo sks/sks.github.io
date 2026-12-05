@@ -6,6 +6,7 @@
 	talk-ccr talk-ccr-html talk-ccr-pdf \
 	talk-grafanacon talk-grafanacon-html talk-grafanacon-pdf \
 	talk-mcp-security talk-mcp-security-html talk-mcp-security-pdf \
+	talk-preop talk-preop-html talk-preop-pdf \
 	talks-aswf talks-all
 
 TALK_DECK := talks/conf42-observability-2026/deck.md
@@ -39,6 +40,10 @@ GRAFANACON_EXPORT := $(GRAFANACON_DIR)/exports
 MCP_SECURITY_DIR := talks/mcp-security-oauth2-pitfalls-2027
 MCP_SECURITY_DECK := $(MCP_SECURITY_DIR)/deck.md
 MCP_SECURITY_EXPORT := $(MCP_SECURITY_DIR)/exports
+
+PREOP_DIR := talks/preop-checklist-agent-harness-2027
+PREOP_DECK := $(PREOP_DIR)/deck.md
+PREOP_EXPORT := $(PREOP_DIR)/exports
 
 talk-conf42: talk-conf42-pdf talk-conf42-html
 
@@ -176,5 +181,22 @@ talk-mcp-security-html:
 		--html \
 		-o $(MCP_SECURITY_EXPORT)/deck.html
 
+talk-preop: talk-preop-pdf talk-preop-html
+
+talk-preop-pdf:
+	mkdir -p $(PREOP_EXPORT)
+	npx --yes @marp-team/marp-cli@4.1.0 $(PREOP_DECK) \
+		--theme-set $(PREOP_DIR)/theme.css \
+		--allow-local-files \
+		-o $(PREOP_EXPORT)/deck.pdf
+
+talk-preop-html:
+	mkdir -p $(PREOP_EXPORT)
+	npx --yes @marp-team/marp-cli@4.1.0 $(PREOP_DECK) \
+		--theme-set $(PREOP_DIR)/theme.css \
+		--allow-local-files \
+		--html \
+		-o $(PREOP_EXPORT)/deck.html
+
 talks-aswf: talk-aswf-chinit talk-aswf-esbom
-talks-all: talk-conf42 talk-aswf-chinit talk-aswf-esbom talk-opa talk-reactree talk-ccr talk-grafanacon talk-mcp-security
+talks-all: talk-conf42 talk-aswf-chinit talk-aswf-esbom talk-opa talk-reactree talk-ccr talk-grafanacon talk-mcp-security talk-preop

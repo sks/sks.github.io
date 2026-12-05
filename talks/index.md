@@ -140,7 +140,24 @@ make talks-aswf
 - **Interactive D3 Simulator & Starter Pack:** [MCP Security, OAuth 2.1 & Delegation Starter Pack](/start/mcp-security-oauth2/)
 - **Canonical Essays:** [Multi-Tenant MCP Gateway Architecture & OWASP MCP03 Tool Poisoning Quarantine](/blog/multi-tenant-mcp-gateway-architecture-security-go/) · [3-Legged OAuth2 for MCP Servers: 5-State Grant Classifier & Blast-Radius Isolation](/blog/mcp-oauth2-three-legged-pitfalls-blast-radius-go/) · [OAuth 2.0 Token Exchange (RFC 8693) & OpenFGA ReBAC for AI Agents](/blog/oauth2-token-exchange-rfc8693-openfga-ai-agents/) · [Production MCP Transport & VPC Pitfalls: Stateless `2026-07-28` Migration & Ephemeral X25519 Runners](/blog/mcp-stateless-2026-07-28-migration-x25519-vpc-runners-go/)
 
-Build all eight talk decks to PDF and HTML:
+## Talk H (`preop-checklist-agent-harness-2027`): Treat Every Agent Task Like Surgery
+
+**A Pre-Op Checklist for AI Agent Harnesses: Instrument Checks, Briefs, Fixed Tool Lists, and Debriefs**
+
+- **Format:** 20-minute session (~17 min + Q&A) · 10-minute lightning cut
+- **Slide Deck Source (17 slides):** [`talks/preop-checklist-agent-harness-2027/deck.md`](https://github.com/sks/sks.github.io/blob/main/talks/preop-checklist-agent-harness-2027/deck.md)
+- **Speaker Notes & CFP Package:** [`speaker-notes.md`](https://github.com/sks/sks.github.io/blob/main/talks/preop-checklist-agent-harness-2027/speaker-notes.md)
+- **Spoken Script / Transcript:** [`transcript.md`](https://github.com/sks/sks.github.io/blob/main/talks/preop-checklist-agent-harness-2027/transcript.md)
+- **Canonical Essay:** [Treat Every Agent Task Like Surgery: A Pre-Op Checklist for AI Agent Harnesses](/blog/pre-op-checklist-ai-agent-harness/)
+
+Build the deck:
+
+```bash
+make talk-preop
+# outputs: talks/preop-checklist-agent-harness-2027/exports/deck.pdf and deck.html
+```
+
+Build all nine talk decks to PDF and HTML:
 
 ```bash
 make talks-all
