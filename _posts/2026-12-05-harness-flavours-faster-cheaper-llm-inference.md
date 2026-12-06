@@ -21,11 +21,21 @@ faqs:
     answer: "A script fits one account layout and breaks on the next. Guidelines say where the money usually is, which API calls are billed, and which numbers mislead (for example a charge with a matching refund). The model still decides the steps, but it starts from the right place."
 ---
 
-A generic agent harness is a brilliant new hire with amnesia. Every session it walks into the building, asks who it is, which accounts it can see, what tools are on the machine and what "the bill" means here. A specialised agent skips all of that because someone wrote it down.
+There is a [one-minute scene in *Singam*](https://www.youtube.com/shorts/y7KO5HzpJnY) that explains this whole post better than any chart in it.
 
-This week we shipped **flavours** in Genie, our Go agent harness: a way to give the generic harness that written-down context for one domain without forking it. Today we ran the same cloud cost question with and without one, on the same model, and measured where the inference went.
+Some context if you haven't seen it: [*Singam*](https://en.wikipedia.org/wiki/Singam_(film)) ("lion" in Tamil) is a 2010 police action film from [Tamil cinema](https://en.wikipedia.org/wiki/Tamil_cinema), the film industry of the south Indian state of [Tamil Nadu](https://en.wikipedia.org/wiki/Tamil_Nadu). [Suriya](https://en.wikipedia.org/wiki/Suriya) plays Duraisingam, a sharp, no-nonsense police inspector in Nallur, a small village in [Thoothukudi](https://en.wikipedia.org/wiki/Thoothukudi) district. The comedian [Vivek](https://en.wikipedia.org/wiki/Vivek_(actor)) plays Erimalai, his well-meaning but bumbling head constable. Duraisingam's father runs a wholesale grocery business in the village, which is where this scene comes in. (The clip has Tamil dialogue; the gist below is all you need.)
 
-The headline, for a full multi-cloud cost analysis:
+A lorry (truck) of groceries is due at the family shop, and Erimalai is asked to ring the market and check on it. He calls and asks if the load has arrived. Yes. He hangs up. He calls back: what time? He hangs up. He calls back again: how many sacks? Every call gets him one fact and costs him a full round of dialling, greetings and waiting.
+
+Duraisingam (Suriya) watches this for a while, takes the phone, says *"Avlothaane?"* (Tamil for "Is that all?", said in the tone of "you're making a meal of this"), and makes one call. He comes back with the arrival time, the sack count, every item on the lorry down to the palm [jaggery](https://en.wikipedia.org/wiki/Jaggery) (an unrefined sugar sold in blocks), which lorry service brought it, and the shopkeeper's message for his father.
+
+Same phone, same shopkeeper, same market. One of them knew what he needed before he dialled.
+
+A generic agent harness is Erimalai. Every session it rings the model to ask who it is. Then it rings again to ask which accounts it can see. Then again for which tools are on the machine, and again for what "the bill" means here. Each call re-sends everything said so far, so the phone bill grows with every question. A specialised agent is Duraisingam: it walks in already knowing the shop, and asks for everything at once.
+
+This week we shipped **flavours** in Genie, our Go agent harness: a way to hand the generic harness Duraisingam's notebook for one domain without forking it. Today we ran the same cloud cost question with and without one, on the same model, and measured where the inference went.
+
+The headline, for a full multi-cloud cost analysis (Erimalai vs Duraisingam, scored):
 
 - **6.1× faster**: 360 s with the flavour, 2,202 s without.
 - **3.3× fewer model calls**: 16 against 52.
@@ -44,9 +54,11 @@ The headline, for a full multi-cloud cost analysis:
 
 ---
 
-## 1. What a flavour is
+## 1. What a flavour is: Duraisingam's notebook
 
-A flavour is a folder. Nothing in it is code the harness has to know about:
+Duraisingam doesn't have a better phone. He knows the shop: what usually comes on the lorry, who to ask, what his father will want to hear. A flavour is that knowledge, written down once.
+
+It is a folder. Nothing in it is code the harness has to know about:
 
 | Part | What it does | Where it lands |
 |---|---|---|
@@ -55,18 +67,18 @@ A flavour is a folder. Nothing in it is code the harness has to know about:
 | Snapshot probes | Small read-only commands run before the first model call | A brief in the first message |
 | `skills/` | Domain guidelines the model loads when relevant | On demand, by name |
 
-The probes are deliberately boring. Each one is an argv (no shell), runs in parallel with the others, has a time and output cap, sees only `PATH`, `HOME` and the variables the flavour lists, and can be gated with a `when` condition (only run the AWS probe if the AWS CLI is installed). Their output is the *workspace snapshot*: which cloud identities are active, which profiles and regions exist, which cost tools are installed, which billing accounts are open, and the user's own scope file if they wrote one.
+The probes are the bit that does the most work, and they are deliberately boring. Each one is an argv (no shell), runs in parallel with the others, has a time and output cap, sees only `PATH`, `HOME` and the variables the flavour lists, and can be gated with a `when` condition (only run the AWS probe if the AWS CLI is installed). Their output is the *workspace snapshot*: which cloud identities are active, which profiles and regions exist, which cost tools are installed, which billing accounts are open, and the user's own scope file if they wrote one. It is the answer to every "what time? how many sacks?" call, collected before the model picks up the phone.
 
 ```mermaid
 flowchart LR
-  subgraph Before["Generic harness"]
+  subgraph Before["Generic harness: the Erimalai method"]
     A1[Model call: who am I?] --> A2[shell: list profiles]
     A2 --> A3[Model call: which accounts?]
     A3 --> A4[shell: try each profile]
     A4 --> A5[Model call: what tools exist?]
     A5 --> A6[... dozens more round trips]
   end
-  subgraph After["With a flavour"]
+  subgraph After["With a flavour: Avlothaane? (is that all?)"]
     B0[Probes run in parallel, no model] --> B1[Model call 1 already knows identities, accounts, tools]
     B1 --> B2[Wide, targeted queries]
   end
@@ -90,7 +102,7 @@ We ran it twice. Round 1 was the plain question. Round 2 told the agent to finis
 
 All figures in this post are counts, durations and ratios. Account IDs, names and dollar amounts from the real bill are left out on purpose.
 
-## 3. Round 1: the cheapest run is the one that gives up
+## 3. Round 1: the cheapest call is the one that hangs up early
 
 | | No flavour | Flavour |
 |---|---:|---:|
@@ -102,15 +114,15 @@ All figures in this post are counts, durations and ratios. Account IDs, names an
 | Cache hit rate | 56% | 88% |
 | Outcome | Five questions back to the user | Organisation, payer, linked accounts, last month's total, open GCP billing accounts, one data-quality warning |
 
-On paper the run without a flavour was 15× cheaper. In practice it bought nothing. Its one shell call tried to list a credential folder the harness protects, it spent three calls searching for tools, and then it asked the user which accounts, which period and which clouds they meant.
+On paper the run without a flavour was 15× cheaper. In practice it bought nothing. This is Erimalai's first call: "Has the load arrived?" Cheap, quick, and it leaves you knowing almost nothing. Its one shell call tried to list a credential folder the harness protects, it spent three calls searching for tools, and then it rang the user back with five questions: which accounts, which period, which clouds they meant.
 
 The flavoured run never had to ask: the snapshot had already told it which profiles map to which accounts and roles, and that the GCP CLI was logged in. Its first model call went straight to the payer account's billing data.
 
-This is the trap with measuring agents by tokens alone. **A run that stops early is always cheap.** The useful measure is tokens per answered question.
+This is the trap with measuring agents by tokens alone. **A run that stops early is always cheap.** Nobody ever ran up a phone bill by hanging up after one question. The useful measure is tokens per answered question.
 
-## 4. Round 2: the same answer, a quarter of the inference
+## 4. Round 2: same lorry, same sacks, a quarter of the calls
 
-With the instruction to finish, both runs produced an analysis. Both arrived at the same AWS monthly totals. The cost of getting there was very different.
+With the instruction to finish, both runs produced an analysis. Erimalai did eventually find out how many sacks were on the lorry. Both arrived at the same AWS monthly totals. The cost of getting there was very different.
 
 | | No flavour | Flavour | Ratio |
 |---|---:|---:|---:|
@@ -137,7 +149,7 @@ An agent loop re-sends its whole context on every model call. So the total input
 | Uncached input | 5.7 k | 2.2 k |
 | Wall time per step (model + tools) | 42 s | 22.5 s |
 
-The flavoured run's calls were not dramatically smaller (about 20% less context each). It simply made a third as many. The baseline spent its extra 36 calls on orientation: listing profiles one by one, guessing which ones worked, searching for tools by name, retrying credential paths it was not allowed to read, and re-reading output it had already seen. Each of those steps carried the full context along with it.
+The flavoured run's calls were not dramatically smaller (about 20% less context each). It simply made a third as many. The baseline spent its extra 36 calls redialling the shop: listing profiles one by one, guessing which ones worked, searching for tools by name, retrying credential paths it was not allowed to read, and re-reading output it had already seen. Each of those steps carried the full context along with it. Imagine if every time Erimalai called back he had to recite the whole previous conversation before asking his next question. That is literally how an agent loop works.
 
 The uncached figure is the one we care about most. With prompt caching, the cached prefix costs a fraction of fresh input and is processed much faster. The baseline's context kept changing shape as it explored (new tool results, new tools discovered mid-run), so more of each prompt fell outside the cached prefix. The flavour put its persona and snapshot at the very front, where they stay byte-identical for the whole session. **Adding context to the prompt raised the cache hit rate from 76% to 88%**, because the added context was the stable part.
 
@@ -145,13 +157,13 @@ The uncached figure is the one we care about most. With prompt caching, the cach
 
 Inference speed per token did not change: same model, same provider. The 6× comes from three things:
 
-1. **Fewer serial round trips.** 16 model calls instead of 52. Each call has a fixed cost (queueing, time to first token) before any output streams.
+1. **Fewer serial round trips.** 16 model calls instead of 52. Each call has a fixed cost (queueing, time to first token) before any output streams: the dialling, the ringing, the "hello, who's this?".
 2. **Probes run before the model, in parallel.** The snapshot's identity, profile and billing checks ran concurrently, each capped in time, with no model in the loop. Without it the model discovered the same facts one tool call at a time, each followed by a model call to decide what to do next.
-3. **Wider questions.** The finops guidance says Cost Explorer calls are billed, so ask one wide question (account × service over three months), save the result and slice it locally. The baseline asked many narrow questions.
+3. **Wider questions.** The finops guidance says Cost Explorer calls are billed, so ask one wide question (account × service over three months), save the result and slice it locally. That is the *Avlothaane?* ("is that all?") call: time, count, items and lorry service in one go. The baseline asked many narrow questions.
 
 ## 5. What it bought, and what it got wrong
 
-Speed means nothing if the answer is worse, so we spot-checked both reports against the bill.
+Here the film is kinder to its hero than real life is to ours. Speed means nothing if the answer is worse, so we spot-checked both reports against the bill.
 
 **What the flavour found that the baseline did not:** it attributed the largest month-over-month increase to specific usage types (intra-region data transfer and a set of large ARM instances) rather than to a service name, listed the resources behind them, estimated GCP spend from an inventory when no billing export existed, reported Azure's status, and ended with an explicit "not checked" list.
 
@@ -160,7 +172,7 @@ Speed means nothing if the answer is worse, so we spot-checked both reports agai
 **Mistakes the flavour made:**
 
 - It excluded a large line item as an anomaly. That line was a charge with a matching refund; the baseline handled it correctly.
-- It reported 8 unattached disk volumes. There were 61. It listed the first page of results instead of counting.
+- It reported 8 unattached disk volumes. There were 61. It listed the first page of results instead of counting. Imagine Duraisingam confidently announcing 8 sacks when the lorry carried 48.
 
 Neither mistake was about the domain knowledge the model lacked; both were about *how* to read the data. So the fix went into the flavour as general guidance, not as a rule for this account:
 
@@ -181,9 +193,11 @@ We rewrote every skill as guidelines. Here is roughly what the AWS cost skill sa
 - "EC2 - Other" bundles disks, snapshots, NAT, data transfer and public IPs: always split it.
 - If a feature (Cost Optimization Hub, Compute Optimizer) is not enabled, that is a finding.
 
-None of it names a command sequence. The model still plans its own steps; the guidelines make sure it starts where the money is and does not trip on numbers that are known to mislead. That is the same split a senior engineer gives a new hire: here is where to look and what to watch out for, now go.
+None of it names a command sequence. The model still plans its own steps; the guidelines make sure it starts where the money is and does not trip on numbers that are known to mislead. That is the same split a senior engineer gives a new hire: here is where to look and what to watch out for, now go. Nobody gave Duraisingam a script for the call. He just knew what a lorry delivery involves, so he knew what to ask.
 
 ## 7. Safety comes with the speed
+
+Remember that Duraisingam is a police inspector, not a shopkeeper, which is the other half of this. Asking questions freely is fine; touching things needs authority.
 
 A finops or security agent runs cloud CLIs against real accounts. Letting it run freely is what makes it fast, so the harness has to know which calls are safe.
 
@@ -203,11 +217,11 @@ This is what let both runs work in `--plan` mode at all: the read-only cost quer
 - **One run per arm.** These are single measurements on one real environment, not a benchmark suite. The direction is large enough (3–8× on every axis) that we are confident in it; the exact ratios will move.
 - **Provider stalls.** Two earlier flavoured attempts died when the provider stopped streaming for more than three minutes. We reran with a longer first-token timeout. That is a provider problem, not a flavour problem, but it is part of the real cost of running agents today.
 - **Plan mode.** Both runs were read-only. A run that is allowed to act would show different numbers.
-- **Flavours do not help on generic coding benchmarks.** On our fair multi-harness run (terminal-bench sample, 6 tasks × 3 attempts, same `glm-5.3-flash` model for every harness), Genie's simple mode solved 14 of 18 against 15 for Goose and Pi, but used the most input tokens: 15.2 M against 11.2 M and 9.2 M. Those tasks are short and self-contained; there is little orientation to save. Flavours pay off where the expensive part of the job is learning the environment.
+- **Flavours do not help on generic coding benchmarks.** On our fair multi-harness run (terminal-bench sample, 6 tasks × 3 attempts, same `glm-5.3-flash` model for every harness), Genie's simple mode solved 14 of 18 against 15 for Goose and Pi, but used the most input tokens: 15.2 M against 11.2 M and 9.2 M. Those tasks are short and self-contained; there is little orientation to save. If there's only one question to ask, Erimalai and Duraisingam make the same call. Flavours pay off where the expensive part of the job is learning the environment.
 
 ## 9. Why this matters beyond finops
 
-The pattern is not specific to cost analysis. Every domain has a short list of facts an expert checks first and a short list of traps they know to avoid. A generic agent rediscovers the first list with expensive round trips and falls into the second.
+The scene gets shared in corporate training decks for a reason, and it isn't about lorries. The pattern is not specific to cost analysis. Every domain has a short list of facts an expert checks first and a short list of traps they know to avoid. A generic agent rediscovers the first list one phone call at a time and falls into the second.
 
 A flavour moves both lists out of inference and into configuration:
 
@@ -216,6 +230,10 @@ A flavour moves both lists out of inference and into configuration:
 - **Risk** becomes ratings the harness enforces, so speed does not cost safety.
 
 The model does the part only a model can do: decide what to look at next, and explain what it found. Everything else is cheaper done once, ahead of time.
+
+Give your agent the notebook, and let it make the one call.
+
+*Avlothaane.* That's all.
 
 ```bash
 genie run --flavour finops --plan "Where does our cloud spend go, and what should we cut?"
