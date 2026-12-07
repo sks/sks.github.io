@@ -122,7 +122,7 @@ Unattended AppWorld policy is easy to put in the wrong layer.
 | Worker must tool-call | `AGENTS.md` / plan TOML `task_type` | Avoid prose-complete theater |
 | Login / loop overrides | Harness docs + TOML | Task-world specifics, not core runtime |
 
-**Do not fork the production agent runtime** for AppWorld-only guards. Product runtime stays general; the benchmark is opinionated. If a knob only exists to make AppWorld green, keep it in the [open-source harness](https://github.com/stackgenhq/genie/tree/main/examples/appworld-routing).
+**Do not fork the production agent runtime** for AppWorld-only guards. Product runtime stays general; the benchmark is opinionated. If a knob only exists to make AppWorld green, keep it in the benchmark harness.
 
 Product code can still grow **generic** gates (handoff size, domain tool counts) when they help every customer. AppWorld task IDs in `pkg/` is the smell.
 

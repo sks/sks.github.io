@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" width="1120" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">Model calls per trial</title>
+  <desc id="desc">Mean model calls per trial for each harness.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="390" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Model calls per trial</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">Mean model calls per trial across 18 trials</text>
+    <rect x="456.0" y="69.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="476.0" y="80.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Genie</text>
+    <rect x="533.0" y="69.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="553.0" y="80.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Other harnesses</text>
+    <text x="284.0" y="123.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Genie (latest)</text>
+    <path d="M300.0,104.0 h226.7 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-226.7 z" fill="#257de0"/>
+    <text x="540.7" y="123.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">24.0</text>
+    <text x="284.0" y="169.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Goose</text>
+    <path d="M300.0,150.0 h211.3 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-211.3 z" fill="#f47230"/>
+    <text x="525.3" y="169.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">22.4</text>
+    <text x="284.0" y="215.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Pi</text>
+    <path d="M300.0,196.0 h209.4 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-209.4 z" fill="#f47230"/>
+    <text x="523.4" y="215.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">22.2</text>
+    <text x="284.0" y="261.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">mini-swe-agent</text>
+    <path d="M300.0,242.0 h625.6 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-625.6 z" fill="#f47230"/>
+    <text x="939.6" y="261.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">65.5</text>
+    <text x="284.0" y="307.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Terminus-2</text>
+    <path d="M300.0,288.0 h300.7 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-300.7 z" fill="#f47230"/>
+    <text x="614.7" y="307.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">31.7</text>
+    <line x1="300.0" y1="98.0" x2="300.0" y2="324.0" stroke="#94a3b8" stroke-width="1"/>
+    <text x="560.0" y="372.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">Genie, Goose and Pi make about the same number of calls · mini-swe-agent runs one command per call</text>
+  </g>
+</svg>

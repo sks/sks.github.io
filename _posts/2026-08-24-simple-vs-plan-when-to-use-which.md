@@ -22,7 +22,7 @@ faqs:
     answer: "Series simple-vs-plan-3-20260824T213004Z — three skills_smoke_3 tasks (Spotify rate liked songs, Venmo like roommate txs, Spotify most-recommended artist Q&A). Directional n=3; not a product scorecard."
 ---
 
-> **[updated 2026-Dec-03 — added Related reading links to our 10-harness Plan Mode & subagent teardown (`#94`) and deterministic Go `PlanModeGuard` + `ContextFork` implementation (`#95`).]**
+> **[updated 2026-Dec-03 — added Related reading links to our 9-harness Plan Mode & subagent teardown (`#94`) and deterministic Go `PlanModeGuard` + `ContextFork` implementation (`#95`).]**
 
 Earlier this week, [planning beat reacting](/blog/multi-agent-vs-single-agent-mcp-tool-tax-pass-at-k/) on a couple of AppWorld tasks — and paid the [orchestration tax](/blog/agent-orchestration-tax-evals/) for it. That could suggest planning always wins, but this three-task follow-up does not support a general rule.
 

@@ -1,0 +1,76 @@
+{
+ "source": "Per-call token counts come from each harness's own step records (Pi's per-step prompt tokens, Genie's traced model calls; Goose records only trial totals). CPU and memory come from docker stats sampled every 5 s per trial container. Values are means over the 18 trials of each run unless noted. mini-swe-agent and Terminus-2 come from a separate run on 2026-12-06 (their ATIF trajectory.json step metrics and the same docker stats sampler); first_call_tokens is the median over trials.",
+ "harnesses": {
+  "genie-final": {
+   "growth_tokens_per_call": 746,
+   "first_call_tokens": 4000,
+   "peak_call_tokens": 30000,
+   "cpu_seconds_per_trial": 170,
+   "peak_mem_mib_per_trial": 420,
+   "containers_running": 4.0,
+   "llm_calls_per_trial": 24.0,
+   "tool_calls_per_trial": 28.7
+  },
+  "goose": {
+   "growth_tokens_per_call": null,
+   "cpu_seconds_per_trial": 236,
+   "peak_mem_mib_per_trial": 700,
+   "containers_running": 6.1,
+   "llm_calls_per_trial": 22.4,
+   "tool_calls_per_trial": 26.1
+  },
+  "pi": {
+   "growth_tokens_per_call": 1797,
+   "first_call_tokens": 1000,
+   "peak_call_tokens": 35000,
+   "cpu_seconds_per_trial": 284,
+   "peak_mem_mib_per_trial": 866,
+   "containers_running": 5.9,
+   "llm_calls_per_trial": 22.2,
+   "tool_calls_per_trial": 25.2
+  },
+  "mini-swe-agent": {
+   "growth_tokens_per_call": 572,
+   "first_call_tokens": 1034,
+   "peak_call_tokens": 62236,
+   "cpu_seconds_per_trial": 674,
+   "peak_mem_mib_per_trial": 1832,
+   "llm_calls_per_trial": 65.5,
+   "tool_calls_per_trial": 76.8
+  },
+  "terminus-2": {
+   "growth_tokens_per_call": 845,
+   "first_call_tokens": 866,
+   "peak_call_tokens": 18430,
+   "cpu_seconds_per_trial": 340,
+   "peak_mem_mib_per_trial": 1148,
+   "llm_calls_per_trial": 31.7,
+   "tool_calls_per_trial": 51.7
+  }
+ },
+ "traces": {
+  "qemu_blocking": {
+   "source": "run 2, genie-simple, qemu-startup__3mschq5, Langfuse observations (run_shell spans over 20 s)",
+   "agent_seconds": 854,
+   "budget_seconds": 900,
+   "spans": [
+    {
+     "start_s": 237,
+     "seconds": 321,
+     "command": "watch.py 320"
+    },
+    {
+     "start_s": 563,
+     "seconds": 279,
+     "command": "watch.py 420"
+    }
+   ]
+  },
+  "tool_failures": {
+   "source": "latest Genie run, 18 trials: failed tool calls in the trajectories",
+   "label": "Genie (latest)",
+   "total": 14,
+   "path_refused": 12
+  }
+ }
+}

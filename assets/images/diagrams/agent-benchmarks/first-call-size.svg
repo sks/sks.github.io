@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 344" width="1120" height="344" role="img" aria-labelledby="title desc">
+  <title id="title">Size of the first model call</title>
+  <desc id="desc">Approximate first-call input tokens: Genie 4k, Pi 1k, mini-swe-agent 1k, Terminus-2 0.9k. Goose records no per-call token counts.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="344" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Size of the first model call</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">Input tokens before the agent has done anything: system prompt plus tool definitions (approximate)</text>
+    <rect x="456.0" y="69.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="476.0" y="80.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Genie</text>
+    <rect x="533.0" y="69.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="553.0" y="80.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Other harnesses</text>
+    <text x="284.0" y="123.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Genie (latest)</text>
+    <path d="M300.0,104.0 h625.6 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-625.6 z" fill="#257de0"/>
+    <text x="939.6" y="123.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">~4k tokens</text>
+    <text x="284.0" y="169.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Pi</text>
+    <path d="M300.0,150.0 h153.4 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-153.4 z" fill="#f47230"/>
+    <text x="467.4" y="169.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">~1k tokens</text>
+    <text x="284.0" y="215.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">mini-swe-agent</text>
+    <path d="M300.0,196.0 h158.8 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-158.8 z" fill="#f47230"/>
+    <text x="472.8" y="215.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">~1k tokens</text>
+    <text x="284.0" y="261.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Terminus-2</text>
+    <path d="M300.0,242.0 h132.3 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-132.3 z" fill="#f47230"/>
+    <text x="446.3" y="261.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">~1k tokens</text>
+    <line x1="300.0" y1="98.0" x2="300.0" y2="278.0" stroke="#94a3b8" stroke-width="1"/>
+    <text x="560.0" y="326.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">Resent at the start of every call · Goose records no per-call counts, so it is not shown</text>
+  </g>
+</svg>

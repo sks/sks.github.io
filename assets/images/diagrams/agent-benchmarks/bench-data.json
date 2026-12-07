@@ -1,0 +1,520 @@
+{
+ "as_of": "2026-12-06 14:04",
+ "run2": {
+  "genie-simple": {
+   "trials": 10,
+   "tasks": 10,
+   "tasks_solved": 5,
+   "task_solve_rate": 0.5,
+   "task_wilson95": [
+    0.23658959361548731,
+    0.7634104063845126
+   ],
+   "attempt_solve_rate": 0.5,
+   "attempt_wilson95": [
+    0.23658959361548731,
+    0.7634104063845126
+   ],
+   "outcomes": {
+    "failed": 4,
+    "solved": 5,
+    "agent_timeout": 1
+   },
+   "median_agent_seconds": 249.61146200000002,
+   "median_input_tokens": 513376,
+   "median_output_tokens": 20536,
+   "total_cost_usd": 0.29687792999999996,
+   "total_input_tokens": 4736223,
+   "total_cache_tokens": 4330496,
+   "total_output_tokens": 212208,
+   "input_tokens_per_solve": 947244.6,
+   "cost_known_trials": 9,
+   "per_task": {
+    "build-cython-ext": [
+     "failed"
+    ],
+    "chess-best-move": [
+     "failed"
+    ],
+    "configure-git-webserver": [
+     "solved"
+    ],
+    "fix-code-vulnerability": [
+     "solved"
+    ],
+    "log-summary-date-ranges": [
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "failed"
+    ],
+    "qemu-alpine-ssh": [
+     "agent_timeout"
+    ],
+    "qemu-startup": [
+     "failed"
+    ],
+    "regex-log": [
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "solved"
+    ]
+   },
+   "versions": [
+    "73750849"
+   ]
+  },
+  "goose": {
+   "trials": 10,
+   "tasks": 10,
+   "tasks_solved": 3,
+   "task_solve_rate": 0.3,
+   "task_wilson95": [
+    0.10778928748621183,
+    0.6032267800204347
+   ],
+   "attempt_solve_rate": 0.3,
+   "attempt_wilson95": [
+    0.10778928748621183,
+    0.6032267800204347
+   ],
+   "outcomes": {
+    "infra_error": 4,
+    "failed": 1,
+    "solved": 3,
+    "agent_timeout": 2
+   },
+   "median_agent_seconds": 494.554675,
+   "median_input_tokens": 248284,
+   "median_output_tokens": 6082,
+   "total_cost_usd": 0.12450944205000002,
+   "total_input_tokens": 1817994,
+   "total_cache_tokens": 1652224,
+   "total_output_tokens": 114571,
+   "input_tokens_per_solve": 605998.0,
+   "cost_known_trials": 5,
+   "per_task": {
+    "build-cython-ext": [
+     "infra_error"
+    ],
+    "chess-best-move": [
+     "infra_error"
+    ],
+    "configure-git-webserver": [
+     "failed"
+    ],
+    "fix-code-vulnerability": [
+     "solved"
+    ],
+    "log-summary-date-ranges": [
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "agent_timeout"
+    ],
+    "qemu-alpine-ssh": [
+     "infra_error"
+    ],
+    "qemu-startup": [
+     "infra_error"
+    ],
+    "regex-log": [
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "agent_timeout"
+    ]
+   },
+   "versions": [
+    "1.61.1",
+    "stable"
+   ]
+  },
+  "pi": {
+   "trials": 10,
+   "tasks": 10,
+   "tasks_solved": 0,
+   "task_solve_rate": 0.0,
+   "task_wilson95": [
+    0.0,
+    0.2775401687666166
+   ],
+   "attempt_solve_rate": 0.0,
+   "attempt_wilson95": [
+    0.0,
+    0.2775401687666166
+   ],
+   "outcomes": {
+    "infra_error": 5,
+    "agent_timeout": 2,
+    "failed": 3
+   },
+   "median_agent_seconds": 402.004928,
+   "median_input_tokens": 291484,
+   "median_output_tokens": 15120,
+   "total_cost_usd": 0,
+   "total_input_tokens": 1599313,
+   "total_cache_tokens": 1438336,
+   "total_output_tokens": 111794,
+   "input_tokens_per_solve": null,
+   "cost_known_trials": 0,
+   "per_task": {
+    "build-cython-ext": [
+     "infra_error"
+    ],
+    "chess-best-move": [
+     "agent_timeout"
+    ],
+    "configure-git-webserver": [
+     "infra_error"
+    ],
+    "fix-code-vulnerability": [
+     "failed"
+    ],
+    "log-summary-date-ranges": [
+     "infra_error"
+    ],
+    "polyglot-c-py": [
+     "failed"
+    ],
+    "qemu-alpine-ssh": [
+     "infra_error"
+    ],
+    "qemu-startup": [
+     "infra_error"
+    ],
+    "regex-log": [
+     "failed"
+    ],
+    "sqlite-with-gcov": [
+     "agent_timeout"
+    ]
+   },
+   "versions": [
+    "1.8.0",
+    "unknown"
+   ]
+  }
+ },
+ "results": {
+  "goose": {
+   "trials": 18,
+   "tasks": 6,
+   "tasks_solved": 6,
+   "task_solve_rate": 1.0,
+   "task_wilson95": [
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "attempt_solve_rate": 0.8333333333333334,
+   "attempt_wilson95": [
+    0.6077750036164076,
+    0.9416352959953425
+   ],
+   "outcomes": {
+    "solved": 15,
+    "failed": 2,
+    "infra_error": 1
+   },
+   "median_agent_seconds": 341.278379,
+   "median_input_tokens": 222420,
+   "median_output_tokens": 26891,
+   "total_cost_usd": 0.63954915288,
+   "total_input_tokens": 11207992,
+   "total_cache_tokens": 10537600,
+   "total_output_tokens": 471784,
+   "input_tokens_per_solve": 747199.4666666667,
+   "cost_known_trials": 17,
+   "per_task": {
+    "build-cython-ext": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "chess-best-move": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "fix-code-vulnerability": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "failed",
+     "failed",
+     "solved"
+    ],
+    "regex-log": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "infra_error",
+     "solved",
+     "solved"
+    ]
+   },
+   "versions": [
+    "1.61.1",
+    "stable"
+   ]
+  },
+  "pi": {
+   "trials": 18,
+   "tasks": 6,
+   "tasks_solved": 5,
+   "task_solve_rate": 0.8333333333333334,
+   "task_wilson95": [
+    0.43649056343635395,
+    0.9699474141282697
+   ],
+   "attempt_solve_rate": 0.8333333333333334,
+   "attempt_wilson95": [
+    0.6077750036164076,
+    0.9416352959953425
+   ],
+   "outcomes": {
+    "solved": 15,
+    "failed": 3
+   },
+   "median_agent_seconds": 317.6944395,
+   "median_input_tokens": 283534.5,
+   "median_output_tokens": 20139.5,
+   "total_cost_usd": 0,
+   "total_input_tokens": 9219348,
+   "total_cache_tokens": 8554752,
+   "total_output_tokens": 450993,
+   "input_tokens_per_solve": 614623.2,
+   "cost_known_trials": 0,
+   "per_task": {
+    "build-cython-ext": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "chess-best-move": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "fix-code-vulnerability": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "failed",
+     "failed",
+     "failed"
+    ],
+    "regex-log": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "solved",
+     "solved",
+     "solved"
+    ]
+   },
+   "versions": [
+    "1.8.0"
+   ]
+  },
+  "genie-final": {
+   "trials": 18,
+   "tasks": 6,
+   "tasks_solved": 6,
+   "task_solve_rate": 1.0,
+   "task_wilson95": [
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "attempt_solve_rate": 1.0,
+   "attempt_wilson95": [
+    0.8241154494176252,
+    1.0
+   ],
+   "outcomes": {
+    "solved": 18
+   },
+   "median_agent_seconds": 199.6095015,
+   "median_input_tokens": 286908.0,
+   "median_output_tokens": 23183.0,
+   "total_cost_usd": 0.70302751,
+   "total_input_tokens": 12001265,
+   "total_cache_tokens": 11183552,
+   "total_output_tokens": 489728,
+   "input_tokens_per_solve": 666736.9444444445,
+   "cost_known_trials": 18,
+   "per_task": {
+    "build-cython-ext": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "chess-best-move": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "fix-code-vulnerability": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "regex-log": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "solved",
+     "solved",
+     "solved"
+    ]
+   },
+   "versions": [
+    "bb099317"
+   ]
+  },
+  "mini-swe-agent": {
+   "trials": 18,
+   "tasks": 6,
+   "tasks_solved": 5,
+   "task_solve_rate": 0.8333333333333334,
+   "task_wilson95": [
+    0.43649056343635395,
+    0.9699474141282697
+   ],
+   "attempt_solve_rate": 0.7222222222222222,
+   "attempt_wilson95": [
+    0.49126922453805477,
+    0.8750043085364452
+   ],
+   "outcomes": {
+    "failed": 4,
+    "agent_timeout": 1,
+    "solved": 13
+   },
+   "median_agent_seconds": 602.8742075,
+   "median_input_tokens": 1593850.0,
+   "median_output_tokens": 39362.0,
+   "total_cost_usd": 0,
+   "total_input_tokens": 51940707,
+   "total_cache_tokens": 50667968,
+   "total_output_tokens": 661281,
+   "input_tokens_per_solve": 3995439.0,
+   "cost_known_trials": 18,
+   "per_task": {
+    "build-cython-ext": [
+     "failed",
+     "agent_timeout",
+     "failed"
+    ],
+    "chess-best-move": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "fix-code-vulnerability": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "failed",
+     "failed",
+     "solved"
+    ],
+    "regex-log": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "solved",
+     "solved",
+     "solved"
+    ]
+   },
+   "versions": [
+    "2.4.6"
+   ]
+  },
+  "terminus-2": {
+   "trials": 18,
+   "tasks": 6,
+   "tasks_solved": 4,
+   "task_solve_rate": 0.6666666666666666,
+   "task_wilson95": [
+    0.29998832134152864,
+    0.9032306674407831
+   ],
+   "attempt_solve_rate": 0.6666666666666666,
+   "attempt_wilson95": [
+    0.4374906934425036,
+    0.8372144563633714
+   ],
+   "outcomes": {
+    "solved": 12,
+    "agent_timeout": 3,
+    "failed": 3
+   },
+   "median_agent_seconds": 410.595376,
+   "median_input_tokens": 322798.5,
+   "median_output_tokens": 25653.5,
+   "total_cost_usd": 0,
+   "total_input_tokens": 16360568,
+   "total_cache_tokens": 15725824,
+   "total_output_tokens": 781232,
+   "input_tokens_per_solve": 1363380.6666666667,
+   "cost_known_trials": 0,
+   "per_task": {
+    "build-cython-ext": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "chess-best-move": [
+     "agent_timeout",
+     "agent_timeout",
+     "agent_timeout"
+    ],
+    "fix-code-vulnerability": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "polyglot-c-py": [
+     "failed",
+     "failed",
+     "failed"
+    ],
+    "regex-log": [
+     "solved",
+     "solved",
+     "solved"
+    ],
+    "sqlite-with-gcov": [
+     "solved",
+     "solved",
+     "solved"
+    ]
+   },
+   "versions": [
+    "2.0.0"
+   ]
+  }
+ }
+}

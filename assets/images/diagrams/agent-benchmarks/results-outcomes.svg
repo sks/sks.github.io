@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 418" width="1120" height="418" role="img" aria-labelledby="title desc">
+  <title id="title">Trial outcomes</title>
+  <desc id="desc">Share of trials per harness that were solved, failed, hit the agent time limit, or errored in infrastructure before grading.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="418" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Trial outcomes</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">Equal time budgets for every harness · infra errors are not counted as agent failures</text>
+    <rect x="200.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="220.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Solved</text>
+    <rect x="284.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="304.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Failed (agent finished, tests failed)</text>
+    <rect x="585.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#00b894"/>
+    <text x="605.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Agent time limit</text>
+    <rect x="739.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#f2a600"/>
+    <text x="759.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Infra error (no grade)</text>
+    <text x="234.0" y="146.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Genie (latest) (n=18)</text>
+    <rect x="250.0" y="126.0" width="798.0" height="32.0" rx="4" fill="#257de0"/>
+    <text x="649.0" y="146.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">18</text>
+    <text x="234.0" y="196.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Goose (n=18)</text>
+    <rect x="250.0" y="176.0" width="664.7" height="32.0" rx="4" fill="#257de0"/>
+    <text x="582.3" y="196.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">15</text>
+    <rect x="916.7" y="176.0" width="86.9" height="32.0" rx="4" fill="#f47230"/>
+    <text x="960.1" y="196.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">2</text>
+    <rect x="1005.6" y="176.0" width="42.4" height="32.0" rx="4" fill="#f2a600"/>
+    <text x="1026.8" y="196.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text>
+    <text x="234.0" y="246.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Pi (n=18)</text>
+    <rect x="250.0" y="226.0" width="664.7" height="32.0" rx="4" fill="#257de0"/>
+    <text x="582.3" y="246.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">15</text>
+    <rect x="916.7" y="226.0" width="131.3" height="32.0" rx="4" fill="#f47230"/>
+    <text x="982.3" y="246.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">3</text>
+    <text x="234.0" y="296.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">mini-swe-agent (n=18)</text>
+    <rect x="250.0" y="276.0" width="575.8" height="32.0" rx="4" fill="#257de0"/>
+    <text x="537.9" y="296.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">13</text>
+    <rect x="827.8" y="276.0" width="175.8" height="32.0" rx="4" fill="#f47230"/>
+    <text x="915.7" y="296.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">4</text>
+    <rect x="1005.6" y="276.0" width="42.4" height="32.0" rx="4" fill="#00b894"/>
+    <text x="1026.8" y="296.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text>
+    <text x="234.0" y="346.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Terminus-2 (n=18)</text>
+    <rect x="250.0" y="326.0" width="531.3" height="32.0" rx="4" fill="#257de0"/>
+    <text x="515.7" y="346.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">12</text>
+    <rect x="783.3" y="326.0" width="131.3" height="32.0" rx="4" fill="#f47230"/>
+    <text x="849.0" y="346.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">3</text>
+    <rect x="916.7" y="326.0" width="131.3" height="32.0" rx="4" fill="#00b894"/>
+    <text x="982.3" y="346.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">3</text>
+  </g>
+</svg>

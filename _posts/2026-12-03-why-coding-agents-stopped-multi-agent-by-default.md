@@ -6,7 +6,7 @@ series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 87
 mermaid: true
 math: true
-description: "Why Claude Code, Codex CLI, Cursor, OpenHands, Cognition, and LangGraph converged away from Turn-1 multi-agent swarms toward context-engineered single-threaded loops, lightweight direct probes, and selective read-only subagent isolation."
+description: "Why Claude Code, Codex CLI, Cursor, Cognition, and LangGraph converged away from Turn-1 multi-agent swarms toward context-engineered single-threaded loops, lightweight direct probes, and selective read-only subagent isolation."
 image: /assets/images/diagrams/go-agents/reason-probe-delegate-architecture.svg
 tags: [ai-agents, multi-agent, context-engineering, orchestration, architecture, go, tokenomics, benchmarking]
 permalink: /blog/why-coding-agents-stopped-multi-agent-by-default/
@@ -33,15 +33,15 @@ Then the production cloud bills, SWE-bench traces, and broken working trees arri
 - **Anthropic's production telemetry** showed that while single-agent tool loops consume **~4× more tokens** than standard chat, multi-agent systems consume **~15× more tokens**—and early prototypes routinely spawned **50 subagents** for trivial queries or ran duplicate searches across workers ([*How We Built Our Multi-Agent Research System*](https://www.anthropic.com/engineering/built-multi-agent-research-system)).
 - **Cognition (Devin)** published [*Don't Build Multi-Agents*](https://cognition.ai/blog/dont-build-multi-agents), showing how two parallel coding subagents asked to build *Flappy Bird* produced Mario-style pipe hitboxes in Worker 1 and incompatible physics and asset assumptions in Worker 2.
 - **Cursor** ran production A/B tests and cut total agent token consumption by **46.9%**—not by adding more helper agents, but by writing bulky MCP tool schemas and fat shell logs to local files so *one* agent could `rg` them on demand ([*Dynamic Context Discovery*](https://cursor.com/blog/dynamic-context-discovery)).
-- **CrewAI** flipped `allow_delegation` on `BaseAgent` from `True` to **`False`** by default ([`crewAIInc/crewAI`](https://github.com/crewAIInc/crewAI)) after early crews spent small fortunes ping-ponging vague sub-questions in circles, while **OpenHands V1** explicitly deprecated peer `DelegateAction` in favor of bounded, preset `TaskAction` subagents ([`OpenHands/software-agent-sdk`](https://github.com/OpenHands/software-agent-sdk)).
+- **CrewAI** flipped `allow_delegation` on `BaseAgent` from `True` to **`False`** by default ([`crewAIInc/crewAI`](https://github.com/crewAIInc/crewAI)) after early crews spent small fortunes ping-ponging vague sub-questions in circles.
 
 Earlier in [this series](/series/enterprise-ai-agents-go/), we measured this exact tension on our own SRE and AppWorld benchmarks: [single-agent beat a planner tree by 1.6× wall time on single-plane triage](/blog/single-agent-vs-multi-agent/), [Simple mode tied Plan mode on hard mutations at a fifth of the tokens](/blog/simple-vs-plan-when-to-use-which/), and in [#89](/blog/vscode-agent-harness-protocol-go-subagents/) we wired `ExecutionModeHybrid` and stateful subagents into VS Code.
 
-Recently, we audited the prompts, source trees, and empirical papers across **ten production coding harnesses and agent frameworks**—Claude Code, OpenAI Codex CLI (`codex-rs`), Cline, Roo Code, Cursor, OpenHands V1, `mini-swe-agent`, Cognition, LangGraph `deepagents`, and CrewAI—alongside UC Berkeley's 1,600-trace **MAST** failure study ([arXiv:2503.13657](https://arxiv.org/abs/2503.13657)).
+Recently, we audited the prompts, source trees, and empirical papers across **nine production coding harnesses and agent frameworks**—Claude Code, OpenAI Codex CLI (`codex-rs`), Cline, Roo Code, Cursor, `mini-swe-agent`, Cognition, LangGraph `deepagents`, and CrewAI—alongside UC Berkeley's 1,600-trace **MAST** failure study ([arXiv:2503.13657](https://arxiv.org/abs/2503.13657)).
 
 Across every team shipping to real engineers, the industry has converged on the same sharp architecture. This two-part mini-arc unpacks both the **empirical decision science** and the **clean-room Go implementation**:
 
-1. **Part 1 (this post):** *Why Coding Harnesses Stopped Building "Multi-Agent by Default" — Context Physics, the 10-Harness Teardown, 6 Subagent Failure Modes, and `Reason → Probe → Delegate`*
+1. **Part 1 (this post):** *Why Coding Harnesses Stopped Building "Multi-Agent by Default" — Context Physics, the 9-Harness Teardown, 6 Subagent Failure Modes, and `Reason → Probe → Delegate`*
 2. **Part 2 (`#95`):** *[Engineering Plan Mode and Prefix-Cached `Fork` Subagents in Go — Deterministic `PlanModeGuard`, Byte-Identical `ContextFork`, and Prompt-Injection Sanitization](/blog/plan-mode-guard-context-fork-subagents-go/)*
 
 **Key takeaways**
@@ -102,9 +102,9 @@ If context rot were the only force in play, you would spawn a fresh subagent for
 
 ---
 
-## 2. Inside 10 Production Coding Harnesses: How the Industry Solved It
+## 2. Inside 9 Production Coding Harnesses: How the Industry Solved It
 
-When we inspected open-source repositories (`openai/codex`, `cline/cline`, `RooCodeInc/Roo-Code`, `OpenHands/software-agent-sdk`, `SWE-agent/mini-swe-agent`, `langchain-ai/deepagents`, `crewAIInc/crewAI`, `anthropics/claude-cookbooks`) alongside official Claude Code and Cursor engineering docs, a striking architectural convergence emerged:
+When we inspected open-source repositories (`openai/codex`, `cline/cline`, `RooCodeInc/Roo-Code`, `SWE-agent/mini-swe-agent`, `langchain-ai/deepagents`, `crewAIInc/crewAI`, `anthropics/claude-cookbooks`) alongside official Claude Code and Cursor engineering docs, a striking architectural convergence emerged:
 
 | Harness / Framework | Plan Mode Mechanism | Subagent Spawn Heuristic | How It Avoids Context & Token Bloat |
 |---|---|---|---|
@@ -113,7 +113,6 @@ When we inspected open-source repositories (`openai/codex`, `cline/cline`, `RooC
 | **Cline** | Dual `Plan`/`Act` with `<mode_notice>` tags + runtime shell command-guard + **turn-boundary stop** before `Act` | Parallel `spawn_agent` for broad onboarding & cross-cutting traces; *"small focused tasks -> ask directly"* | Strips MCP tools from subagents; supports heterogeneous models (frontier Planner → fast Act coder) |
 | **Roo Code** | `Architect` mode uses regex tool filter: `edit` restricted strictly to `\.md$` files! | `Orchestrator` mode sets **`groups: []`** (zero direct read/write tools; delegates via "Boomerang" `new_task`) | Guarantees top-level orchestrator never sees raw files—but high cold-start tax limits it to large projects |
 | **Cursor** | Researches → clarifies → writes editable `.cursor/plans/*.md`; *"revert git & refine plan over arguing"* | Prefers **filesystem external memory** over helper agents; parallel writes run as **ensembles in Git worktrees + Judge** | Syncing MCP schemas & long shell outputs to scratch files cut production agent tokens by **46.9%** |
-| **OpenHands V1 SDK** | Cache-friendly static 3-phase `PlanningSection` writing to `.agents_tmp/PLAN.md` | **Deprecated peer `DelegateAction`** (v1.60); replaced with bounded `TaskAction` + read-only `code-explorer` | `code-explorer` runs parallel read-only terminal probes and returns concise `file:line` summaries |
 | **`mini-swe-agent`** | None — pure linear `Reason -> Bash` loop | **Zero subagents** (~100 lines of Python, stateless `subprocess.run`) | Capped per-step command output in a single linear trace → **>74% SWE-bench Verified** |
 | **LangGraph `deepagents`** | Middleware `write_todos` + structured planning prompt | *"Search via subagent only when **not confident** you will find the match in the first few tries"* | Supports `isolated` AND byte-identical `fork` (preserving `SystemMessage` cache + stripping `todos` reducer collisions) |
 
@@ -166,7 +165,7 @@ Mapping MAST's findings onto production coding harnesses reveals the **six recur
 
 ## 4. The Canonical Control Loop: `Reason → Lightweight Probe → Selective Delegation`
 
-Putting all ten harnesses together yields a four-stage control loop that replaces both rigid single-agent monoliths and naive Turn-1 swarms:
+Putting all nine harnesses together yields a four-stage control loop that replaces both rigid single-agent monoliths and naive Turn-1 swarms:
 
 ```mermaid
 flowchart TD

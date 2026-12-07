@@ -22,6 +22,8 @@ faqs:
     answer: "JetBrains Research (The Complexity Trap, NeurIPS 2025) demonstrated across 500 coding tasks that deterministic observation pruning cuts costs by over 50% while avoiding the 13–15% trajectory elongation caused by LLM summarization. Combining that with Cursor's Dynamic Context Discovery pattern—pruning oversized nested JSON subtrees at the tool boundary and saving the raw blob behind a restorable handle—keeps conversation history append-only so KV prompt caching stays intact."
 ---
 
+> **[updated 2026-Dec-06 — Genie now runs every request on one loop that decides per request whether to plan. `Simple`, `Plan` and `Auto` below are the modes as they were when we measured. The follow-up [fair Terminal-Bench comparison](/blog/fair-agent-harness-benchmark-terminal-bench/) measures the merged loop: 18 of 18 solved, against 15 for Goose and Pi on the same model.]**
+
 When you build an AI agent harness for months, it is dangerously easy to fool yourself. With a hand-tuned config file and a pre-warmed vector store, everything looks fast—until a new user downloads the binary, exports `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` with **zero config file**, and compares it side-by-side against **Goose**, **OpenHuman**, **OpenCode**, and **Mini-SWE-Agent**.
 
 We put our Go harness under that exact test—**zero config files, same base model (`glm-5.3-flash`), same 7 engineering tasks, metered at the raw HTTP wire**—and combined the lessons from our own proxy traces with context-engineering principles from **Anthropic**, **Cursor**, **JetBrains Research**, **Manus**, **Claude Code**, and **Cognition**.
@@ -162,6 +164,7 @@ We also contributed our wire-proxy findings back upstream—including resume-saf
 
 ## Related reading
 
+- **Follow-up: a fair Terminal-Bench comparison:** [Genie Solved 18 of 18 on Terminal-Bench](/blog/fair-agent-harness-benchmark-terminal-bench/), with three attempts per task, a pre-registered protocol, and tokens, CPU and memory per solve.
 - **Part 1 (`#94`):** [Why Coding Harnesses Stopped Building "Multi-Agent by Default": The 15× Token Tax, Flappy Bird Write Collisions, and `Reason → Probe → Delegate`](/blog/why-coding-agents-stopped-multi-agent-by-default/)
 - **Part 2 (`#95`):** [Engineering Plan Mode and Prefix-Cached Fork Subagents in Go: Deterministic `PlanModeGuard`, Byte-Identical `ContextFork`, and Prompt-Injection Sanitization](/blog/plan-mode-guard-context-fork-subagents-go/)
 - **Follow-up: precision-first redaction:** [Redacting Secrets Without Blinding Your Coding Agent: Precision-First PII Redaction in Go](/blog/precision-first-pii-redaction-coding-agents-go/)

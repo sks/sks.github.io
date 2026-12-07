@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Share of attempts solved</title>
+  <desc id="desc">Solve rate per harness with 95% Wilson confidence intervals. Overlapping intervals mean the difference is not statistically clear at this sample size.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="440" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Share of attempts solved</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">6 tasks × 3 attempts · 90 trials · same model, budgets and instructions for every harness</text>
+    <rect x="456.0" y="75.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="476.0" y="86.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Genie</text>
+    <rect x="533.0" y="75.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="553.0" y="86.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Other harnesses</text>
+    <line x1="250.0" y1="104.0" x2="250.0" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="250.0" y="390.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">0%</text>
+    <line x1="430.0" y1="104.0" x2="430.0" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="430.0" y="390.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">25%</text>
+    <line x1="610.0" y1="104.0" x2="610.0" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="610.0" y="390.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">50%</text>
+    <line x1="790.0" y1="104.0" x2="790.0" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="790.0" y="390.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">75%</text>
+    <line x1="970.0" y1="104.0" x2="970.0" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="970.0" y="390.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">100%</text>
+    <text x="234.0" y="140.5" text-anchor="end" font-size="13.5" font-weight="600" fill="#0f172a">Genie (latest)</text>
+    <line x1="843.4" y1="136.0" x2="970.0" y2="136.0" stroke="#257de0" stroke-width="3"/>
+    <line x1="843.4" y1="129.0" x2="843.4" y2="143.0" stroke="#257de0" stroke-width="2"/>
+    <line x1="970.0" y1="129.0" x2="970.0" y2="143.0" stroke="#257de0" stroke-width="2"/>
+    <circle cx="970.0" cy="136.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+    <text x="986.0" y="140.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">100%  (18/18)</text>
+    <text x="234.0" y="192.5" text-anchor="end" font-size="13.5" font-weight="600" fill="#0f172a">Goose</text>
+    <line x1="687.6" y1="188.0" x2="928.0" y2="188.0" stroke="#f47230" stroke-width="3"/>
+    <line x1="687.6" y1="181.0" x2="687.6" y2="195.0" stroke="#f47230" stroke-width="2"/>
+    <line x1="928.0" y1="181.0" x2="928.0" y2="195.0" stroke="#f47230" stroke-width="2"/>
+    <circle cx="850.0" cy="188.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+    <text x="986.0" y="192.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">83%  (15/18)</text>
+    <text x="234.0" y="244.5" text-anchor="end" font-size="13.5" font-weight="600" fill="#0f172a">Pi</text>
+    <line x1="687.6" y1="240.0" x2="928.0" y2="240.0" stroke="#f47230" stroke-width="3"/>
+    <line x1="687.6" y1="233.0" x2="687.6" y2="247.0" stroke="#f47230" stroke-width="2"/>
+    <line x1="928.0" y1="233.0" x2="928.0" y2="247.0" stroke="#f47230" stroke-width="2"/>
+    <circle cx="850.0" cy="240.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+    <text x="986.0" y="244.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">83%  (15/18)</text>
+    <text x="234.0" y="296.5" text-anchor="end" font-size="13.5" font-weight="600" fill="#0f172a">mini-swe-agent</text>
+    <line x1="603.7" y1="292.0" x2="880.0" y2="292.0" stroke="#f47230" stroke-width="3"/>
+    <line x1="603.7" y1="285.0" x2="603.7" y2="299.0" stroke="#f47230" stroke-width="2"/>
+    <line x1="880.0" y1="285.0" x2="880.0" y2="299.0" stroke="#f47230" stroke-width="2"/>
+    <circle cx="770.0" cy="292.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+    <text x="986.0" y="296.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">72%  (13/18)</text>
+    <text x="234.0" y="348.5" text-anchor="end" font-size="13.5" font-weight="600" fill="#0f172a">Terminus-2</text>
+    <line x1="565.0" y1="344.0" x2="852.8" y2="344.0" stroke="#f47230" stroke-width="3"/>
+    <line x1="565.0" y1="337.0" x2="565.0" y2="351.0" stroke="#f47230" stroke-width="2"/>
+    <line x1="852.8" y1="337.0" x2="852.8" y2="351.0" stroke="#f47230" stroke-width="2"/>
+    <circle cx="730.0" cy="344.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+    <text x="986.0" y="348.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">67%  (12/18)</text>
+    <text x="560.0" y="422.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">Dot = observed rate · bar = 95% Wilson interval · overlapping bars = no clear winner at this sample size</text>
+  </g>
+</svg>

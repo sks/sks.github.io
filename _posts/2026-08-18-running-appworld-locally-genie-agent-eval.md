@@ -246,7 +246,7 @@ export GENIE_APPWORLD_ROUTING=/path/to/genie/examples/appworld-routing
 # Build + run
 DOCKER_BUILDKIT=1 docker compose -p genie-appworld up -d --build
 
-# Or use the helper script in the open-source appworld-routing harness
+# Or use the helper script in the appworld-routing harness
 USE_DOCKER=1 ./scripts/appworld_stack.sh
 
 # Stop
@@ -399,4 +399,4 @@ With the stack up, run the eval series: [fair tool parity](/blog/fair-agent-eval
 **Our wiring**
 
 - [GAGE AppWorld Dockerfile](https://github.com/HiThink-Research/GAGE/blob/83cc359dbb3056ea8f4090f4c398ba2f066231a0/docker/appworld/Dockerfile) — extend-base-image pattern we copied
-- [Open-source `appworld-routing` harness](https://github.com/stackgenhq/genie/tree/main/examples/appworld-routing) — reference compose, stack scripts, and eval drivers (paths retain legacy env var names)
+- `appworld-routing` harness: reference compose, stack scripts, and eval drivers. It lives in Genie's repository, which isn't public yet (paths retain legacy env var names)

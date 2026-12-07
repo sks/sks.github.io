@@ -5,7 +5,7 @@ title: "Treat Every Agent Task Like Surgery: A Pre-Op Checklist for AI Agent Har
 description: "What the WHO Surgical Safety Checklist teaches about preparing an LLM before it runs: check the tools, brief the model, keep the tool list fixed, count afterwards. With prior art and a Go implementation in Genie."
 size: 16:9
 paginate: true
-footer: 'Sabith K Soopy · productionnotes.dev · github.com/stackgenhq/genie'
+footer: 'Sabith K Soopy · productionnotes.dev · brew install stackgenhq/homebrew-stackgen/genie'
 ---
 
 <!-- _class: title-slide -->
@@ -235,6 +235,6 @@ Injected **before** the mode branch → Simple, Hybrid and Plan modes all get it
 ## Surgeons didn't get safer by becoming better surgeons.
 
 **Essay:** productionnotes.dev/blog/pre-op-checklist-ai-agent-harness
-**Code:** github.com/stackgenhq/genie
+**Install:** `brew install stackgenhq/homebrew-stackgen/genie`
 
 <!-- SPEAKER 0:30 — Close. Thank the audience; take questions. -->

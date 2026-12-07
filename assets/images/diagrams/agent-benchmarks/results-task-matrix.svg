@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img" aria-labelledby="title desc">
+  <title id="title">Attempts solved per task</title>
+  <desc id="desc">Heatmap of how many attempts each harness solved per task. Darker means more attempts solved; a dash means no attempt has finished yet.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="880" height="396" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="440.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Attempts solved per task</text>
+    <text x="440.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">3 attempts per task per harness</text>
+    <rect x="270.0" y="76.0" width="52.0" height="14.0" rx="3" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="296.0" y="104.0" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">0 solved</text>
+    <rect x="330.0" y="76.0" width="52.0" height="14.0" rx="3" fill="#b6d5f8" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="356.0" y="104.0" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">1 solved</text>
+    <rect x="390.0" y="76.0" width="52.0" height="14.0" rx="3" fill="#6aabf1" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="416.0" y="104.0" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">2 solved</text>
+    <rect x="450.0" y="76.0" width="52.0" height="14.0" rx="3" fill="#2370cd" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="476.0" y="104.0" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">3 solved</text>
+    <text x="309.0" y="120.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Genie (latest)</text>
+    <text x="427.0" y="120.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Goose</text>
+    <text x="545.0" y="120.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Pi</text>
+    <text x="663.0" y="120.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">mini-swe-agent</text>
+    <text x="781.0" y="120.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Terminus-2</text>
+    <text x="236.0" y="153.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">build-cython-ext</text>
+    <rect x="252.0" y="134.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="153.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="134.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="427.0" y="153.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="488.0" y="134.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="545.0" y="153.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="606.0" y="134.0" width="114.0" height="30.0" rx="4" fill="#f1f5f9"/>
+    <text x="663.0" y="153.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">0/3</text>
+    <rect x="724.0" y="134.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="781.0" y="153.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <text x="236.0" y="187.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">chess-best-move</text>
+    <rect x="252.0" y="168.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="187.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="168.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="427.0" y="187.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="488.0" y="168.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="545.0" y="187.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="606.0" y="168.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="663.0" y="187.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="724.0" y="168.0" width="114.0" height="30.0" rx="4" fill="#f1f5f9"/>
+    <text x="781.0" y="187.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">0/3</text>
+    <text x="236.0" y="221.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">fix-code-vulnerability</text>
+    <rect x="252.0" y="202.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="221.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="202.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="427.0" y="221.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="488.0" y="202.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="545.0" y="221.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="606.0" y="202.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="663.0" y="221.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="724.0" y="202.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="781.0" y="221.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <text x="236.0" y="255.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">polyglot-c-py</text>
+    <rect x="252.0" y="236.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="255.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="236.0" width="114.0" height="30.0" rx="4" fill="#b6d5f8"/>
+    <text x="427.0" y="255.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">1/3</text>
+    <rect x="488.0" y="236.0" width="114.0" height="30.0" rx="4" fill="#f1f5f9"/>
+    <text x="545.0" y="255.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">0/3</text>
+    <rect x="606.0" y="236.0" width="114.0" height="30.0" rx="4" fill="#b6d5f8"/>
+    <text x="663.0" y="255.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">1/3</text>
+    <rect x="724.0" y="236.0" width="114.0" height="30.0" rx="4" fill="#f1f5f9"/>
+    <text x="781.0" y="255.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">0/3</text>
+    <text x="236.0" y="289.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">regex-log</text>
+    <rect x="252.0" y="270.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="289.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="270.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="427.0" y="289.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="488.0" y="270.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="545.0" y="289.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="606.0" y="270.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="663.0" y="289.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="724.0" y="270.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="781.0" y="289.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <text x="236.0" y="323.5" text-anchor="end" font-size="12.5" font-weight="400" fill="#0f172a">sqlite-with-gcov</text>
+    <rect x="252.0" y="304.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="309.0" y="323.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="370.0" y="304.0" width="114.0" height="30.0" rx="4" fill="#6aabf1"/>
+    <text x="427.0" y="323.5" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">2/3</text>
+    <rect x="488.0" y="304.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="545.0" y="323.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="606.0" y="304.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="663.0" y="323.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+    <rect x="724.0" y="304.0" width="114.0" height="30.0" rx="4" fill="#2370cd"/>
+    <text x="781.0" y="323.5" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3/3</text>
+  </g>
+</svg>

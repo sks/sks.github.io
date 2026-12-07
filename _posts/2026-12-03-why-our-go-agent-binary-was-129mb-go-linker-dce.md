@@ -22,6 +22,8 @@ faqs:
     answer: "The trpc-agent-go/model/openai/sdkv3/responses adapter imported the monolithic root github.com/openai/openai-go/v3 package in three files solely for openai.NewClient, openai.String/Bool/Int/Float helpers, and *openai.Error. Switching to responses.NewResponseService (with matching two-layer OPENAI_* environment option inheritance), packages/param.NewOpt, *responses.Error, and option.WithResponseBodyInto(&raw) severed the import edge to the root openai package and its live, realtime, conversations, and webhooks subpackages—dropping ~21,000 unused functions and shrinking Genie from 122 MB to 98 MB."
 ---
 
+> **[updated 2026-Dec-06 — Measured the same way (`make build` on macOS, stripped, with `-trimpath`), Genie's binary is now **81M** (`85,366,386` bytes), down from the 98M this post ends at. One part of that we can name: monitor Python expressions now run on Starlark (`go.starlark.net`), so the `monty-go` + `wazero` WASM sandbox listed below (6.11 MB) is gone.]**
+
 Right after we finished [benchmarking our Go AI agent harness out-of-the-box against Goose, OpenHuman, OpenCode, and Mini-SWE-Agent](/blog/benchmarking-ai-agent-harnesses-zero-config-lessons-go/), a single terminal command stopped us in our tracks:
 
 ```bash

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 424" width="1120" height="424" role="img" aria-labelledby="title desc">
+  <title id="title">Input tokens per solved trial</title>
+  <desc id="desc">Input tokens per solved trial, split into cached and uncached: Genie 667k (45k uncached), Goose 747k (45k), Pi 615k (44k), mini-swe-agent 3,995k (98k), Terminus-2 1,363k (53k).</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="424" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Input tokens per solved trial</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">All input tokens across 18 trials divided by trials solved, split by prompt-cache hits (thousands)</text>
+    <rect x="361.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="381.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Cached input (cheap)</text>
+    <rect x="543.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="563.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Uncached input (full price)</text>
+    <text x="284.0" y="146.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Genie (latest)</text>
+    <rect x="300.0" y="126.0" width="81.7" height="32.0" rx="4" fill="#257de0"/>
+    <text x="340.9" y="146.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">621k</text>
+    <rect x="383.7" y="126.0" width="4.1" height="32.0" rx="4" fill="#f47230"/>
+    <text x="399.9" y="146.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">667k · 45k uncached input</text>
+    <text x="284.0" y="196.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Goose</text>
+    <rect x="300.0" y="176.0" width="92.7" height="32.0" rx="4" fill="#257de0"/>
+    <text x="346.3" y="196.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">703k</text>
+    <rect x="394.7" y="176.0" width="4.0" height="32.0" rx="4" fill="#f47230"/>
+    <text x="410.7" y="196.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">747k · 45k uncached input</text>
+    <text x="284.0" y="246.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Pi</text>
+    <rect x="300.0" y="226.0" width="74.9" height="32.0" rx="4" fill="#257de0"/>
+    <text x="337.4" y="246.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">570k</text>
+    <rect x="376.9" y="226.0" width="4.0" height="32.0" rx="4" fill="#f47230"/>
+    <text x="392.8" y="246.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">615k · 44k uncached input</text>
+    <text x="284.0" y="296.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">mini-swe-agent</text>
+    <rect x="300.0" y="276.0" width="523.3" height="32.0" rx="4" fill="#257de0"/>
+    <text x="561.6" y="296.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3,898k</text>
+    <rect x="825.3" y="276.0" width="11.2" height="32.0" rx="4" fill="#f47230"/>
+    <text x="848.5" y="296.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">3,995k · 98k uncached input</text>
+    <text x="284.0" y="346.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Terminus-2</text>
+    <rect x="300.0" y="326.0" width="174.6" height="32.0" rx="4" fill="#257de0"/>
+    <text x="387.3" y="346.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1,310k</text>
+    <rect x="476.6" y="326.0" width="5.1" height="32.0" rx="4" fill="#f47230"/>
+    <text x="493.7" y="346.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">1,363k · 53k uncached input</text>
+    <text x="560.0" y="406.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">93–98% of input was cache hits for every harness · lower is better</text>
+  </g>
+</svg>

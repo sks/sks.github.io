@@ -114,6 +114,8 @@ All figures in this post are counts, durations and ratios. Account IDs, names an
 | Cache hit rate | 56% | 88% |
 | Outcome | Five questions back to the user | Organisation, payer, linked accounts, last month's total, open GCP billing accounts, one data-quality warning |
 
+![Round 1 input tokens: without the flavour 13k, and the run asked five questions back; with the flavour 199k, and the run answered.](/assets/images/diagrams/go-agents/flavour-round1-cheap-vs-useful.svg)
+
 On paper the run without a flavour was 15× cheaper. In practice it bought nothing. This is Erimalai's first call: "Has the load arrived?" Cheap, quick, and it leaves you knowing almost nothing. Its one shell call tried to list a credential folder the harness protects, it spent three calls searching for tools, and then it rang the user back with five questions: which accounts, which period, which clouds they meant.
 
 The flavoured run never had to ask: the snapshot had already told it which profiles map to which accounts and roles, and that the GCP CLI was logged in. Its first model call went straight to the payer account's billing data.
@@ -138,6 +140,8 @@ With the instruction to finish, both runs produced an analysis. Erimalai did eve
 | Output tokens | 119,465 | 28,886 | **4.1×** |
 | Cache hit rate | 76.4% | 88.4% | |
 
+![How much less the flavoured run used in round 2: uncached input 8.4×, wall time 6.1×, input tokens 4.2×, output tokens 4.1×, model calls 3.3×, shell calls 2.5×.](/assets/images/diagrams/go-agents/flavour-round2-reduction.svg)
+
 ### Where the tokens went
 
 An agent loop re-sends its whole context on every model call. So the total input bill is roughly *calls × average context*, and the number of calls dominates.
@@ -152,6 +156,8 @@ An agent loop re-sends its whole context on every model call. So the total input
 The flavoured run's calls were not dramatically smaller (about 20% less context each). It simply made a third as many. The baseline spent its extra 36 calls redialling the shop: listing profiles one by one, guessing which ones worked, searching for tools by name, retrying credential paths it was not allowed to read, and re-reading output it had already seen. Each of those steps carried the full context along with it. Imagine if every time Erimalai called back he had to recite the whole previous conversation before asking his next question. That is literally how an agent loop works.
 
 The uncached figure is the one we care about most. With prompt caching, the cached prefix costs a fraction of fresh input and is processed much faster. The baseline's context kept changing shape as it explored (new tool results, new tools discovered mid-run), so more of each prompt fell outside the cached prefix. The flavour put its persona and snapshot at the very front, where they stay byte-identical for the whole session. **Adding context to the prompt raised the cache hit rate from 76% to 88%**, because the added context was the stable part.
+
+![Round 2 input tokens split by cache hits: without the flavour 964k cached and 297k uncached; with the flavour 268k cached and 35k uncached.](/assets/images/diagrams/go-agents/flavour-round2-input-split.svg)
 
 ### Where the time went
 
@@ -217,9 +223,45 @@ This is what let both runs work in `--plan` mode at all: the read-only cost quer
 - **One run per arm.** These are single measurements on one real environment, not a benchmark suite. The direction is large enough (3–8× on every axis) that we are confident in it; the exact ratios will move.
 - **Provider stalls.** Two earlier flavoured attempts died when the provider stopped streaming for more than three minutes. We reran with a longer first-token timeout. That is a provider problem, not a flavour problem, but it is part of the real cost of running agents today.
 - **Plan mode.** Both runs were read-only. A run that is allowed to act would show different numbers.
-- **Flavours do not help on generic coding benchmarks.** On our fair multi-harness run (terminal-bench sample, 6 tasks × 3 attempts, same `glm-5.3-flash` model for every harness), Genie's simple mode solved 14 of 18 against 15 for Goose and Pi, but used the most input tokens: 15.2 M against 11.2 M and 9.2 M. Those tasks are short and self-contained; there is little orientation to save. If there's only one question to ask, Erimalai and Duraisingam make the same call. Flavours pay off where the expensive part of the job is learning the environment.
+- **Flavours do not help on generic coding benchmarks.** On our [multi-harness Terminal-Bench comparison](/blog/fair-agent-harness-benchmark-terminal-bench/) (6 tasks × 3 attempts, same `glm-5.3-flash` model for every harness), Genie's latest build solved 18 of 18 against 15 for Goose and Pi, and used 667k input tokens per solve against Pi's 615k and Goose's 747k. Its gains there came from how it sends tool results, not from flavours. Those tasks are short and self-contained; there is little orientation to save. If there's only one question to ask, Erimalai and Duraisingam make the same call. Flavours pay off where the expensive part of the job is learning the environment.
 
-## 9. Why this matters beyond finops
+## 9. A third flavour: SRE on Grafana, with waits that survive a restart
+
+Finops answers one question and stops. SRE work often ends in "tell me when it recovers", which is a different problem: the agent has to wait, possibly for an hour, without burning model calls and without losing the thread if the harness restarts. So the next flavour, **sre**, pairs the same notebook idea with Genie's durable monitors, which are now on by default.
+
+It is the same kind of folder:
+
+| Part | What it holds |
+|---|---|
+| `genie.toml` | The official Grafana MCP server, limited to its 25 read-only tools (metrics, logs, traces, alerts, dashboards); reads run without prompts, changes still ask |
+| `persona.md` | How an on-call engineer works: check alerts and recent deploys first, state the query behind every number, link to the dashboard |
+| `skills/grafana-triage` | The order to look in, and which query answers which question |
+| `skills/watch-a-signal` | How to turn "tell me when X" into a monitor: which query to sample, what value to track, when to fire |
+| `sre.md` | Your services, SLOs and data sources, read before the first tool call |
+
+A monitor re-runs one read-only probe on a schedule (a PromQL or LogQL query through the Grafana tools, a CLI command, a file or a process) and wakes the agent when a condition holds. The watch is stored, not held in memory, so it outlives the process that started it.
+
+We pointed it at a real Grafana stack, with `glm-5.3-flash` as the model and every trace in Langfuse. Single runs on one environment, so read them as what it does, not a benchmark:
+
+| Request | What happened |
+|---|---|
+| "How healthy is the cluster?" | **17 s, 8 Grafana calls.** It reported the firing alerts, three scrape targets down and a crash-looping operator, each with its query and a link |
+| "Watch the log store's pod and tell me when it's back" | It started a monitor on a Prometheus query and waited. We **killed Genie with `kill -9`** mid-wait and restarted it. The monitor kept sampling, fired when the pod came back up, and the original request finished: final state, measured downtime, and a note that the target was still flapping |
+| "Why does it keep flapping?" | **About 70 s.** It found two `up` series for the same pod, one per node: a stale duplicate scrape target, not a restarting pod |
+
+Testing found real gaps, and each became a fix in Genie rather than a workaround in the flavour:
+
+- **MCP tools could not drive a monitor**, so there was no durable way to watch a query. Read-only tools from configured MCP servers can now be monitor probes.
+- **The resumed turn did not know what the user had asked.** After the restart it ran more than 30 queries over about 3 minutes and started new monitors. The wake-up now carries the original request, and the same test finished in 75 s with 5 queries and no new monitors.
+- **Query results arrived as JSON text**, and the model's watch expressions kept failing on it. Results are now decoded before the expression runs.
+
+The flavour is an example folder in Genie's repository. Copied to `~/.genie/flavours/sre`, with `GRAFANA_URL` and a Viewer service-account token set, it runs as:
+
+```bash
+genie --flavour sre grant
+```
+
+## 10. Why this matters beyond finops
 
 The scene gets shared in corporate training decks for a reason, and it isn't about lorries. The pattern is not specific to cost analysis. Every domain has a short list of facts an expert checks first and a short list of traps they know to avoid. A generic agent rediscovers the first list one phone call at a time and falls into the second.
 

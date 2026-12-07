@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 436" width="1120" height="436" role="img" aria-labelledby="title desc">
+  <title id="title">How much less the flavoured run used</title>
+  <desc id="desc">Reduction factors with the flavour: uncached input 8.4x, wall time 6.1x, input tokens 4.2x, output tokens 4.1x, model calls 3.3x, shell calls 2.5x.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="436" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">How much less the flavoured run used</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">Round 2, same prompt and model · no-flavour value divided by flavour value</text>
+    <text x="284.0" y="123.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Uncached input tokens</text>
+    <path d="M300.0,104.0 h625.6 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-625.6 z" fill="#257de0"/>
+    <text x="939.6" y="123.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">8.4×</text>
+    <text x="284.0" y="169.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Wall time</text>
+    <path d="M300.0,150.0 h454.6 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-454.6 z" fill="#257de0"/>
+    <text x="768.6" y="169.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">6.1×</text>
+    <text x="284.0" y="215.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Input tokens</text>
+    <path d="M300.0,196.0 h307.3 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-307.3 z" fill="#257de0"/>
+    <text x="621.3" y="215.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">4.2×</text>
+    <text x="284.0" y="261.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Output tokens</text>
+    <path d="M300.0,242.0 h306.1 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-306.1 z" fill="#257de0"/>
+    <text x="620.1" y="261.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">4.1×</text>
+    <text x="284.0" y="307.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Model calls</text>
+    <path d="M300.0,288.0 h239.7 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-239.7 z" fill="#257de0"/>
+    <text x="553.7" y="307.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">3.3×</text>
+    <text x="284.0" y="353.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Shell calls</text>
+    <path d="M300.0,334.0 h183.4 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-183.4 z" fill="#257de0"/>
+    <text x="497.4" y="353.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">2.5×</text>
+    <line x1="300.0" y1="98.0" x2="300.0" y2="370.0" stroke="#94a3b8" stroke-width="1"/>
+    <text x="560.0" y="418.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">1× would mean no change · higher is better</text>
+  </g>
+</svg>

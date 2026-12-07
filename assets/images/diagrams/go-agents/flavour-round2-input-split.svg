@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 274" width="1120" height="274" role="img" aria-labelledby="title desc">
+  <title id="title">Where the input tokens went</title>
+  <desc id="desc">Input tokens per run: no flavour 964k cached and 297k uncached; flavour 268k cached and 35k uncached.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f4f8fc"/></linearGradient></defs>
+  <rect width="1120" height="274" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" fill="#0f172a">
+    <text x="560.0" y="36" text-anchor="middle" font-size="20" font-weight="700">Where the input tokens went</text>
+    <text x="560.0" y="58" text-anchor="middle" font-size="12.8" fill="#475569">Round 2 · total input tokens per run, split by prompt-cache hits (thousands)</text>
+    <rect x="361.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#257de0"/>
+    <text x="381.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Cached input (cheap)</text>
+    <rect x="543.5" y="77.0" width="14.0" height="14.0" rx="3" fill="#f47230"/>
+    <text x="563.5" y="88.0" text-anchor="start" font-size="12" font-weight="600" fill="#334155">Uncached input (full price)</text>
+    <text x="284.0" y="146.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">No flavour</text>
+    <rect x="300.0" y="126.0" width="409.6" height="32.0" rx="4" fill="#257de0"/>
+    <text x="504.8" y="146.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">964k</text>
+    <rect x="711.6" y="126.0" width="124.9" height="32.0" rx="4" fill="#f47230"/>
+    <text x="774.0" y="146.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">297k</text>
+    <text x="848.5" y="146.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">1,261k</text>
+    <text x="284.0" y="196.5" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a">Flavour</text>
+    <rect x="300.0" y="176.0" width="112.6" height="32.0" rx="4" fill="#257de0"/>
+    <text x="356.3" y="196.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">268k</text>
+    <rect x="414.6" y="176.0" width="13.1" height="32.0" rx="4" fill="#f47230"/>
+    <text x="439.7" y="196.5" text-anchor="start" font-size="12.5" font-weight="600" fill="#0f172a">304k · 35k uncached input</text>
+    <text x="560.0" y="256.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#475569">Cache hit rate 76% without the flavour, 88% with it</text>
+  </g>
+</svg>

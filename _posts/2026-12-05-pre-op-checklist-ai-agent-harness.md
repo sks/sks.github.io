@@ -16,11 +16,13 @@ faqs:
     answer: "Tool schemas sit at the front of the prompt. Changing them breaks the KV-cache prefix for every later call, and earlier turns can end up referring to tools that no longer exist. Manus recommends masking tools rather than removing them for exactly this reason."
 ---
 
+> **[updated 2026-Dec-06 — Since this post, sub-agents get the readiness check too: asking for a tool from an integration that failed its check names the integration as down instead of suggesting a spelling fix. Every run now logs its sign-out count (step 2 below). Genie also runs every request on one loop now, so the Simple, Hybrid and Plan paths described here are a single path; the brief still runs once per turn, before it. The [Terminal-Bench follow-up](/blog/fair-agent-harness-benchmark-terminal-bench/) measures the result: 18 of 18 solved.]**
+
 Surgeons don't find out a retractor is broken after the first incision.
 
 Before an operation the team runs a short ritual. Everyone confirms the patient and the procedure, the instrument tray gets checked and counted, and someone says out loud what could go wrong and what happens if it does. The WHO turned this into a 19-item checklist in 2008. Across eight hospitals, major complications fell by about a third and deaths nearly halved (Haynes et al., *NEJM* 2009).
 
-I kept coming back to that picture while debugging our agent harness, [Genie](https://github.com/stackgenhq/genie). In it, the surgeon is the model, the inference provider doing the actual work. The harness plays the rest of the team. Too often, our harness was handing the surgeon a tray mid-procedure, half-checked, and sometimes taking instruments away while the operation was still going.
+I kept coming back to that picture while debugging our agent harness, [Genie](https://github.com/stackgenhq/homebrew-stackgen). In it, the surgeon is the model, the inference provider doing the actual work. The harness plays the rest of the team. Too often, our harness was handing the surgeon a tray mid-procedure, half-checked, and sometimes taking instruments away while the operation was still going.
 
 This post covers what the research and production harnesses say about preparing the model *before* it starts, what Genie already did, and the first piece we shipped.
 
@@ -135,9 +137,9 @@ The last sentence of the brief carries the most weight. "Never claim an action t
 The readiness brief covers sign-in and time-out for integrations. The rest of the checklist is on the roadmap:
 
 1. **Mask, don't remove, everywhere.** Plan mode still drops tools that exhaust their budget, and one companion tool (`wait_for_agents`) appears only after the first sub-agent spawns. Both should stay listed and return a structured "not now, use X" result. These removals guard real behavior today, so they'll change behind a benchmark run, not on instinct.
-2. **Sign-out: count the instruments.** At the end of a run, record *kit misses*: tools the model had to fetch through `call_tool` because the tray didn't have them. Store a tray template per task category, so the next "triage this incident" task starts with the right tools already laid out.
+2. **Sign-out: count the instruments.** *Shipped:* every run now logs a debrief with the tools prepared, the tools used, and the *kit misses*: tools the model had to fetch through `call_tool` because the tray didn't have them. *Next:* store a tray template per task category, so the next "triage this incident" task starts with the right tools already laid out.
 3. **Deeper checks.** OAuth token validity for Google and GitHub, sandbox liveness, and required binaries for coding tasks. Run them in parallel with a total limit of about 3 seconds, cached per tenant.
-4. **Measure it.** Re-run the multi-harness Terminal-Bench comparison and track success rate, kit-miss rate, mid-run tool failures, cache hit rate, and time to first tool call.
+4. **Measure it.** Re-run the [multi-harness Terminal-Bench comparison](/blog/fair-agent-harness-benchmark-terminal-bench/) and track success rate, kit-miss rate, mid-run tool failures, cache hit rate, and time to first tool call.
 
 ## The checklist, condensed
 
