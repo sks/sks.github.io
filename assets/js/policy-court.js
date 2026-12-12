@@ -675,6 +675,31 @@
     tests: "🔨 Precedents"
   };
 
+  // ---- Shareable links ----------------------------------------------------
+  // A lab's view is encoded in the URL hash so readers can share exactly what
+  // they see:  #<lab-id>[/<input tab>][/<result tab>][/case-<case-slug>]
+  // e.g. #p4-supremacy/records/transcript/case-bob-edits-his-notes
+  // Parts equal to the default (first input tab, courtroom, first case) are
+  // left out, so a plain "#p4-supremacy" still works. Input and result tab
+  // names never collide, so the parts can be read in any order.
+  var ROLE_SLUGS = { policy: "law", docket: "docket", data: "records", tests: "precedents" };
+  var TAB_SLUGS = { court: "courtroom", transcript: "transcript", map: "map" };
+
+  /** "Bob edits his notes" -> "bob-edits-his-notes" (stable, URL-safe). */
+  function slugify(name) {
+    return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  /** Splits a hash into { id, parts }; parts are lower-cased path pieces. */
+  function parseHash(hash) {
+    var bits = decodeURIComponent((hash || "").replace(/^#/, "")).split("/");
+    return { id: bits[0], parts: bits.slice(1).map(function (b) { return b.toLowerCase(); }) };
+  }
+
+  function keyFor(map, slug) {
+    return Object.keys(map).filter(function (k) { return map[k] === slug; })[0];
+  }
+
   var ROLE_LABELS = {
     policy: "📖 Law book (Rego policy)",
     docket: "📂 Docket: cases and the ruling the council expects (JSON)",
@@ -695,6 +720,8 @@
     this.session = null;
     this.lawMap = null;
     this.tab = "court";
+    this.editorTab = null;   // active input tab (role); set by showEditor
+    this.pendingCase = null; // case slug from a link, resolved after the first run
     this.build();
   }
 
@@ -767,7 +794,7 @@
     // Controls.
     var controls = el("div", "pc-controls");
     // Run always shows the courtroom, so the reader sees the cases travel.
-    this.runBtn = button("Run ⚖️", "pc-btn pc-btn--run", function () { self.markTab("court"); self.run(true); });
+    this.runBtn = button("Run ⚖️", "pc-btn pc-btn--run", function () { self.markTab("court"); self.syncUrl(); self.run(true); });
     controls.appendChild(this.runBtn);
     if (root.dataset.hint) {
       this.hintBtn = button("Hint (−1 ★)", "pc-btn", function () { self.showHint(); });
@@ -778,6 +805,10 @@
       self.lawMap = null;
       self.run(true);
     }));
+    // Copy a link to this exact view (tabs + selected case).
+    this.linkBtn = button("🔗 Copy link", "pc-btn pc-btn--link", function () { self.copyLink(); });
+    this.linkBtn.title = "Copy a link that opens this case file on the same tabs and case";
+    controls.appendChild(this.linkBtn);
     root.appendChild(controls);
     this.hintEl = el("p", "pc-hint");
     this.hintEl.hidden = true;
@@ -839,8 +870,10 @@
   };
 
   /** Shows one editor tab and hides the others. */
-  Lab.prototype.showEditor = function (role) {
+  Lab.prototype.showEditor = function (role, fromLink) {
     var self = this;
+    if (!this.editors[role]) return;
+    this.editorTab = role;
     Object.keys(this.editors).forEach(function (r) {
       var on = r === role;
       self.editors[r].root.hidden = !on;
@@ -850,6 +883,7 @@
       }
     });
     this.editors[role].paint();
+    if (!fromLink) this.syncUrl();
   };
 
   /** Highlights a result tab without redrawing (run() draws next). */
@@ -865,6 +899,78 @@
   Lab.prototype.switchTab = function (name) {
     this.markTab(name);
     this.draw(false);
+    this.syncUrl();
+  };
+
+  /** Selects a case by index and redraws (used by the picker). */
+  Lab.prototype.pickCase = function (i) {
+    this.selected = i;
+    this.draw(false);
+    this.syncUrl();
+  };
+
+  /** The hash for the current view; defaults are left out (see above). */
+  Lab.prototype.linkHash = function () {
+    var parts = [this.id];
+    var roles = Object.keys(this.editors);
+    if (this.editorTab && this.editorTab !== roles[0]) parts.push(ROLE_SLUGS[this.editorTab] || this.editorTab);
+    if (this.tab !== "court") parts.push(TAB_SLUGS[this.tab] || this.tab);
+    var c = this.session && this.session.ok ? (this.session.cases || [])[this.selected] : null;
+    if (c && this.selected > 0) parts.push("case-" + slugify(c.name || "case " + (this.selected + 1)));
+    else if (!c && this.pendingCase) parts.push("case-" + this.pendingCase);
+    return "#" + parts.join("/");
+  };
+
+  /** Keeps the address bar in step with what the reader sees, so copying
+   *  the URL from the browser shares the same view. replaceState avoids
+   *  filling the back button with every tab click, and does not scroll. */
+  Lab.prototype.syncUrl = function () {
+    if (!this.applied || !window.history || !history.replaceState) return;
+    history.replaceState(null, "", this.linkHash());
+  };
+
+  /** Applies a parsed link (tabs now, case once cases exist). */
+  Lab.prototype.applyLink = function (parts) {
+    var self = this;
+    parts.forEach(function (p) {
+      var role = keyFor(ROLE_SLUGS, p);
+      var tab = keyFor(TAB_SLUGS, p);
+      if (role && self.editors[role]) self.showEditor(role, true);
+      else if (tab && self.tabBtns[tab]) self.markTab(tab);
+      else if (p.indexOf("case-") === 0) self.pendingCase = p.slice(5);
+    });
+    this.resolvePendingCase();
+    this.draw(false);
+  };
+
+  /** Turns a case slug from a link into an index once the court has run. */
+  Lab.prototype.resolvePendingCase = function () {
+    if (!this.pendingCase || !this.session || !this.session.ok) return;
+    var want = this.pendingCase;
+    var cases = this.session.cases || [];
+    for (var i = 0; i < cases.length; i++) {
+      if (slugify(cases[i].name || "case " + (i + 1)) === want) { this.selected = i; break; }
+    }
+    this.pendingCase = null;
+  };
+
+  /** Copies the full URL of this view; falls back to selecting it in a
+   *  prompt when the clipboard is unavailable (e.g. plain http). */
+  Lab.prototype.copyLink = function () {
+    var url = location.href.split("#")[0] + this.linkHash();
+    var btn = this.linkBtn;
+    var done = function (text) {
+      btn.textContent = text;
+      setTimeout(function () { btn.textContent = "🔗 Copy link"; }, 1800);
+    };
+    if (window.history && history.replaceState) history.replaceState(null, "", this.linkHash());
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(function () { done("✓ Link copied"); }, function () {
+        window.prompt("Copy this link:", url);
+      });
+      return;
+    }
+    window.prompt("Copy this link:", url);
   };
 
   /** Re-run shortly after typing stops (only once the engine is loaded). */
@@ -894,6 +1000,7 @@
       if (!this.lawMap) this.lawMap = JSON.parse(window.opaLawMap(v(E.policy)));
     }
     this.expects = this.mode === "appeal" ? null : safeParse(v(E.docket));
+    this.resolvePendingCase();
     if (this.selected >= ((this.session.cases || []).length)) this.selected = 0;
     this.score();
     this.draw(animate);
@@ -1032,8 +1139,7 @@
     p.appendChild(el("span", "pc-picker__label", "Case:"));
     rows.forEach(function (r, i) {
       var b = button((r.match ? "✓ " : "✗ ") + r.name, "pc-chip " + (r.match ? "is-match" : "is-miss"), function () {
-        self.selected = i;
-        self.draw(false);
+        self.pickCase(i);
       });
       b.setAttribute("aria-pressed", String(i === self.selected));
       if (i === self.selected) b.classList.add("is-selected");
@@ -1182,6 +1288,20 @@
       Array.prototype.forEach.call(careers, renderCareer);
     });
     if (!labs.length) return;
+
+    // Open the view a shared link asks for, then scroll to that lab (the
+    // browser can't, because "#lab/tab" is not an element id). Labs only
+    // write to the URL after this, so loading a link never rewrites it.
+    var applyHash = function (scroll) {
+      var h = parseHash(location.hash);
+      var lab = labs.filter(function (l) { return l.id === h.id; })[0];
+      if (!lab) return;
+      lab.applyLink(h.parts);
+      if (scroll && h.parts.length) lab.root.scrollIntoView({ block: "start" });
+    };
+    applyHash(true);
+    labs.forEach(function (l) { l.applied = true; });
+    window.addEventListener("hashchange", function () { applyHash(true); });
 
     loadD3().then(function () { labs.forEach(function (l) { l.draw(false); }); }).catch(function () { /* fallback list */ });
 

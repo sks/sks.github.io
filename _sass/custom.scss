@@ -2213,3 +2213,6 @@ details.primer-substep > summary {
 
 // Tabbed panels use the hidden attribute; keep it stronger than any display rule.
 .opa-lab [hidden] { display: none !important; }
+
+// "Copy link" sits at the right end of the controls row.
+.pc-btn--link { margin-left: auto; }
