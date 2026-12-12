@@ -2080,10 +2080,12 @@ details.primer-substep > summary {
 
 .pc-tabs { display: flex; gap: 0.25rem; margin-top: 0.75rem; border-bottom: 1px solid var(--pn-border); }
 .pc-tab {
-  padding: 0.35rem 0.9rem; border: 1px solid transparent; border-bottom: 0; border-radius: 0.45rem 0.45rem 0 0;
-  background: none; color: var(--pn-text-muted); font-weight: 600; cursor: pointer;
+  margin-bottom: -1px; padding: 0.4rem 0.6rem; border: 0; border-bottom: 2px solid transparent;
+  background: none; color: var(--pn-text-muted); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  word-spacing: 0.15em;
 }
-.pc-tab.is-active { border-color: var(--pn-border); background: var(--pn-bg); color: var(--pn-text); }
+.pc-tab:hover { color: var(--pn-text); }
+.pc-tab.is-active { border-bottom-color: var(--pn-accent); color: var(--pn-text); }
 // Result panel: framed box under the result tabs; holds picker, stage, transcript.
 .pc-result { background: var(--pn-bg); border: 1px solid var(--pn-border); border-top: 0; border-radius: 0 0 0.5rem 0.5rem; padding: 0.25rem 0.75rem 0.5rem; }
 .pc-stage { min-height: 140px; padding: 0.5rem 0; }
@@ -2218,25 +2220,47 @@ details.primer-substep > summary {
 .pc-btn--link { margin-left: auto; }
 
 // ---- Casebook: every case file of a post in one tabbed box ----------------
-.pc-casebook { margin: 1.5rem 0; scroll-margin-top: 1rem; }
-.pc-casebook__head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
-.pc-casebook__title { font-weight: 700; font-size: 0.95rem; }
-.pc-casebook__tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+// One card (same frame as a lab) with a flat tab bar on top; the active lab
+// sits inside it without a frame of its own, so tabs and content read as one.
+.pc-casebook {
+  margin: 1.75rem 0; scroll-margin-top: 1rem;
+  border: 1px solid var(--pn-border-strong, var(--pn-border));
+  border-top: 4px solid var(--pn-accent);
+  border-radius: 0.8rem;
+  background: var(--pn-bg-elevated);
+  overflow: hidden;
+}
+.pc-casebook__head { padding: 0.6rem 1.1rem 0; }
+.pc-casebook__title {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--pn-text-subtle, var(--pn-text-muted));
+}
+.pc-casebook__tabs {
+  display: flex; gap: 0.25rem; padding: 0 0.6rem; overflow-x: auto;
+  border-bottom: 1px solid var(--pn-border); scrollbar-width: none;
+}
+.pc-casebook__tabs::-webkit-scrollbar { display: none; }
 .pc-casebook__tab {
-  display: flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; max-width: 15rem;
-  padding: 0.4rem 0.75rem; border: 1px solid var(--pn-border); border-bottom: 0;
-  border-radius: 0.55rem 0.55rem 0 0; background: none; color: var(--pn-text-muted);
-  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 0.45rem; flex: 0 0 auto; max-width: 16rem;
+  margin-bottom: -1px; padding: 0.6rem 0.5rem 0.55rem;
+  border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--pn-text-muted); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
 }
-.pc-casebook__tab.is-active { background: var(--pn-bg); color: var(--pn-text); border-color: var(--pn-accent); box-shadow: inset 0 3px 0 var(--pn-accent); }
+.pc-casebook__tab:hover { color: var(--pn-text); }
+.pc-casebook__tab.is-active { color: var(--pn-text); border-bottom-color: var(--pn-accent); }
+.pc-casebook__tab:focus-visible { outline: 2px solid var(--pn-accent); outline-offset: -2px; border-radius: 0.3rem; }
 .pc-casebook__num {
-  display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%;
-  background: var(--pn-border); font-size: 0.72rem;
+  display: inline-grid; place-items: center; flex: 0 0 auto; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  border: 1px solid var(--pn-border-strong, var(--pn-border)); font-size: 0.7rem; font-weight: 700;
 }
-.pc-casebook__tab.is-solved .pc-casebook__num { background: var(--pc-green); color: #fff; }
+.pc-casebook__tab.is-active .pc-casebook__num { border-color: var(--pn-accent); color: var(--pn-accent); }
+.pc-casebook__tab.is-solved .pc-casebook__num { background: #2da44e; border-color: #2da44e; color: #fff; }
 .pc-casebook__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pc-casebook__stars { color: #d4a72c; letter-spacing: -1px; font-size: 0.75rem; }
-.pc-casebook__body > .opa-lab { margin-top: 0; border-top-left-radius: 0; }
+.pc-casebook__stars { color: #d4a72c; font-size: 0.72rem; letter-spacing: -1px; }
+// The lab inside the casebook drops its own frame.
+.pc-casebook__body > .opa-lab {
+  margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
 // Where a lab used to be: a one-line card that opens its casebook tab.
 .pc-casefile-ref {
   display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0; padding: 0.6rem 0.8rem;

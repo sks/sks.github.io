@@ -1295,7 +1295,7 @@
     this.root = el("section", "pc-casebook");
     this.root.setAttribute("aria-label", "Case files in this part");
     var head = el("div", "pc-casebook__head");
-    head.appendChild(el("span", "pc-casebook__title", "📁 Case files in this part"));
+    head.appendChild(el("span", "pc-casebook__title", "Case files in this part · " + labs.length));
     this.root.appendChild(head);
     this.tabs = el("div", "pc-casebook__tabs");
     this.tabs.setAttribute("role", "tablist");
@@ -1328,7 +1328,7 @@
         ref.appendChild(el("span", "pc-casefile-ref__icon", "📁"));
         var txt = el("span", "pc-casefile-ref__text");
         txt.appendChild(el("strong", null, "Case file " + (i + 1) + ": " + (lab.root.dataset.title || lab.id)));
-        txt.appendChild(document.createTextNode(" is in the case files box above."));
+        txt.appendChild(document.createTextNode(" is a tab in the case files box above."));
         ref.appendChild(txt);
         var open = button("Open it ↑", "pc-btn pc-btn--run", function () {
           self.select(lab, { sync: true });
@@ -1357,7 +1357,8 @@
       b.textContent = "";
       b.appendChild(el("span", "pc-casebook__num", String(i + 1)));
       b.appendChild(el("span", "pc-casebook__name", lab.root.dataset.title || lab.id));
-      b.appendChild(el("span", "pc-casebook__stars", "★".repeat(n) + "☆".repeat(3 - n)));
+      // Stars only once earned; empty stars on every tab are just noise.
+      if (n) b.appendChild(el("span", "pc-casebook__stars", "★".repeat(n) + "☆".repeat(3 - n)));
       b.classList.toggle("is-solved", n > 0);
       b.setAttribute("aria-label", (i + 1) + ". " + (lab.root.dataset.title || lab.id) + ", " + n + " of 3 stars");
     });
