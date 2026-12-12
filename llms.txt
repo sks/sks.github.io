@@ -12,6 +12,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 
 - [Agent evals starter pack]({{ "/start/agent-evals/" | absolute_url }}): Testing pyramid, separate grader, and a supervised E2E learning loop humans close with deploy and re-assert.
 - [AI agent guardrails with OPA starter pack]({{ "/start/opa-policies/" | absolute_url }}): Authorize tool calls with Open Policy Agent, manage policies as code, time windows, and human approval.
+- [Demystifying Open Policy Agent]({{ "/series/demystifying-opa/" | absolute_url }}): Six-part beginner guide to OPA and Rego explained as a court of law (law book, case facts, records, verdicts, citations, precedents), with a gamified Policy Court that runs the real OPA engine in the browser (series summary: {{ "/series/demystifying-opa/llms.txt" | absolute_url }}).
 - [SRE as service starter pack]({{ "/start/sre-as-service/" | absolute_url }}): Five posts on AI investigation as a service product for on-call, not an engineering credibility project.
 - [SRE on-call starter pack]({{ "/start/sre-on-call/" | absolute_url }}): Five posts on triage, RCA, and observability for on-call.
 - [Go agent runtime starter pack]({{ "/start/go-runtime/" | absolute_url }}): Five posts on runtime definition, Go vs Python, and platform split.

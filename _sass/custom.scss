@@ -1984,4 +1984,212 @@ details.primer-substep > summary {
   color: var(--pn-link);
 }
 
+// ── Policy Court: OPA labs for "Demystifying Open Policy Agent" ──
+// Markup is built by assets/js/policy-court.js. Colours use the site theme
+// tokens so light and dark mode both work. Semantic colours:
+//   match / fired = green, miss / failed = red, evaluated = blue, undefined = amber.
+.opa-lab {
+  --pc-green: #1a7f37;
+  --pc-green-bg: rgba(45, 164, 78, 0.14);
+  --pc-red: #cf222e;
+  --pc-red-bg: rgba(207, 34, 46, 0.12);
+  --pc-blue-bg: rgba(9, 105, 218, 0.09);
+  --pc-amber: #9a6700;
+  --pc-amber-bg: rgba(191, 135, 0, 0.14);
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 1rem 1.1rem 1rem;
+  border: 1px solid var(--pn-border-strong, var(--pn-border));
+  border-top: 4px solid var(--pn-accent);
+  border-radius: 0.8rem;
+  background: var(--pn-bg-elevated);
+  overflow: hidden;
+}
 
+[data-theme="dark"] .opa-lab {
+  --pc-green: #3fb950;
+  --pc-green-bg: rgba(63, 185, 80, 0.16);
+  --pc-red: #ff7b72;
+  --pc-red-bg: rgba(255, 123, 114, 0.14);
+  --pc-blue-bg: rgba(56, 139, 253, 0.14);
+  --pc-amber: #d29922;
+  --pc-amber-bg: rgba(210, 153, 34, 0.16);
+}
+
+.pc-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.pc-badge {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--pn-accent); color: #06121a;
+}
+.pc-title { font-weight: 700; font-size: 1.05rem; }
+.pc-stars { margin-left: auto; color: #bf8700; font-size: 1.1rem; letter-spacing: 0.1em; }
+.pc-brief { margin: 0.6rem 0; padding: 0.55rem 0.8rem; border-radius: 0.5rem; background: var(--pn-code-bg); }
+
+.pc-score { display: flex; align-items: center; gap: 0.75rem; margin: 0.5rem 0 0.75rem; font-size: 0.92rem; }
+.pc-score__text { flex: 1 1 auto; }
+.pc-score__bar { flex: 0 0 120px; height: 8px; border-radius: 99px; background: var(--pn-border); overflow: hidden; }
+.pc-score__bar span { display: block; height: 100%; width: 0; background: var(--pn-accent); transition: width 0.4s ease; }
+.pc-score.is-solved .pc-score__text { color: var(--pc-green); font-weight: 700; }
+.pc-score.is-solved .pc-score__bar span { background: var(--pc-green); }
+
+// One editor per row: docket and records lines are long JSON objects.
+.pc-panes { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.pc-label { display: block; margin: 0.2rem 0 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--pn-text-muted); }
+
+// Editor: gutter + highlight layer + transparent textarea, identical metrics.
+.pc-ed__frame {
+  position: relative; display: flex; overflow: hidden;
+  border: 1px solid var(--pn-border); border-radius: 0.5rem; background: var(--pn-code-bg);
+}
+.pc-ed__gutter, .pc-ed__layer, .pc-ed__area {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px; line-height: 20px; padding-top: 8px; padding-bottom: 8px; tab-size: 4; margin: 0;
+}
+.pc-ed__gutter {
+  flex: 0 0 3.2rem; overflow: hidden; text-align: right; padding-right: 0.4rem;
+  color: var(--pn-text-subtle); border-right: 1px solid var(--pn-border); user-select: none;
+}
+.pc-ed__gutter span { display: block; height: 20px; }
+.pc-ed__gutter b { display: inline-block; width: 1rem; margin-right: 0.2rem; text-align: center; font-weight: 700; }
+.pc-ed__layer {
+  position: absolute; top: 0; bottom: 0; left: 3.2rem; right: 0; overflow: hidden;
+  background: none; border: 0; pointer-events: none;
+}
+.pc-ed__layer span { display: block; height: 20px; }
+.pc-ed__area {
+  position: relative; flex: 1 1 auto; min-width: 0; height: 100%; box-sizing: border-box;
+  padding-left: 0.6rem; padding-right: 0.6rem; border: 0; resize: none; outline: none;
+  background: transparent; color: var(--pn-text); white-space: pre; overflow: auto;
+}
+.pc-ed__frame:focus-within { outline: 2px solid var(--pn-accent); outline-offset: 1px; }
+.pc-line.is-fired { background: var(--pc-green-bg); }
+.pc-line.is-fired b { color: var(--pc-green); }
+.pc-line.is-failed { background: var(--pc-red-bg); }
+.pc-line.is-failed b { color: var(--pc-red); }
+.pc-line.is-eval { background: var(--pc-blue-bg); }
+
+.pc-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
+.pc-btn {
+  padding: 0.38rem 0.9rem; border: 1px solid var(--pn-border); border-radius: 0.5rem;
+  background: var(--pn-bg); color: var(--pn-text); font-weight: 600; cursor: pointer;
+}
+.pc-btn:hover:not(:disabled) { background: var(--pn-toggle-hover); }
+.pc-btn:disabled { opacity: 0.55; cursor: default; }
+.pc-btn--run { background: var(--pn-accent); border-color: var(--pn-accent); color: #06121a; }
+.pc-hint { margin: 0.4rem 0; padding: 0.5rem 0.75rem; border-left: 3px solid #bf8700; background: var(--pc-amber-bg); }
+
+.pc-tabs { display: flex; gap: 0.25rem; margin-top: 0.75rem; border-bottom: 1px solid var(--pn-border); }
+.pc-tab {
+  padding: 0.35rem 0.9rem; border: 1px solid transparent; border-bottom: 0; border-radius: 0.45rem 0.45rem 0 0;
+  background: none; color: var(--pn-text-muted); font-weight: 600; cursor: pointer;
+}
+.pc-tab.is-active { border-color: var(--pn-border); background: var(--pn-bg); color: var(--pn-text); }
+.pc-stage { min-height: 140px; padding: 0.5rem 0; background: var(--pn-bg); border: 1px solid var(--pn-border); border-top: 0; border-radius: 0 0 0.5rem 0.5rem; }
+.pc-stage svg { display: block; width: 100%; height: auto; }
+
+// Courtroom SVG.
+.pc-court text { font-family: inherit; font-size: 12px; fill: var(--pn-text); }
+.pc-court__title { font-size: 10px !important; font-weight: 700; letter-spacing: 0.08em; fill: var(--pn-text-subtle) !important; }
+.pc-case rect { fill: var(--pn-bg-elevated); stroke: var(--pn-border-strong, var(--pn-border)); }
+.pc-case { cursor: pointer; outline: none; }
+.pc-case:focus rect, .pc-case.is-selected rect { stroke: var(--pn-accent); stroke-width: 2; }
+.pc-case__expect { font-size: 10px !important; fill: var(--pn-text-subtle) !important; }
+.pc-bench rect { fill: var(--pn-bg-elevated); stroke: var(--pn-accent); stroke-width: 2; }
+.pc-bench__icon { font-size: 24px !important; }
+.pc-bench__label { font-size: 11px !important; font-weight: 700; }
+.pc-lane rect { fill: var(--pn-bg-elevated); stroke: var(--pn-border); }
+.pc-lane__label { font-size: 10px !important; font-weight: 700; letter-spacing: 0.06em; }
+.pc-lane--allowed rect, .pc-lane--clean rect, .pc-lane--upheld rect { stroke: var(--pc-green); }
+.pc-lane--refused rect, .pc-lane--cited rect, .pc-lane--overturned rect { stroke: var(--pc-red); }
+.pc-lane--noruling rect { stroke: var(--pc-amber); stroke-dasharray: 5 4; }
+.pc-lane--mistrial rect { stroke: var(--pc-red); stroke-dasharray: 2 3; }
+.pc-paths path { fill: none; stroke: var(--pn-border-strong, var(--pn-border)); stroke-width: 1.2; opacity: 0.7; }
+.pc-pill rect { stroke-width: 1.5; }
+.pc-pill.is-match rect { fill: var(--pc-green-bg); stroke: var(--pc-green); }
+.pc-pill.is-miss rect { fill: var(--pc-red-bg); stroke: var(--pc-red); }
+.pc-pill.is-selected rect { stroke-width: 3; }
+.pc-pill text { font-size: 11px !important; }
+.pc-traveller.is-match { fill: var(--pc-green); }
+.pc-traveller.is-miss { fill: var(--pc-red); }
+
+// Law map SVG.
+.pc-map text { font-family: inherit; fill: var(--pn-text); }
+.pc-map__edge { stroke: var(--pn-text-subtle); stroke-width: 1.3; opacity: 0.6; }
+.pc-map__arrowhead { fill: var(--pn-text-subtle); }
+.pc-map__node { cursor: grab; }
+.pc-map__node circle { fill: var(--pn-bg-elevated); stroke: var(--pn-accent); stroke-width: 2; }
+.pc-map__node.is-true circle { fill: var(--pc-green-bg); stroke: var(--pc-green); }
+.pc-map__node.is-false circle { stroke: var(--pc-red); }
+.pc-map__node.is-undef circle { stroke: var(--pc-amber); stroke-dasharray: 4 3; }
+.pc-map__node--input rect { fill: var(--pc-blue-bg); stroke: #0969da; }
+.pc-map__node--data path { fill: var(--pc-amber-bg); stroke: var(--pc-amber); }
+.pc-map__icon { font-size: 13px; }
+.pc-map__label { font-size: 11px; font-weight: 600; }
+
+// Transcript.
+.pc-transcript { margin-top: 0.75rem; font-size: 0.92rem; }
+.pc-transcript__title { margin: 0 0 0.4rem; font-size: 0.98rem; }
+.pc-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.8rem; margin: 0 0 0.5rem; }
+.pc-facts dt { font-weight: 600; color: var(--pn-text-muted); }
+.pc-facts dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.pc-list { margin: 0.35rem 0; }
+.pc-list__title { margin: 0; font-weight: 600; }
+.pc-list.is-fired .pc-list__title { color: var(--pc-green); }
+.pc-list.is-failed .pc-list__title { color: var(--pc-red); }
+.pc-list ul { margin: 0.15rem 0 0 1.2rem; }
+.pc-list li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
+.pc-tickets { display: grid; gap: 0.4rem; margin: 0.4rem 0; }
+.pc-ticket {
+  display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0.7rem;
+  border: 1px dashed var(--pc-red); border-radius: 0.4rem; background: var(--pc-red-bg); font-size: 0.88rem;
+}
+.pc-ticket__label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--pc-red); }
+.pc-note { padding: 0.45rem 0.7rem; border-left: 3px solid var(--pc-amber); background: var(--pc-amber-bg); }
+.pc-error { color: var(--pc-red); font-weight: 600; margin: 0.5rem 0.75rem; }
+.pc-raw {
+  margin: 0.4rem 0; padding: 0.5rem 0.7rem; white-space: pre-wrap; word-break: break-word; font-size: 0.8rem;
+  background: var(--pn-code-bg); border-radius: 0.4rem;
+}
+.pc-muted { color: var(--pn-text-muted); font-size: 0.85rem; margin: 0.5rem 0.75rem; }
+.pc-fallback { margin: 0.5rem 1rem; }
+.pc-fallback .is-match { color: var(--pc-green); }
+.pc-fallback .is-miss { color: var(--pc-red); }
+.pc-linkbtn { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.opa-lab__solution { margin-top: 0.75rem; }
+.opa-lab__solution > summary { cursor: pointer; font-weight: 600; color: var(--pn-text-muted); }
+
+// Celebration.
+.pc-toast {
+  position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); z-index: 3;
+  padding: 0.5rem 1rem; border-radius: 999px; background: var(--pc-green); color: #fff;
+  font-weight: 700; box-shadow: var(--pn-shadow); animation: pc-pop 0.3s ease-out;
+}
+.pc-confetti { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2; }
+@keyframes pc-pop { from { transform: translateX(-50%) scale(0.7); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pc-toast { animation: none; } .pc-score__bar span { transition: none; } }
+
+// Career panel (<div class="opa-career">).
+.pc-career {
+  display: flex; gap: 1rem; align-items: center; margin: 1.25rem 0; padding: 0.8rem 1rem;
+  border: 1px solid var(--pn-border); border-radius: 0.8rem; background: var(--pn-bg-elevated);
+}
+.pc-career__ring { flex: 0 0 auto; }
+.pc-ring__track { fill: var(--pn-border); }
+.pc-ring__fill { fill: #bf8700; }
+.pc-ring__text { fill: var(--pn-text); font-weight: 700; font-size: 15px; }
+.pc-career__info { flex: 1 1 auto; min-width: 0; }
+.pc-career__info p { margin: 0; }
+.pc-career__rank { font-weight: 800; font-size: 1.1rem; }
+.pc-career__stars { color: var(--pn-text-muted); font-size: 0.88rem; }
+.pc-career__badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.45rem 0; }
+.pc-badge-pill {
+  font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 999px;
+  border: 1px solid var(--pn-border); color: var(--pn-text-subtle); filter: grayscale(1); opacity: 0.7;
+}
+.pc-badge-pill.is-earned { filter: none; opacity: 1; color: var(--pn-text); border-color: #bf8700; background: rgba(191, 135, 0, 0.12); }
+.pc-career__next { font-weight: 600; font-size: 0.9rem; }
+
+// Courtroom legend: explains that ✓/✗ mean "matches the council", not allow/deny.
+.pc-court__legend { font-size: 11px; fill: var(--pn-text-subtle); }
+.pc-court__legend .is-match { fill: var(--pc-green); font-weight: 600; }
+.pc-court__legend .is-miss { fill: var(--pc-red); font-weight: 600; }

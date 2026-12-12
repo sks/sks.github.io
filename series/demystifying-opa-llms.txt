@@ -1,0 +1,39 @@
+---
+layout: null
+permalink: /series/demystifying-opa/llms.txt
+sitemap: false
+---
+# Demystifying Open Policy Agent
+
+> A six-part beginner guide to Open Policy Agent (OPA) and its policy language Rego, written in simple English and explained as a court of law: the policy is the law book, input is the case facts, data is the public records, OPA is the judge, the decision is the verdict, and the calling app is the police that enforces it. Each part includes "Policy Court" labs: a law plus a docket of cases with expected verdicts, run by OPA 1.23 compiled to WebAssembly in the browser. Examples use OPA 1.x Rego syntax (if / contains keywords required).
+
+Series hub: {{ "/series/demystifying-opa/" | absolute_url }}
+
+## Parts
+{% assign opa_posts = site.posts | where: "series", "Demystifying Open Policy Agent" | sort: "series_order" %}
+{% for post in opa_posts %}
+- [Part {{ post.series_order }}: {{ post.title }}]({{ post.url | absolute_url }}): {{ post.description }}
+{% endfor %}
+
+## Courtroom mapping used in the series
+
+- Law book = policy (Rego); jurisdiction = package; case facts = input; public records = data; judge = OPA; verdict = decision; police = the enforcing app.
+- Fallback law = default; amendment = another definition of the same rule (OR); legal vacuum = undefined; mistrial = eval_conflict_error; citations = deny contains msg; supremacy clause = allow if { granted; not blocked }; precedents = test_ rules; official gazette = bundles; court records = decision logs.
+- Permit-style laws (default allow := false, allow if ...) versus prohibition-style laws (deny contains msg if ...).
+
+## Core facts (stated in the series)
+
+- OPA is a policy decision point. It takes input (JSON describing a request), policy (Rego rules) and optional data (JSON facts loaded ahead of time) and returns a decision as JSON. OPA decides; the calling application enforces.
+- OPA does authorization, not authentication.
+- Lines inside one rule body are combined with AND. Several rules with the same name are combined with OR.
+- A single-value (complete) rule that produces two different values for the same input raises eval_conflict_error; use else chains to set precedence.
+- If no rule matches and there is no default, the result is undefined, which is not false. Over the REST API an undefined result is returned as {} with no "result" field. Use `default allow := false` and treat a missing result as deny.
+- Reading a missing field makes the expression undefined rather than raising an error. `not` of an undefined expression is true, so `not input.flag` passes when the flag is missing.
+- `some x in xs` means at least one element matches; `every x in xs { ... }` means all elements match and is true for an empty collection (add `count(xs) > 0` if empty should fail).
+- `deny contains msg if { ... }` builds a set of violation messages; an empty set means no violations.
+- Input is per-request; data is background knowledge (roles, owners, settings). RBAC: `allow if { some role in data.user_roles[input.user]; input.action in data.role_permissions[role] }`.
+- Prefer "deny beats allow": collect reasons to allow (granted), reasons to block (blocked), and `allow if { granted; not blocked }`.
+- Tests are rules named test_* in *_test.rego files, using `with input as {...}`; run with `opa test . -v`, `--coverage`; lint with `opa fmt`, `opa check --strict`, and Regal.
+- Ways to run OPA: CLI (`opa eval`), server (`opa run --server`, POST /v1/data/<path> with {"input": ...}), Go library (github.com/open-policy-agent/opa/v1/rego, prepare once, evaluate many), WebAssembly (`opa build -t wasm`).
+- Production: policies and data are distributed as bundles (optionally signed); decision logs record input, bundle revision and result, with masking for sensitive fields.
+- Integrations: Gatekeeper (Kubernetes admission), Conftest (Terraform plans, config files in CI), Envoy / API gateways (HTTP authorization).
