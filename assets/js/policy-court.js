@@ -1277,15 +1277,128 @@
   // 11. Boot: build labs, open court when a lab scrolls into view
   // ==========================================================================
 
+  // ==========================================================================
+  // 11b. Casebook: one tabbed widget holding every case file in a post
+  // ==========================================================================
+  //
+  // A post with several labs would otherwise be a long scroll of tall cards.
+  // The casebook takes the place of the FIRST lab and holds all of them, one
+  // tab each. Every other lab's original spot (next to the prose that
+  // explains it) becomes a one-line card that opens its tab. Each tab has a
+  // link: "#<lab-id>" (plus the lab's own view parts, see Shareable links).
+
+  function Casebook(labs, opts) {
+    var self = this;
+    this.labs = labs;
+    this.canAutoRun = opts.canAutoRun;
+    this.active = null;
+    this.root = el("section", "pc-casebook");
+    this.root.setAttribute("aria-label", "Case files in this part");
+    var head = el("div", "pc-casebook__head");
+    head.appendChild(el("span", "pc-casebook__title", "📁 Case files in this part"));
+    this.root.appendChild(head);
+    this.tabs = el("div", "pc-casebook__tabs");
+    this.tabs.setAttribute("role", "tablist");
+    this.root.appendChild(this.tabs);
+    this.body = el("div", "pc-casebook__body");
+    this.root.appendChild(this.body);
+    labs[0].root.parentNode.insertBefore(this.root, labs[0].root);
+
+    this.btns = labs.map(function (lab, i) {
+      var b = el("button", "pc-casebook__tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.id = "pc-cb-tab-" + lab.id;
+      b.addEventListener("click", function () { self.select(lab, { sync: true }); });
+      // Arrow keys move between tabs, as screen-reader users expect.
+      b.addEventListener("keydown", function (ev) {
+        var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        ev.preventDefault();
+        var next = labs[(i + step + labs.length) % labs.length];
+        self.select(next, { sync: true });
+        self.btns[labs.indexOf(next)].focus();
+      });
+      self.tabs.appendChild(b);
+
+      // Leave a short card where the lab used to be (the first lab's spot
+      // is the casebook itself), then move the lab into the casebook.
+      if (i > 0) {
+        var ref = el("div", "pc-casefile-ref");
+        ref.appendChild(el("span", "pc-casefile-ref__icon", "📁"));
+        var txt = el("span", "pc-casefile-ref__text");
+        txt.appendChild(el("strong", null, "Case file " + (i + 1) + ": " + (lab.root.dataset.title || lab.id)));
+        txt.appendChild(document.createTextNode(" is in the case files box above."));
+        ref.appendChild(txt);
+        var open = button("Open it ↑", "pc-btn pc-btn--run", function () {
+          self.select(lab, { sync: true });
+          self.root.scrollIntoView({ block: "start", behavior: REDUCED_MOTION ? "auto" : "smooth" });
+        });
+        ref.appendChild(open);
+        lab.root.parentNode.insertBefore(ref, lab.root);
+      }
+      lab.root.setAttribute("role", "tabpanel");
+      lab.root.setAttribute("aria-labelledby", b.id);
+      lab.casebook = self;
+      self.body.appendChild(lab.root);
+      return b;
+    });
+    this.renderTabs();
+    this.select(labs[0], {});
+  }
+
+  /** Tab labels: number, title and the stars earned so far. */
+  Casebook.prototype.renderTabs = function () {
+    var all = Progress.read();
+    var self = this;
+    this.labs.forEach(function (lab, i) {
+      var n = all[lab.id] ? all[lab.id].stars : 0;
+      var b = self.btns[i];
+      b.textContent = "";
+      b.appendChild(el("span", "pc-casebook__num", String(i + 1)));
+      b.appendChild(el("span", "pc-casebook__name", lab.root.dataset.title || lab.id));
+      b.appendChild(el("span", "pc-casebook__stars", "★".repeat(n) + "☆".repeat(3 - n)));
+      b.classList.toggle("is-solved", n > 0);
+      b.setAttribute("aria-label", (i + 1) + ". " + (lab.root.dataset.title || lab.id) + ", " + n + " of 3 stars");
+    });
+  };
+
+  /** Shows one case file. opts.sync writes its link to the address bar;
+   *  the court opens for it if it hasn't yet, once the casebook has been
+   *  scrolled into view (and auto-run is allowed). */
+  Casebook.prototype.select = function (lab, opts) {
+    this.active = lab;
+    var self = this;
+    this.labs.forEach(function (l, i) {
+      var on = l === lab;
+      l.root.hidden = !on;
+      self.btns[i].setAttribute("aria-selected", String(on));
+      self.btns[i].tabIndex = on ? 0 : -1;
+      self.btns[i].classList.toggle("is-active", on);
+    });
+    // Keep the active tab visible in the (horizontally scrolling) tab strip.
+    var btn = this.btns[this.labs.indexOf(lab)];
+    var strip = this.tabs.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    if (r.left < strip.left || r.right > strip.right) this.tabs.scrollLeft += r.left - strip.left - 24;
+    if (!lab.session && this.visible && this.canAutoRun) lab.run(true);
+    else lab.draw(false);
+    if (opts.sync) lab.syncUrl();
+  };
+
   function init() {
     var labs = Array.prototype.map.call(document.querySelectorAll(".opa-lab"), function (root, i) {
       if (root.dataset.id) root.id = root.dataset.id; // makes "#p1-age-law" links work
       return new Lab(root, i);
     });
+    var saveData = navigator.connection && navigator.connection.saveData;
+    var canAutoRun = "IntersectionObserver" in window && !saveData && typeof DecompressionStream !== "undefined";
+    // Two or more labs in a post: put them in one tabbed casebook.
+    var casebook = labs.length >= 2 ? new Casebook(labs, { canAutoRun: canAutoRun }) : null;
     var careers = document.querySelectorAll(".opa-career");
     Array.prototype.forEach.call(careers, renderCareer);
     document.addEventListener("pn-opa-progress", function () {
       Array.prototype.forEach.call(careers, renderCareer);
+      if (casebook) casebook.renderTabs();
     });
     if (!labs.length) return;
 
@@ -1296,8 +1409,11 @@
       var h = parseHash(location.hash);
       var lab = labs.filter(function (l) { return l.id === h.id; })[0];
       if (!lab) return;
+      if (lab.casebook) lab.casebook.select(lab, {});
       lab.applyLink(h.parts);
-      if (scroll && h.parts.length) lab.root.scrollIntoView({ block: "start" });
+      // The browser can't scroll to "#lab/tab", nor to a lab that was hidden
+      // in the casebook when it tried, so always scroll here.
+      if (scroll) (lab.casebook ? lab.casebook.root : lab.root).scrollIntoView({ block: "start" });
     };
     applyHash(true);
     labs.forEach(function (l) { l.applied = true; });
@@ -1307,17 +1423,23 @@
 
     // Auto-open court when a lab is near the viewport, unless the reader asked
     // to save data or the browser can't decompress the engine.
-    var saveData = navigator.connection && navigator.connection.saveData;
-    if (!("IntersectionObserver" in window) || saveData || typeof DecompressionStream === "undefined") return;
+    if (!canAutoRun) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
+        if (casebook && e.target === casebook.root) {
+          // From now on, switching tabs opens court for that case file.
+          casebook.visible = true;
+          if (!casebook.active.session) casebook.active.run(true);
+          return;
+        }
         var lab = labs.filter(function (l) { return l.root === e.target; })[0];
         if (lab) lab.run(true);
       });
     }, { rootMargin: "150px" });
-    labs.forEach(function (l) { io.observe(l.root); });
+    if (casebook) io.observe(casebook.root);
+    else labs.forEach(function (l) { io.observe(l.root); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

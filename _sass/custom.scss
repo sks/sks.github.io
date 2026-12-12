@@ -2216,3 +2216,31 @@ details.primer-substep > summary {
 
 // "Copy link" sits at the right end of the controls row.
 .pc-btn--link { margin-left: auto; }
+
+// ---- Casebook: every case file of a post in one tabbed box ----------------
+.pc-casebook { margin: 1.5rem 0; scroll-margin-top: 1rem; }
+.pc-casebook__head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.pc-casebook__title { font-weight: 700; font-size: 0.95rem; }
+.pc-casebook__tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.pc-casebook__tab {
+  display: flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; max-width: 15rem;
+  padding: 0.4rem 0.75rem; border: 1px solid var(--pn-border); border-bottom: 0;
+  border-radius: 0.55rem 0.55rem 0 0; background: none; color: var(--pn-text-muted);
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.pc-casebook__tab.is-active { background: var(--pn-bg); color: var(--pn-text); border-color: var(--pn-accent); box-shadow: inset 0 3px 0 var(--pn-accent); }
+.pc-casebook__num {
+  display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+  background: var(--pn-border); font-size: 0.72rem;
+}
+.pc-casebook__tab.is-solved .pc-casebook__num { background: var(--pc-green); color: #fff; }
+.pc-casebook__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-casebook__stars { color: #d4a72c; letter-spacing: -1px; font-size: 0.75rem; }
+.pc-casebook__body > .opa-lab { margin-top: 0; border-top-left-radius: 0; }
+// Where a lab used to be: a one-line card that opens its casebook tab.
+.pc-casefile-ref {
+  display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0; padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--pn-border); border-radius: 0.5rem;
+}
+.pc-casefile-ref__icon { font-size: 1.2rem; }
+.pc-casefile-ref__text { flex: 1; }
