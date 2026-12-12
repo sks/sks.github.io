@@ -1282,10 +1282,13 @@
   // ==========================================================================
   //
   // A post with several labs would otherwise be a long scroll of tall cards.
-  // The casebook takes the place of the FIRST lab and holds all of them, one
-  // tab each. Every other lab's original spot (next to the prose that
-  // explains it) becomes a one-line card that opens its tab. Each tab has a
-  // link: "#<lab-id>" (plus the lab's own view parts, see Shareable links).
+  // The casebook holds all of them, one tab each. Every lab's original spot
+  // (next to the prose that explains it) becomes a "slot" with a one-line
+  // card. The casebook sits in ONE slot at a time: "Open here" on a card
+  // moves the casebook to that spot, so a case always opens beside its own
+  // explanation instead of far up the page. Each tab has a link: "#<lab-id>"
+  // (plus the lab's own view parts, see Shareable links); following a link
+  // also moves the casebook to that lab's spot.
 
   function Casebook(labs, opts) {
     var self = this;
@@ -1302,41 +1305,42 @@
     this.root.appendChild(this.tabs);
     this.body = el("div", "pc-casebook__body");
     this.root.appendChild(this.body);
-    labs[0].root.parentNode.insertBefore(this.root, labs[0].root);
+    this.refs = [];
+    this.slot = -1;
 
     this.btns = labs.map(function (lab, i) {
       var b = el("button", "pc-casebook__tab");
       b.type = "button";
       b.setAttribute("role", "tab");
       b.id = "pc-cb-tab-" + lab.id;
-      b.addEventListener("click", function () { self.select(lab, { sync: true }); });
+      // A tab click also moves the box to that case's spot in the article,
+      // pinned to the same place on screen, so the text around the box is
+      // always the text about the open case.
+      b.addEventListener("click", function () { self.switchTo(lab); });
       // Arrow keys move between tabs, as screen-reader users expect.
       b.addEventListener("keydown", function (ev) {
         var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
         if (!step) return;
         ev.preventDefault();
         var next = labs[(i + step + labs.length) % labs.length];
-        self.select(next, { sync: true });
-        self.btns[labs.indexOf(next)].focus();
+        self.switchTo(next);
+        self.btns[labs.indexOf(next)].focus({ preventScroll: true });
       });
       self.tabs.appendChild(b);
 
-      // Leave a short card where the lab used to be (the first lab's spot
-      // is the casebook itself), then move the lab into the casebook.
-      if (i > 0) {
-        var ref = el("div", "pc-casefile-ref");
-        ref.appendChild(el("span", "pc-casefile-ref__icon", "📁"));
-        var txt = el("span", "pc-casefile-ref__text");
-        txt.appendChild(el("strong", null, "Case file " + (i + 1) + ": " + (lab.root.dataset.title || lab.id)));
-        txt.appendChild(document.createTextNode(" is a tab in the case files box above."));
-        ref.appendChild(txt);
-        var open = button("Open it ↑", "pc-btn pc-btn--run", function () {
-          self.select(lab, { sync: true });
-          self.root.scrollIntoView({ block: "start", behavior: REDUCED_MOTION ? "auto" : "smooth" });
-        });
-        ref.appendChild(open);
-        lab.root.parentNode.insertBefore(ref, lab.root);
-      }
+      // Leave a slot card where the lab used to be, then move the lab into
+      // the casebook. The card is hidden while the casebook sits in its slot.
+      var ref = el("div", "pc-casefile-ref");
+      ref.appendChild(el("span", "pc-casefile-ref__icon", "📁"));
+      var txt = el("span", "pc-casefile-ref__text");
+      txt.appendChild(el("span", "pc-casefile-ref__kicker", "Case file " + (i + 1) + " of " + labs.length));
+      txt.appendChild(el("strong", "pc-casefile-ref__title", lab.root.dataset.title || lab.id));
+      ref.appendChild(txt);
+      ref.appendChild(button("Open here", "pc-btn pc-btn--run", function () {
+        self.openHere(lab, { sync: true });
+      }));
+      lab.root.parentNode.insertBefore(ref, lab.root);
+      self.refs.push(ref);
       lab.root.setAttribute("role", "tabpanel");
       lab.root.setAttribute("aria-labelledby", b.id);
       lab.casebook = self;
@@ -1344,8 +1348,44 @@
       return b;
     });
     this.renderTabs();
+    this.moveTo(0);
     this.select(labs[0], {});
   }
+
+  /** Puts the casebook in slot i (just after that lab's card, which is then
+   *  hidden) and shows the card of the slot it left. */
+  Casebook.prototype.moveTo = function (i) {
+    if (i === this.slot) return;
+    if (this.slot >= 0) this.refs[this.slot].hidden = false;
+    this.refs[i].hidden = true;
+    this.refs[i].parentNode.insertBefore(this.root, this.refs[i].nextSibling);
+    this.slot = i;
+  };
+
+  /** Tab switch: move the box to the lab's slot while keeping the box's
+   *  top edge where it is on screen (the article scrolls underneath). */
+  Casebook.prototype.switchTo = function (lab) {
+    var before = this.root.getBoundingClientRect().top;
+    this.moveTo(this.labs.indexOf(lab));
+    window.scrollBy(0, this.root.getBoundingClientRect().top - before);
+    this.select(lab, { sync: true });
+  };
+
+  /** "Open here": move the casebook to this lab's spot and show its tab,
+   *  without the page jumping. Moving the box out of a slot higher up the
+   *  page would shift everything below it, so we pin the card's on-screen
+   *  position and restore it after the move. */
+  Casebook.prototype.openHere = function (lab, opts) {
+    var i = this.labs.indexOf(lab);
+    var anchor = this.refs[i];
+    var before = anchor.getBoundingClientRect().top;
+    this.moveTo(i);
+    window.scrollBy(0, this.root.getBoundingClientRect().top - before);
+    this.visible = true; // the reader is looking at it, so open court
+    this.select(lab, opts || {});
+    var tab = this.btns[i];
+    if (tab) tab.focus({ preventScroll: true });
+  };
 
   /** Tab labels: number, title and the stars earned so far. */
   Casebook.prototype.renderTabs = function () {
@@ -1361,6 +1401,12 @@
       if (n) b.appendChild(el("span", "pc-casebook__stars", "★".repeat(n) + "☆".repeat(3 - n)));
       b.classList.toggle("is-solved", n > 0);
       b.setAttribute("aria-label", (i + 1) + ". " + (lab.root.dataset.title || lab.id) + ", " + n + " of 3 stars");
+      var ref = self.refs[i];
+      if (ref) {
+        var old = ref.querySelector(".pc-casebook__stars");
+        if (old) old.remove();
+        if (n) ref.querySelector(".pc-casefile-ref__text").appendChild(el("span", "pc-casebook__stars", "★".repeat(n) + "☆".repeat(3 - n)));
+      }
     });
   };
 
@@ -1410,7 +1456,10 @@
       var h = parseHash(location.hash);
       var lab = labs.filter(function (l) { return l.id === h.id; })[0];
       if (!lab) return;
-      if (lab.casebook) lab.casebook.select(lab, {});
+      if (lab.casebook) {
+        lab.casebook.moveTo(lab.casebook.labs.indexOf(lab));
+        lab.casebook.select(lab, {});
+      }
       lab.applyLink(h.parts);
       // The browser can't scroll to "#lab/tab", nor to a lab that was hidden
       // in the casebook when it tried, so always scroll here.

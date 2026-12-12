@@ -2261,10 +2261,18 @@ details.primer-substep > summary {
 .pc-casebook__body > .opa-lab {
   margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
-// Where a lab used to be: a one-line card that opens its casebook tab.
+// A lab's spot in the prose when the casebook is elsewhere: one compact
+// card with "Open here", which moves the casebook to this spot.
 .pc-casefile-ref {
-  display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0; padding: 0.6rem 0.8rem;
-  border: 1px dashed var(--pn-border); border-radius: 0.5rem;
+  display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0; padding: 0.7rem 0.9rem;
+  border: 1px solid var(--pn-border-strong, var(--pn-border)); border-left: 4px solid var(--pn-accent);
+  border-radius: 0.6rem; background: var(--pn-bg-elevated);
 }
-.pc-casefile-ref__icon { font-size: 1.2rem; }
-.pc-casefile-ref__text { flex: 1; }
+.pc-casefile-ref[hidden] { display: none; }
+.pc-casefile-ref__icon { font-size: 1.3rem; }
+.pc-casefile-ref__text { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; }
+.pc-casefile-ref__kicker {
+  flex-basis: 100%; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--pn-text-subtle, var(--pn-text-muted));
+}
+.pc-casefile-ref__title { font-size: 1rem; }
