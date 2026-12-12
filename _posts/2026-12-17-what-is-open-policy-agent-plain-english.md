@@ -80,12 +80,12 @@ flowchart LR
 
 ## How to play Policy Court
 
-Each lab is a **case file**:
+Each lab is a **case file** with two rows of tabs: the inputs on top, the results below.
 
-- 📖 **The law book**: a Rego policy you can edit.
-- 📂 **The docket**: a list of cases. Each case has facts (`input`) and the verdict the **town council** wants (`expect`).
+- 📖 **The law book** tab: a Rego policy you can edit.
+- 📂 **The docket** tab: a list of cases. Each case has facts (`input`) and the verdict the **town council** wants (`expect`).
 - ⚖️ **Run** sends every case to the judge at once. The **courtroom** shows each case travelling to its verdict lane. Green means the court ruled the way the council wanted; red means it didn't.
-- 📝 **The transcript** explains *why* for the case you click: which laws applied and which conditions failed. The matching lines light up in the law book.
+- 📝 **The transcript** tab explains *why* for the case you click in the courtroom: which laws applied and which conditions failed. The matching lines light up in the law book.
 - ★ Make every ruling match to close the case. You get 3 stars, 2 if you used the hint, 1 if you peeked at the solution. Stars add up to ranks and badges across the series.
 
 Your job in most labs: **amend the law** until the court rules every case the way the council wants. (Engineers will notice this is test-driven development. Lawmakers call it "drafting".)
@@ -193,7 +193,7 @@ Three things this case teaches:
 2. **Writing `allow` a second time adds another way in.** The two `allow` laws are joined by **OR**: if *either* is true, the verdict is `true`. That's how you write an amendment without touching the original law.
 3. **Lines inside one law are joined by AND.** Your new law needs *both* "with an adult" and "rated 13 or lower". Part 2 is all about this.
 
-Open the **Law map** tab. It draws the law book as a graph: which laws read which case facts (📨) and which laws depend on other laws. `reason` depends on `allow`; `allow` reads `input.age`, `input.film` and `input.with_adult`. Click different cases in the courtroom and watch each law turn green (true) or red (false) for that case.
+Open the **Law map** tab. It draws the law book as a graph: which laws read which case facts (📨) and which laws depend on other laws. `reason` depends on `allow`; `allow` reads `input.age`, `input.film` and `input.with_adult`. Pick different cases above the map and watch each law turn green (true) or red (false) for that case.
 
 ## What OPA is not
 

@@ -2084,7 +2084,24 @@ details.primer-substep > summary {
   background: none; color: var(--pn-text-muted); font-weight: 600; cursor: pointer;
 }
 .pc-tab.is-active { border-color: var(--pn-border); background: var(--pn-bg); color: var(--pn-text); }
-.pc-stage { min-height: 140px; padding: 0.5rem 0; background: var(--pn-bg); border: 1px solid var(--pn-border); border-top: 0; border-radius: 0 0 0.5rem 0.5rem; }
+// Result panel: framed box under the result tabs; holds picker, stage, transcript.
+.pc-result { background: var(--pn-bg); border: 1px solid var(--pn-border); border-top: 0; border-radius: 0 0 0.5rem 0.5rem; padding: 0.25rem 0.75rem 0.5rem; }
+.pc-stage { min-height: 140px; padding: 0.5rem 0; }
+.pc-result .pc-transcript { margin-top: 0.25rem; }
+.pc-tabs--editors { margin-top: 0.5rem; }
+.pc-tabs--editors + .pc-panes .pc-ed { margin-top: 0.4rem; }
+.pc-tab { white-space: nowrap; }
+.pc-tabs { overflow-x: auto; }
+// Case picker chips on the transcript and law map tabs.
+.pc-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; padding: 0.5rem 0 0.25rem; }
+.pc-picker__label { font-size: 0.8rem; font-weight: 600; color: var(--pn-text-muted); }
+.pc-chip {
+  font: inherit; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--pn-border); background: none; color: var(--pn-text);
+}
+.pc-chip.is-match { border-color: var(--pc-green); background: var(--pc-green-bg); }
+.pc-chip.is-miss { border-color: var(--pc-red); background: var(--pc-red-bg); }
+.pc-chip.is-selected { outline: 2px solid var(--pn-accent); outline-offset: 1px; font-weight: 700; }
 .pc-stage svg { display: block; width: 100%; height: auto; }
 
 // Courtroom SVG.
@@ -2193,3 +2210,6 @@ details.primer-substep > summary {
 .pc-court__legend { font-size: 11px; fill: var(--pn-text-subtle); }
 .pc-court__legend .is-match { fill: var(--pc-green); font-weight: 600; }
 .pc-court__legend .is-miss { fill: var(--pc-red); font-weight: 600; }
+
+// Tabbed panels use the hidden attribute; keep it stronger than any display rule.
+.opa-lab [hidden] { display: none !important; }

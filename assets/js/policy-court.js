@@ -666,6 +666,15 @@
   // 9. The lab controller: wires editors, engine, courtroom, transcript, stars
   // ==========================================================================
 
+  // Short names for the editor tabs; ROLE_LABELS below is the longer caption
+  // shown inside each tab's panel.
+  var ROLE_TABS = {
+    policy: "📖 Law book",
+    docket: "📂 Docket",
+    data: "📜 Records",
+    tests: "🔨 Precedents"
+  };
+
   var ROLE_LABELS = {
     policy: "📖 Law book (Rego policy)",
     docket: "📂 Docket: cases and the ruling the council expects (JSON)",
@@ -731,20 +740,34 @@
     this.scoreEl.innerHTML = '<span class="pc-score__text">Press Run to open court.</span><span class="pc-score__bar"><span></span></span>';
     root.appendChild(this.scoreEl);
 
-    // Editors: law book full width, docket and records side by side.
+    // Editors: one tab per input (law book, docket, records, precedents) so
+    // a lab is one compact card instead of a tall stack of code boxes. Only
+    // the active editor is shown; the others keep their text and marks.
+    var edTabs = el("div", "pc-tabs pc-tabs--editors");
+    edTabs.setAttribute("role", "tablist");
+    edTabs.setAttribute("aria-label", "Case file inputs");
     var panes = el("div", "pc-panes");
+    this.edTabBtns = {};
     roles.forEach(function (role) {
       var ed = self.editors[role];
       if (!ed) return;
       ed.root.classList.add("pc-pane--" + role);
+      ed.root.setAttribute("role", "tabpanel");
       panes.appendChild(ed.root);
       ed.area.addEventListener("input", function () { self.schedule(role); });
+      var b = button(ROLE_TABS[role] || role, "pc-tab", function () { self.showEditor(role); });
+      b.setAttribute("role", "tab");
+      self.edTabBtns[role] = b;
+      edTabs.appendChild(b);
     });
+    root.appendChild(edTabs);
     root.appendChild(panes);
+    this.showEditor(roles[0]);
 
     // Controls.
     var controls = el("div", "pc-controls");
-    this.runBtn = button("Run ⚖️", "pc-btn pc-btn--run", function () { self.run(true); });
+    // Run always shows the courtroom, so the reader sees the cases travel.
+    this.runBtn = button("Run ⚖️", "pc-btn pc-btn--run", function () { self.markTab("court"); self.run(true); });
     controls.appendChild(this.runBtn);
     if (root.dataset.hint) {
       this.hintBtn = button("Hint (−1 ★)", "pc-btn", function () { self.showHint(); });
@@ -760,11 +783,14 @@
     this.hintEl.hidden = true;
     root.appendChild(this.hintEl);
 
-    // Tabs: courtroom and law map (court mode only).
+    // Result tabs: courtroom, transcript (the "why" for one case) and, in
+    // court mode, the law map. Clicking a case in the courtroom opens its
+    // transcript; the case picker above the transcript and map switches case.
     var tabs = el("div", "pc-tabs");
     tabs.setAttribute("role", "tablist");
     this.tabBtns = {};
-    var tabList = this.mode === "court" ? [["court", "Courtroom"], ["map", "Law map"]] : [["court", "Courtroom"]];
+    var tabList = [["court", "Courtroom"], ["transcript", "📝 Transcript"]];
+    if (this.mode === "court") tabList.push(["map", "Law map"]);
     tabList.forEach(function (t) {
       var b = button(t[1], "pc-tab", function () { self.switchTab(t[0]); });
       b.setAttribute("role", "tab");
@@ -772,12 +798,19 @@
       tabs.appendChild(b);
     });
     root.appendChild(tabs);
+    // One framed panel holds the case picker, the stage (courtroom or map)
+    // and the transcript; draw() decides which of them are visible.
+    var panel = el("div", "pc-result");
+    this.picker = el("div", "pc-picker");
+    this.picker.setAttribute("aria-label", "Pick a case");
+    panel.appendChild(this.picker);
     this.stage = el("div", "pc-stage");
     this.stage.id = "pc-stage-" + this.index;
-    root.appendChild(this.stage);
+    panel.appendChild(this.stage);
     this.transcript = el("div", "pc-transcript");
     this.transcript.setAttribute("aria-live", "polite");
-    root.appendChild(this.transcript);
+    panel.appendChild(this.transcript);
+    root.appendChild(panel);
 
     if (this.solution) {
       // Opening the solution caps this lab at one star.
@@ -805,13 +838,32 @@
     if (this.hintBtn) this.hintBtn.disabled = true;
   };
 
-  Lab.prototype.switchTab = function (name) {
-    this.tab = name;
+  /** Shows one editor tab and hides the others. */
+  Lab.prototype.showEditor = function (role) {
     var self = this;
+    Object.keys(this.editors).forEach(function (r) {
+      var on = r === role;
+      self.editors[r].root.hidden = !on;
+      if (self.edTabBtns[r]) {
+        self.edTabBtns[r].setAttribute("aria-selected", String(on));
+        self.edTabBtns[r].classList.toggle("is-active", on);
+      }
+    });
+    this.editors[role].paint();
+  };
+
+  /** Highlights a result tab without redrawing (run() draws next). */
+  Lab.prototype.markTab = function (name) {
+    var self = this;
+    this.tab = name;
     Object.keys(this.tabBtns).forEach(function (k) {
       self.tabBtns[k].setAttribute("aria-selected", String(k === name));
       self.tabBtns[k].classList.toggle("is-active", k === name);
     });
+  };
+
+  Lab.prototype.switchTab = function (name) {
+    this.markTab(name);
     this.draw(false);
   };
 
@@ -941,10 +993,17 @@
       return;
     }
     var self = this;
-    var pick = function (i) { self.selected = i; self.draw(false); };
+    // Clicking a case in the courtroom opens its transcript.
+    var pick = function (i) { self.selected = i; self.switchTab("transcript"); };
     var rows = this.session.ok ? this.rows() : [];
     var d3 = window.d3;
-    if (!this.session.ok) {
+    var showStage = this.tab !== "transcript" || !this.session.ok;
+    this.stage.hidden = !showStage;
+    this.transcript.hidden = this.tab !== "transcript";
+    this.renderPicker(rows);
+    if (!showStage) {
+      // Transcript tab: nothing to draw on the stage.
+    } else if (!this.session.ok) {
       this.stage.textContent = "";
       var p = el("p", "pc-error");
       p.textContent = this.session.error;
@@ -959,6 +1018,27 @@
       drawCourtroomFallback(this.stage, rows, pick);
     }
     this.renderTranscript(rows);
+  };
+
+  /** Case chips above the transcript and the law map, so the reader can
+   *  switch case without going back to the courtroom. Hidden on the
+   *  courtroom tab, where the docket itself is clickable. */
+  Lab.prototype.renderPicker = function (rows) {
+    var self = this;
+    var p = this.picker;
+    p.textContent = "";
+    p.hidden = this.tab === "court" || !rows.length;
+    if (p.hidden) return;
+    p.appendChild(el("span", "pc-picker__label", "Case:"));
+    rows.forEach(function (r, i) {
+      var b = button((r.match ? "✓ " : "✗ ") + r.name, "pc-chip " + (r.match ? "is-match" : "is-miss"), function () {
+        self.selected = i;
+        self.draw(false);
+      });
+      b.setAttribute("aria-pressed", String(i === self.selected));
+      if (i === self.selected) b.classList.add("is-selected");
+      p.appendChild(b);
+    });
   };
 
   /** The transcript: the "why" for the selected case, in plain words. It
@@ -1018,7 +1098,7 @@
     }), "is-failed"));
     if (c.undefined) t.appendChild(el("p", "pc-note", "No law gave an answer and there is no default, so the court has no ruling. Your app must decide what \"no answer\" means. Add a default to make it explicit."));
     if (c.print) t.appendChild(el("pre", "pc-raw", "print() output:\n" + c.print));
-    t.appendChild(el("p", "pc-muted", "Tip: click any case in the courtroom to read its transcript. Highlighted lines in the law book: green = law applied, red = condition failed, blue = looked at."));
+    t.appendChild(el("p", "pc-muted", "Tip: pick another case above. Highlighted lines in the law book: green = law applied, red = condition failed, blue = looked at."));
   };
 
   function addFact(dl, k, v) {
