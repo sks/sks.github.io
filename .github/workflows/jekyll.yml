@@ -28,6 +28,11 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Write Markdown copy of every post (for AI agents)
+        # jekyll-build-pages runs in Docker and can leave _site owned by root.
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" ./_site
+          python3 scripts/build-markdown-mirror.py --src . --site-dir ./_site
       - name: Check math notations in source and built HTML
         run: python3 scripts/check-math-notations.py --site-dir ./_site
       - name: Upload artifact

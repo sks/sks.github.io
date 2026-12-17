@@ -8,6 +8,10 @@
 <link rel="icon" href="{{ '/assets/images/favicon-192.png' | relative_url }}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
 <link rel="alternate" type="text/markdown" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt">
+{%- if page.layout == "post" %}
+{%- comment -%} Written by scripts/build-markdown-mirror.py after the Jekyll build. {%- endcomment %}
+<link rel="alternate" type="text/markdown" href="{{ page.url | append: 'index.md' | absolute_url }}" title="This post as Markdown">
+{%- endif %}
 
 <script type="application/ld+json">
 {

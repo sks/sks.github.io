@@ -10,6 +10,7 @@ vendor/
 scripts/*
 !scripts/cfp-radar.py
 !scripts/check-math-notations.py
+!scripts/build-markdown-mirror.py
 .local/
 _staging/
 AGENTS.md

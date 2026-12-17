@@ -3,40 +3,51 @@ layout: null
 permalink: /assets/posts-index.json
 sitemap: false
 ---
+{%- comment -%}
+  Feeds the WebMCP tools in _includes/webmcp.js. Built from site.posts and
+  site.pages on every build, so new posts and series appear with no edits here.
+  md_url is written by scripts/build-markdown-mirror.py after the Jekyll build.
+{%- endcomment -%}
+{%- assign series_pages = site.pages | where: "nav_title", "Series" -%}
+{%- assign listed_posts = site.posts | where_exp: "p", "p.sitemap != false" -%}
 {
   "newsletter_url": {{ site.newsletter_url | jsonify }},
   "rss_url": {{ "/feed.xml" | absolute_url | jsonify }},
-  "series": {
-    "title": "Building an Enterprise AI Agent Platform in Go",
-    "url": {{ "/series/enterprise-ai-agents-go/" | absolute_url | jsonify }}
-  },
+  "llms_txt_url": {{ "/llms.txt" | absolute_url | jsonify }},
   "topic_hubs": [
 {%- assign hub_pages = site.pages | where_exp: "p", "p.hub" -%}
-{%- assign hub_first = true -%}
-{%- for hub in hub_pages -%}
-{%- unless hub_first -%},{%- endunless -%}
-{%- assign hub_first = false %}
+{%- for hub in hub_pages %}
     {
       "title": {{ hub.title | jsonify }},
       "url": {{ hub.url | absolute_url | jsonify }},
       "description": {{ hub.description | jsonify }}
-    }
+    }{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+  ],
+  "series": [
+{%- assign series_groups = listed_posts | where_exp: "p", "p.series" | group_by: "series" -%}
+{%- for group in series_groups %}
+{%- assign series_page = series_pages | where: "title", group.name | first %}
+    {
+      "title": {{ group.name | jsonify }},
+      "url": {% if series_page %}{{ series_page.url | absolute_url | jsonify }}{% else %}null{% endif %},
+      "description": {% if series_page %}{{ series_page.description | default: "" | jsonify }}{% else %}""{% endif %},
+      "post_count": {{ group.items.size }}
+    }{% unless forloop.last %},{% endunless %}
 {%- endfor %}
   ],
   "posts": [
-{%- assign post_first = true -%}
-{%- for post in site.posts -%}
-{%- unless post.sitemap == false -%}
-{%- unless post_first -%},{%- endunless -%}
-{%- assign post_first = false %}
+{%- for post in listed_posts %}
     {
       "title": {{ post.title | jsonify }},
       "url": {{ post.url | absolute_url | jsonify }},
+      "md_url": {{ post.url | append: "index.md" | absolute_url | jsonify }},
       "description": {{ post.description | default: "" | jsonify }},
       "date": {{ post.date | date: "%Y-%m-%d" | jsonify }},
-      "tags": {{ post.tags | jsonify }}
-    }
-{%- endunless -%}
+      "tags": {{ post.tags | jsonify }},
+      "series": {{ post.series | default: nil | jsonify }},
+      "series_order": {{ post.series_order | default: nil | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
 {%- endfor %}
   ]
 }
