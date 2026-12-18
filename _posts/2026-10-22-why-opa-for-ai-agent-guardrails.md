@@ -20,7 +20,7 @@ faqs:
   - question: "What does Aiden come pre-equipped with for policy?"
     answer: "Runtime Rego evaluation on tool calls, logic and intervention policy types, Terraform resources to create and attach policies, a dry-run evaluate API, and HITL approval."
   - question: "What is the PDP vs PEP in Aiden?"
-    answer: "PDP is OPA evaluating Rego. PEP is the Guild runtime that builds the factsheet, calls OPA, and only then runs the tool or pauses for HITL."
+    answer: "PDP is OPA evaluating Rego. PEP is the Aiden runtime that builds the factsheet, calls OPA, and only then runs the tool or pauses for HITL."
 ---
 
 System prompts tell an AI agent to be careful. That is not how authorization works.
@@ -51,7 +51,7 @@ Classical authorization splits into two roles:
 | Role | Name | In Aiden |
 |------|------|----------|
 | **PDP** | Policy Decision Point | Embedded OPA evaluates Rego and returns allow / deny / ask |
-| **PEP** | Policy Enforcement Point | Guild runtime: build input, call OPA, then run the tool only on allow (or after HITL) |
+| **PEP** | Policy Enforcement Point | Aiden runtime: build input, call OPA, then run the tool only on allow (or after HITL) |
 
 The LLM is never the PDP. It proposes a tool call. The PEP refuses to execute until the PDP answers.
 

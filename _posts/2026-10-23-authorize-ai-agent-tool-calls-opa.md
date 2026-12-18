@@ -14,7 +14,7 @@ faqs:
   - question: "How do you authorize AI agent tool calls with OPA?"
     answer: "Intercept the call after the model picks a tool but before execution. Send tool name, arguments, agent identity, and timestamp to OPA. Run the tool only when Rego allows."
   - question: "What is an enforcement point for AI agents?"
-    answer: "A server-side gate the agent cannot bypass by rephrasing. In Aiden, Guild evaluates attached Rego against a factsheet before MCP or shell tools run."
+    answer: "A server-side gate the agent cannot bypass by rephrasing. Aiden evaluates attached Rego against a factsheet before MCP or shell tools run."
   - question: "What fields does Aiden put on the OPA input?"
     answer: "agent, timestamp, tool.name, tool.arguments, reason, and optionally user, policy_data, and skill. Prefer policy_data for custom config rather than a top-level context key."
   - question: "Should every policy default to deny?"
@@ -49,7 +49,7 @@ You write: “Never set GitHub secrets.” The model still emits a tool call wit
 Architecture in one sequence:
 
 1. Model emits a tool call (name + arguments).
-2. **Policy enforcement point (PEP)** (Guild runtime) loads policies attached to that agent.
+2. **Policy enforcement point (PEP)** (the Aiden runtime) loads policies attached to that agent.
 3. Runtime builds a **factsheet** JSON document and sends it to the **policy decision point (PDP)** (OPA).
 4. Rego returns allow, deny, or ask (`approval_required`).
 5. Only on allow (or after human approve) does the tool execute.

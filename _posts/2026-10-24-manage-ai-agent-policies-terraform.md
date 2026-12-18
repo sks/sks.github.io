@@ -39,7 +39,7 @@ Manage AI agent policies as code the same way you manage infrastructure: Rego in
 
 ## Architecture: control plane vs enforce path
 
-Terraform (and the Guild API) own the **control plane**:
+Terraform (and the Aiden API) own the **control plane**:
 
 | Resource | Stores | Runtime effect |
 |----------|--------|----------------|

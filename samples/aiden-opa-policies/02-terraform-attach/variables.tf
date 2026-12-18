@@ -11,7 +11,7 @@ variable "stackgen_token" {
 
 variable "stackgen_workspace_id" {
   type        = string
-  description = "UI workspace ID for Guild APIs (provider workspace_id). Prefer this over deprecated org_id/project_id."
+  description = "UI workspace ID for Aiden APIs (provider workspace_id). Prefer this over deprecated org_id/project_id."
 }
 
 variable "agent_name" {
