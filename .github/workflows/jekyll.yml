@@ -37,6 +37,10 @@ jobs:
         run: python3 scripts/check-math-notations.py --site-dir ./_site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
+        with:
+          # Publish /.well-known/ (security.txt, lazyweb.json). Dot-folders are
+          # dropped by default; .git and .github stay excluded regardless.
+          include-hidden-files: true
 
   deploy:
     environment:
