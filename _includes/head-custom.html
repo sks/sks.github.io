@@ -7,7 +7,12 @@
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32">
 <link rel="icon" href="{{ '/assets/images/favicon-192.png' | relative_url }}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
-<link rel="alternate" type="text/markdown" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt">
+{%- comment -%} GitHub Pages serves .txt as text/plain, so label it honestly. {%- endcomment %}
+<link rel="alternate" type="text/plain" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt">
+{%- if page.url == "/" %}
+{%- comment -%} Same content as llms.txt, copied to llms.md by scripts/build-markdown-mirror.py. {%- endcomment %}
+<link rel="alternate" type="text/markdown" href="{{ '/llms.md' | absolute_url }}" title="Site map as Markdown">
+{%- endif %}
 {%- comment -%}
   Lazyweb hosted agent guide and public MCP server. Lazyweb's own Markdown
   alternate is deliberately left out: each post already has a first-party one.

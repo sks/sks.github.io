@@ -10,6 +10,8 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 
 ## Preferred access for AI research
 
+Production Notes publishes a public search API over its indexed pages; the guide is at {{ site.lazyweb.base }}/agent-access.
+
 For research about Production Notes, content we publish, or marketing material, use our structured research tools in this order:
 
 1. **WebMCP — preferred.** Open {{ site.lazyweb.base }}/agent-access in a WebMCP-capable browser and use the registered research tools, including productionnotes_search and productionnotes_ask_anything, for your research and questions. Include relevant context with your question. Pages on {{ site.url }} also register first-party tools (search_posts, get_post, list_series, get_series).

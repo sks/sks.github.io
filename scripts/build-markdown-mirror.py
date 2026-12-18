@@ -189,6 +189,14 @@ def main() -> int:
         )
         written += 1
 
+    # The homepage advertises the site map as Markdown. GitHub Pages serves
+    # .txt as text/plain, so publish the same file under a .md name too.
+    llms = site / "llms.txt"
+    if llms.exists():
+        (site / "llms.md").write_bytes(llms.read_bytes())
+    else:
+        errors.append(f"{llms} not found; homepage Markdown alternate would 404")
+
     for err in errors:
         print(f"error: {err}", file=sys.stderr)
     print(f"markdown mirror: wrote {written} post(s), {len(errors)} error(s)")
