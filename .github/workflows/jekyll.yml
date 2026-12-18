@@ -33,6 +33,17 @@ jobs:
         run: |
           sudo chown -R "$(id -u):$(id -g)" ./_site
           python3 scripts/build-markdown-mirror.py --src . --site-dir ./_site
+      - name: Check pinned Lazyweb loader still matches its integrity hash
+        # Browsers refuse the loader if Lazyweb changes it (fail safe). This
+        # makes that visible: review the new file, then update loader_sri.
+        run: |
+          want=$(sed -n 's/^  loader_sri: "\(.*\)"$/\1/p' _config.yml)
+          got="sha384-$(curl -fsS https://app.thelazyweb.com/assets/lazyweb.js | openssl dgst -sha384 -binary | base64)" || got="(fetch failed)"
+          if [ "$want" != "$got" ]; then
+            echo "::warning title=Lazyweb loader changed::Live lazyweb.js no longer matches loader_sri in _config.yml, so browsers will not run it. Review the new file, then update the hash. live=$got"
+          else
+            echo "Lazyweb loader matches the pinned hash."
+          fi
       - name: Check math notations in source and built HTML
         run: python3 scripts/check-math-notations.py --site-dir ./_site
       - name: Upload artifact

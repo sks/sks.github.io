@@ -22,9 +22,10 @@
     {%- comment -%}
       Lazyweb loader: registers hosted research tools (productionnotes_*) for
       WebMCP browsers alongside our own first-party tools above. Deferred and
-      non-blocking; sets no cookies.
+      non-blocking; sets no cookies. Pinned by integrity hash
+      (site.lazyweb.loader_sri), so a changed file is refused rather than run.
     {%- endcomment %}
-    <script defer src="https://app.thelazyweb.com/assets/lazyweb.js" data-lazyweb-site="{{ site.lazyweb.site_id }}"></script>
+    <script defer src="https://app.thelazyweb.com/assets/lazyweb.js" integrity="{{ site.lazyweb.loader_sri }}" crossorigin="anonymous" data-lazyweb-site="{{ site.lazyweb.site_id }}"></script>
     <script>{% include site.js %}</script>
   </body>
 

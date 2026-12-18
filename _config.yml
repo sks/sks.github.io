@@ -83,6 +83,11 @@ include:
 lazyweb:
   site_id: "9ce69edb-0122-4941-a822-adf9d7ee6a3c"
   base: "https://productionnotes.thelazyweb.com"
+  # Integrity hash of the reviewed app.thelazyweb.com/assets/lazyweb.js
+  # (reviewed 2026-12-18). If Lazyweb changes the file, browsers refuse to
+  # run it until this is updated after a new review. The deploy workflow
+  # warns when the live file no longer matches.
+  loader_sri: "sha384-aJgZRipf648U9ukdMG1itPqnLHr1QI6uhZFEwwPD//cisxXeYwCeNtFmrkwFc9gX"
 markdown: kramdown
 highlighter: rouge
 permalink: /blog/:title/

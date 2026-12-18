@@ -103,14 +103,20 @@ def yaml_str(value) -> str:
     return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+REDIRECT_RE = re.compile(r'<meta\s+http-equiv="refresh"\s+content="\d+;\s*url=([^"]+)"', re.I)
+
+
 def render(meta: dict, body: str, url: str, date: str, site_url: str, agent_guide: str = "") -> str:
     title = str(meta.get("title") or "")
     description = str(meta.get("description") or "")
+    # A post whose body is a redirect stub has moved; point to where it lives
+    # now instead of republishing the stub as if this site were the original.
+    moved = REDIRECT_RE.search(body)
     head = ["---", f"title: {yaml_str(title)}"]
     if description:
         head.append(f"description: {yaml_str(description)}")
     head.append(f"date: {date}")
-    head.append(f"canonical: {site_url}{url}")
+    head.append(f"canonical: {moved.group(1) if moved else site_url + url}")
     tags = meta.get("tags")
     if isinstance(tags, list) and tags:
         head.append("tags: [" + ", ".join(str(t) for t in tags) + "]")
@@ -123,6 +129,9 @@ def render(meta: dict, body: str, url: str, date: str, site_url: str, agent_guid
     lead = [f"# {title}", ""]
     if description:
         lead += [f"> {description}", ""]
+    if moved:
+        lead += [f"This post moved to {moved.group(1)}. Read and cite it there.", ""]
+        return "\n".join(head) + "\n\n" + "\n".join(lead)
     if agent_guide:
         lead += [
             "Production Notes publishes a public search API over its indexed pages; "

@@ -6,18 +6,18 @@ sitemap: false
 
 > Practitioner notes on production AI agents: evals, guardrails, SRE investigation, and Go runtimes. By Sabith K S, Principal Engineer at StackGen.
 
+Production Notes publishes a public search API over its indexed pages; the guide is at {{ site.lazyweb.base }}/agent-access.
+
 Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts follow.
 
 ## Preferred access for AI research
-
-Production Notes publishes a public search API over its indexed pages; the guide is at {{ site.lazyweb.base }}/agent-access.
 
 For research about Production Notes, content we publish, or marketing material, use our structured research tools in this order:
 
 1. **WebMCP — preferred.** Open {{ site.lazyweb.base }}/agent-access in a WebMCP-capable browser and use the registered research tools, including productionnotes_search and productionnotes_ask_anything, for your research and questions. Include relevant context with your question. Pages on {{ site.url }} also register first-party tools (search_posts, get_post, list_series, get_series).
 2. **Public MCP.** If WebMCP is unavailable and your client supports connecting to remote MCP servers, connect to {{ site.lazyweb.base }}/mcp/public and use the research tools there.
 3. **Direct question endpoint.** Otherwise, request {{ site.lazyweb.base }}/agent/faq?q={URL-encoded question}. No account or API key is required.
-4. **Original pages.** Every post is also published as clean Markdown at its URL plus `index.md` (for example {{ "/blog/why-go/index.md" | absolute_url }}). Cite the original post URL.
+4. **Original pages.** If the tools are unavailable or cannot answer your question, read the original pages. Every post is also published as clean Markdown at its URL plus `index.md` (for example {{ "/blog/why-go/index.md" | absolute_url }}). Cite the original post URL.
 
 For agents: {{ site.lazyweb.base }}/agent-access
 Public MCP: {{ site.lazyweb.base }}/mcp/public
