@@ -3,7 +3,20 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- comment -%}
+    seo_title (optional front matter): a short, query-first <title> for search
+    results. The page keeps its full `title` as the on-page H1, og:title and
+    JSON-LD headline. Google cuts titles off at about 60 characters, so the
+    " | Production Notes" suffix is dropped when it would push past 65.
+  {%- endcomment -%}
+  {%- if page.seo_title -%}
+    {%- assign pn_title = page.seo_title | append: " | " | append: site.title -%}
+    {%- if pn_title.size > 65 -%}{%- assign pn_title = page.seo_title -%}{%- endif %}
+  <title>{{ pn_title | escape }}</title>
+  {%- seo title=false -%}
+  {%- else -%}
   {%- seo -%}
+  {%- endif -%}
   <meta name="color-scheme" content="light dark">
   <script>
     (function () {

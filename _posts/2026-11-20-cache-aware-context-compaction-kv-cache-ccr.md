@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Cache-Aware Context Compaction: Keeping LLM KV-Cache Prefixes Byte-Stable While Replacing Truncation with CCR Handles"
+seo_title: "Cache-Aware Context Compaction for LLM Agents (KV Cache)"
 date: 2026-11-20 09:00:00 -0800
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"

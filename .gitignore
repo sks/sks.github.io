@@ -45,3 +45,6 @@ nohup.out
 .env
 *.env.local
 _drafts
+
+# Lazyweb install guide: contains private signed links, never commit
+LAZYWEB-INSTALL.md

@@ -8,6 +8,15 @@
 <link rel="icon" href="{{ '/assets/images/favicon-192.png' | relative_url }}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
 <link rel="alternate" type="text/markdown" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt">
+{%- comment -%}
+  Lazyweb hosted agent guide and public MCP server. Lazyweb's own Markdown
+  alternate is deliberately left out: each post already has a first-party one.
+{%- endcomment %}
+<link rel="describedby" type="text/html" href="{{ site.lazyweb.base }}/agent-access">
+<link rel="mcp" href="{{ site.lazyweb.base }}/mcp/public">
+{%- if page.noindex %}
+<meta name="robots" content="noindex, follow">
+{%- endif %}
 {%- if page.layout == "post" %}
 {%- comment -%} Written by scripts/build-markdown-mirror.py after the Jekyll build. {%- endcomment %}
 <link rel="alternate" type="text/markdown" href="{{ page.url | append: 'index.md' | absolute_url }}" title="This post as Markdown">
@@ -43,6 +52,16 @@
     "@type": "Person",
     "name": {{ author_name | jsonify }},
     "url": {{ site.url | append: "/about/" | jsonify }}
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      {%- comment -%} Braces inside a Liquid string break the parser, so build the template with capture. {%- endcomment -%}
+      {%- capture pn_search_tpl -%}{{ "/search/?q=" | absolute_url }}{search_term_string}{%- endcapture %}
+      "urlTemplate": {{ pn_search_tpl | jsonify }}
+    },
+    "query-input": "required name=search_term_string"
   }
 }
 </script>

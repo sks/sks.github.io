@@ -1,0 +1,115 @@
+---
+layout: page
+title: Search
+permalink: /search/
+description: "Search every Production Notes post by title, topic, tag or series."
+sitemap: false
+noindex: true
+---
+<form class="series-search" id="site-search" action="{{ '/search/' | relative_url }}" method="get" role="search">
+  <label class="series-search__label" for="site-search-input">Search all {{ site.posts | where_exp: "p", "p.sitemap != false" | size }} posts</label>
+  <div class="series-search__row">
+    <input class="series-search__input" id="site-search-input" name="q" type="search" autocomplete="off"
+      placeholder="Try “opa time windows”, “clickhouse spot” or “rca eval”" aria-describedby="site-search-status" autofocus>
+  </div>
+  <p class="series-search__status" id="site-search-status" role="status" aria-live="polite"></p>
+</form>
+
+<ol class="series-suggest__cards site-search-results" id="site-search-results"></ol>
+
+<noscript>
+  <p>Search needs JavaScript. Browse <a href="{{ '/series/' | relative_url }}">every series</a>, the
+  <a href="{{ '/tags/' | relative_url }}">tags</a>, or the full post list in
+  <a href="{{ '/llms.txt' | absolute_url }}">llms.txt</a>.</p>
+</noscript>
+
+<script>
+  (function () {
+    // Ranking lives in _includes/webmcp.js (window.PNPostSearch), shared with
+    // the search_posts agent tool. That script loads at the end of the page.
+    var form, input, status, list, timer, trackTimer, lastTracked = null;
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function pathOf(url) {
+      try { return new URL(url, location.origin).pathname; } catch (e) { return url; }
+    }
+
+    function render(out) {
+      var q = out.query.trim();
+      if (!q) {
+        status.textContent = "Latest posts. Type to search by title, topic, tag or series.";
+      } else if (!out.total) {
+        status.textContent = "No posts match “" + q + "”. Try fewer or different words.";
+      } else {
+        status.textContent =
+          (out.match === "any_term" ? "No post matches every word; closest " : "") +
+          out.total + (out.total === 1 ? " post" : " posts") +
+          (out.total > out.results.length ? ", showing the top " + out.results.length : "") + ".";
+      }
+      list.innerHTML = out.results.map(function (r) {
+        var meta = [r.date];
+        if (r.series) meta.push(r.series + (r.series_part ? " · Part " + r.series_part : ""));
+        return (
+          '<li class="series-suggest__card">' +
+          '<span class="series-suggest__label">' + escapeHtml(meta.join(" · ")) + "</span>" +
+          '<a class="series-suggest__link" href="' + escapeHtml(pathOf(r.url)) + '">' + escapeHtml(r.title) + "</a>" +
+          (r.description ? '<p class="series-suggest__desc">' + escapeHtml(r.description) + "</p>" : "") +
+          "</li>"
+        );
+      }).join("");
+    }
+
+    function track(out) {
+      var q = out.query.trim();
+      if (!q || q === lastTracked || !window.PNAnalytics) return;
+      lastTracked = q;
+      var E = window.PNAnalytics.EVENTS;
+      window.PNAnalytics.track(out.total ? E.SITE_SEARCH : E.SEARCH_ZERO_RESULTS, {
+        search_term: q.slice(0, 100),
+        search_scope: "site",
+        result_count: out.total
+      });
+    }
+
+    function run(trackNow) {
+      var q = input.value;
+      var url = q.trim() ? "?q=" + encodeURIComponent(q.trim()) : location.pathname;
+      history.replaceState(null, "", url);
+      window.PNPostSearch.search({ query: q, limit: 30 }).then(function (out) {
+        if (out.query !== input.value) return; // a newer keystroke won
+        render(out);
+        clearTimeout(trackTimer);
+        if (trackNow) track(out);
+        else trackTimer = setTimeout(function () { track(out); }, 1500);
+      }).catch(function () {
+        status.textContent = "Search is unavailable right now. Browse every series instead.";
+      });
+    }
+
+    function init() {
+      form = document.getElementById("site-search");
+      input = document.getElementById("site-search-input");
+      status = document.getElementById("site-search-status");
+      list = document.getElementById("site-search-results");
+      if (!window.PNPostSearch) return;
+      input.value = new URLSearchParams(location.search).get("q") || "";
+      input.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { run(false); }, 150);
+      });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        run(true);
+      });
+      run(true);
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+</script>

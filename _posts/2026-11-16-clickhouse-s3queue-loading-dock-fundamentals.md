@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "The Loading Dock and the Clipboard: What a ClickHouse S3Queue Table Actually Is"
+seo_title: "ClickHouse S3Queue Explained: How It Loads Files from S3"
 date: 2026-11-16 12:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 37

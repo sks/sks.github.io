@@ -19,6 +19,12 @@
     <button type="button" class="back-to-top" id="back-to-top" hidden aria-label="Back to top">↑</button>
     <script>{% include analytics.js %}</script>
     <script>{% include webmcp.js %}</script>
+    {%- comment -%}
+      Lazyweb loader: registers hosted research tools (productionnotes_*) for
+      WebMCP browsers alongside our own first-party tools above. Deferred and
+      non-blocking; sets no cookies.
+    {%- endcomment %}
+    <script defer src="https://app.thelazyweb.com/assets/lazyweb.js" data-lazyweb-site="{{ site.lazyweb.site_id }}"></script>
     <script>{% include site.js %}</script>
   </body>
 

@@ -16,6 +16,7 @@
     SHARE_CLICK: "share_click",
     OUTBOUND_CLICK: "outbound_click",
     SEARCH_ZERO_RESULTS: "search_zero_results",
+    SITE_SEARCH: "site_search",
     SCROLL_DEPTH: "scroll_depth"
   };
 

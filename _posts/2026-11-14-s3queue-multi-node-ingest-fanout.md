@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "S3Queue Is a Multi-Node Engine: Stop Bottlenecking Ingest on One Writer"
+seo_title: "ClickHouse S3Queue Multi-Node Ingest: Scale Past One Writer"
 date: 2026-11-14 12:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 31

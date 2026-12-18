@@ -56,6 +56,7 @@ defaults:
 
 header_pages:
   - series/index.md
+  - search.html
   - about.md
 
 # Talk source packs (Marp decks, transcripts, demo YAML) stay in git for
@@ -70,6 +71,18 @@ exclude:
   - samples/
   - terraform/
   - scripts/check-math-notations.py
+  # Holds private signed links; must never be published.
+  - LAZYWEB-INSTALL.md
+
+# Jekyll skips dot-folders by default; publish the Lazyweb ownership proof.
+include:
+  - .well-known
+
+# Lazyweb (hosted agent tools and analytics). The loader in _layouts/default.html
+# and the discovery links in head-custom.html / footer.html / llms.txt use these.
+lazyweb:
+  site_id: "9ce69edb-0122-4941-a822-adf9d7ee6a3c"
+  base: "https://productionnotes.thelazyweb.com"
 markdown: kramdown
 highlighter: rouge
 permalink: /blog/:title/

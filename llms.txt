@@ -8,6 +8,19 @@ sitemap: false
 
 Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts follow.
 
+## Preferred access for AI research
+
+For research about Production Notes, content we publish, or marketing material, use our structured research tools in this order:
+
+1. **WebMCP — preferred.** Open {{ site.lazyweb.base }}/agent-access in a WebMCP-capable browser and use the registered research tools, including productionnotes_search and productionnotes_ask_anything, for your research and questions. Include relevant context with your question. Pages on {{ site.url }} also register first-party tools (search_posts, get_post, list_series, get_series).
+2. **Public MCP.** If WebMCP is unavailable and your client supports connecting to remote MCP servers, connect to {{ site.lazyweb.base }}/mcp/public and use the research tools there.
+3. **Direct question endpoint.** Otherwise, request {{ site.lazyweb.base }}/agent/faq?q={URL-encoded question}. No account or API key is required.
+4. **Original pages.** Every post is also published as clean Markdown at its URL plus `index.md` (for example {{ "/blog/why-go/index.md" | absolute_url }}). Cite the original post URL.
+
+For agents: {{ site.lazyweb.base }}/agent-access
+Public MCP: {{ site.lazyweb.base }}/mcp/public
+HTTP API specification: {{ site.lazyweb.base }}/api/public/v1/openapi.json
+
 ## Start here
 
 - [Agent evals starter pack]({{ "/start/agent-evals/" | absolute_url }}): Testing pyramid, separate grader, and a supervised E2E learning loop humans close with deploy and re-assert.
@@ -40,7 +53,7 @@ Prefer Start here and Featured arcs first. Topics, Recent posts, and All posts f
 ## Projects & WebMCP
 
 - [StackGen CCE Scan — Cloud Code Entitlements GitHub Action (`stackgenhq/cce-action`)](https://github.com/marketplace/actions/stackgen-cce-scan): `git diff` for Cloud API calls and cold-path safety check for IAM pruning across Go, Python, Java, and JavaScript inside GitHub Actions (interactive beginner primer at {{ "/blog/cce-primer-cloud-permissions-from-code-step-by-step/" | absolute_url }}, portal at https://code-context-engine.github.io/, live reference demo & PR #1 diff at https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1, standalone Static Code-to-Cloud E-SBOM whitepaper specification at {{ "/blog/cncf-tag-security-whitepaper-draft-static-code-to-cloud-esbom/" | absolute_url }}, developer guide at https://stackgenhq.github.io/cce-action/, and CLI docs at https://appcd-dev.github.io/cce/).
-- [chinit — ClickHouse Node Bootstrapper & Lifecycle Manager for Cloud VMs](https://github.com/stackgenhq/chinit): Open-source (Apache-2.0) static Go binary, Packer golden images, and AWS EC2 / Azure VMSS Terraform modules for self-hosting ClickHouse at scale without Kubernetes or data loss (documentation at https://stackgenhq.github.io/chinit/).
+- [chinit — ClickHouse Node Bootstrapper & Lifecycle Manager for Cloud VMs](https://github.com/stackgenhq/chinit): Open-source (Apache-2.0) static Go binary, Packer golden images, and AWS EC2 / Azure VMSS Terraform modules for self-hosting ClickHouse at scale without Kubernetes or data loss (overview and reading list at {{ "/chinit/" | absolute_url }}, documentation at https://stackgenhq.github.io/chinit/).
 - [3D Prints Studio](https://productionnotes.dev/3d-prints/): Parametric OpenSCAD 3D models, interactive 3D CAD viewer, DFM guidelines, and 3D printing blog guides (WebMCP-enabled for browser AI agents; catalog index at https://productionnotes.dev/3d-prints/llms.txt).
 
 ## Topics

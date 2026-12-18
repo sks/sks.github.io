@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Meet chinit: Running ClickHouse on Plain Cloud VMs Without Missing Kubernetes"
+seo_title: "chinit vs clickhouse-operator: When to Run ClickHouse on VMs"
 date: 2026-11-18 06:30:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 43

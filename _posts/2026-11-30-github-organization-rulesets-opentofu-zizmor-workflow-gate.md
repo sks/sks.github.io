@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "GitHub Organization Rulesets as Code: Fixing the refs/heads/main* OIDC Bug, Pruning Action Wildcards, and Gating Workflows with zizmor"
+seo_title: "GitHub Org Rulesets as Code: OIDC Bug Fix and zizmor Gate"
 date: 2026-11-30 13:00:00 -0800
 mermaid: true
 description: "Why StringLike with 'repo:org/repo:ref:refs/heads/main*' lets any contributor create a branch named 'main-exploit' and bypass branch protection to assume your production AWS OIDC role—and how to lock down multi-org GitHub estates in OpenTofu with github_organization_ruleset, explicit owner/action@* allowlists, and automated zizmor workflow security gates."

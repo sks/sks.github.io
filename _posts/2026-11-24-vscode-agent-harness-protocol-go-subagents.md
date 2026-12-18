@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Building a Native VS Code Agent Harness in Go: Agent Host Protocol (AHP), Typed Subagent Archetypes, and Stateful Idle Follow-Ups"
+seo_title: "VS Code Agent Harness in Go: AHP and Typed Subagents"
 date: 2026-11-24 09:00:00 -0800
 last_modified_at: 2026-12-03 13:35:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"

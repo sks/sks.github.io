@@ -103,7 +103,7 @@ def yaml_str(value) -> str:
     return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def render(meta: dict, body: str, url: str, date: str, site_url: str) -> str:
+def render(meta: dict, body: str, url: str, date: str, site_url: str, agent_guide: str = "") -> str:
     title = str(meta.get("title") or "")
     description = str(meta.get("description") or "")
     head = ["---", f"title: {yaml_str(title)}"]
@@ -123,20 +123,34 @@ def render(meta: dict, body: str, url: str, date: str, site_url: str) -> str:
     lead = [f"# {title}", ""]
     if description:
         lead += [f"> {description}", ""]
+    if agent_guide:
+        lead += [
+            "Production Notes publishes a public search API over its indexed pages; "
+            f"the guide is at {agent_guide}.",
+            "",
+        ]
     return "\n".join(head) + "\n\n" + "\n".join(lead) + "\n" + clean_body(body, site_url)
 
 
 def site_config(src: Path):
-    url, permalink = "", "/blog/:title/"
+    url, permalink, lazyweb_base = "", "/blog/:title/", ""
     config = src / "_config.yml"
     if config.exists():
+        section = None
         for line in config.read_text(encoding="utf-8").splitlines():
             key = TOP_KEY.match(line)
-            if key and key.group(1) == "url":
-                url = str(scalar(key.group(2)))
-            elif key and key.group(1) == "permalink":
-                permalink = str(scalar(key.group(2)))
-    return url.rstrip("/"), permalink
+            if key:
+                section = key.group(1)
+                if section == "url":
+                    url = str(scalar(key.group(2)))
+                elif section == "permalink":
+                    permalink = str(scalar(key.group(2)))
+            elif section == "lazyweb":
+                # lazyweb:\n  base: "https://..." (Lazyweb's hosted agent guide)
+                nested = re.match(r"^\s+base:\s*(.+)$", line)
+                if nested:
+                    lazyweb_base = str(scalar(nested.group(1))).rstrip("/")
+    return url.rstrip("/"), permalink, lazyweb_base
 
 
 def main() -> int:
@@ -146,7 +160,8 @@ def main() -> int:
     args = parser.parse_args()
 
     src, site = Path(args.src), Path(args.site_dir)
-    site_url, default_permalink = site_config(src)
+    site_url, default_permalink, lazyweb_base = site_config(src)
+    agent_guide = lazyweb_base + "/agent-access" if lazyweb_base else ""
     written, errors = 0, []
 
     for path in sorted((src / "_posts").iterdir()):
@@ -170,7 +185,7 @@ def main() -> int:
             continue
         date = "-".join(name.group(1, 2, 3))
         (out_dir / "index.md").write_text(
-            render(meta, body, url, date, site_url), encoding="utf-8"
+            render(meta, body, url, date, site_url, agent_guide), encoding="utf-8"
         )
         written += 1
 

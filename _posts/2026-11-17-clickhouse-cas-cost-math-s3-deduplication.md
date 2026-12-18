@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "The Math of ClickHouse CAS on AWS: How Content-Addressed S3 Cuts Cold Storage from R× to 1×"
+seo_title: "ClickHouse CAS on AWS: S3 Deduplication Cost Math"
 date: 2026-11-17 22:30:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 42

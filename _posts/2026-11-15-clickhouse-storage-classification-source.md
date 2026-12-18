@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "A Field Map of ClickHouse Storage: Disks, Object Stores, and Metadata in the Source"
+seo_title: "ClickHouse Storage Explained: Disks, Object Stores, Metadata"
 date: 2026-11-15 11:09:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 15

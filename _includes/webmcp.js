@@ -99,10 +99,11 @@
     return a.post.date < b.post.date ? 1 : a.post.date > b.post.date ? -1 : 0;
   }
 
-  function searchPosts(args) {
+  // Shared ranking for the search_posts tool and the /search/ page.
+  function rankPosts(args, maxLimit) {
     var terms = tokens(args && args.query);
     var tag = normalize(args && args.tag).trim();
-    var limit = Math.min(Math.max(Number(args && args.limit) || 8, 1), 20);
+    var limit = Math.min(Math.max(Number(args && args.limit) || 8, 1), maxLimit || 20);
 
     return loadIndex().then(function (index) {
       var posts = (index.posts || []).filter(function (post) {
@@ -131,7 +132,7 @@
         return b.matched - a.matched || b.score - a.score || byDateDesc(a, b);
       });
 
-      return json({
+      return {
         query: (args && args.query) || "",
         tag: tag || undefined,
         match: terms.length ? mode : "latest",
@@ -139,10 +140,23 @@
         results: hits.slice(0, limit).map(function (h) {
           return summary(h.post);
         }),
-        hint: "Call get_post with a result's url to read it as Markdown.",
-      });
+      };
     });
   }
+
+  function searchPosts(args) {
+    return rankPosts(args, 20).then(function (out) {
+      out.hint = "Call get_post with a result's url to read it as Markdown.";
+      return json(out);
+    });
+  }
+
+  // Exposed for the on-site search page; same ranking agents get.
+  window.PNPostSearch = {
+    search: function (args) {
+      return rankPosts(args, 50);
+    },
+  };
 
   function findPost(index, ref) {
     var posts = index.posts || [];
