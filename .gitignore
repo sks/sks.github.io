@@ -11,9 +11,12 @@ scripts/*
 !scripts/cfp-radar.py
 !scripts/check-math-notations.py
 !scripts/build-markdown-mirror.py
+!scripts/check-agent-docs.py
 .local/
 _staging/
-AGENTS.md
+# Agent rules: AGENTS.md, CLAUDE.md and skills/ are committed; private rules stay local.
+AGENTS.local.md
+CLAUDE.local.md
 docs/
 
 # ── Terraform (secrets & state never commit) ──

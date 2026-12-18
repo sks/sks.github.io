@@ -1,0 +1,20 @@
+name: Agent docs
+
+# Runs on every push and pull request, with no path filter: renaming a post or
+# a skill can break a link in AGENTS.md without touching AGENTS.md itself.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check AGENTS.md, CLAUDE.md and skills
+        run: python3 scripts/check-agent-docs.py

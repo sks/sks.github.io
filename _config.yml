@@ -73,6 +73,14 @@ exclude:
   - scripts/check-math-notations.py
   # Holds private signed links; must never be published.
   - LAZYWEB-INSTALL.md
+  # Agent rules and skills: for coding agents, not site pages.
+  - AGENTS.md
+  - AGENTS.local.md
+  - CLAUDE.md
+  - _posts/AGENTS.md
+  - _posts/CLAUDE.md
+  - skills/
+  - scripts/
 
 # Jekyll skips dot-folders by default; publish the Lazyweb ownership proof.
 include:

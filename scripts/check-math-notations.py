@@ -208,6 +208,8 @@ def main() -> int:
     for pattern in SOURCE_GLOBS:
         for hit in sorted(glob.glob(pattern, recursive=True)):
             p = Path(hit)
+            if p.name in {"AGENTS.md", "CLAUDE.md"}:
+                continue  # agent rules, not site content
             if p.is_file() and p not in seen:
                 seen.add(p)
                 source_files.append(p)

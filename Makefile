@@ -1,4 +1,5 @@
-.PHONY: talk-conf42 talk-conf42-html talk-conf42-pdf \
+.PHONY: site check agent-docs \
+	talk-conf42 talk-conf42-html talk-conf42-pdf \
 	talk-aswf-chinit talk-aswf-chinit-html talk-aswf-chinit-pdf \
 	talk-aswf-esbom talk-aswf-esbom-html talk-aswf-esbom-pdf \
 	talk-opa talk-opa-html talk-opa-pdf \
@@ -8,6 +9,23 @@
 	talk-mcp-security talk-mcp-security-html talk-mcp-security-pdf \
 	talk-preop talk-preop-html talk-preop-pdf \
 	talks-aswf talks-all
+
+# ── Site build and checks (see AGENTS.md › Commands) ──
+SITE_OUT ?= /tmp/productionnotes-site
+JEKYLL_IMAGE := ghcr.io/actions/jekyll-build-pages:v1.0.13
+
+# Build exactly like GitHub Pages (safe mode, same gems), then add Markdown copies.
+site:
+	rm -rf $(SITE_OUT) && mkdir -p $(SITE_OUT)
+	docker run --rm -v "$(CURDIR)":/src:ro -v "$(SITE_OUT)":/out --entrypoint /bin/bash \
+		$(JEKYLL_IMAGE) -c 'cd /src && github-pages build --source /src --destination /out'
+	python3 scripts/build-markdown-mirror.py --src . --site-dir $(SITE_OUT)
+
+check: site agent-docs
+	python3 scripts/check-math-notations.py --site-dir $(SITE_OUT)
+
+agent-docs:
+	python3 scripts/check-agent-docs.py
 
 TALK_DECK := talks/conf42-observability-2026/deck.md
 TALK_DIR := talks/conf42-observability-2026
