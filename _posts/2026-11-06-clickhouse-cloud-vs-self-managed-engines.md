@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "SharedMergeTree vs ReplicatedMergeTree in ClickHouse"
+seo_title: "SharedMergeTree vs ReplicatedMergeTree in ClickHouse"
 date: 2026-11-06 09:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"

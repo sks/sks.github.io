@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "What Is an AI Agent Runtime? Definition and Examples"
+seo_title: "What Is an AI Agent Runtime? Definition and Examples"
 date: 2026-08-07 10:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"

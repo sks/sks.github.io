@@ -1,10 +1,11 @@
 ---
 layout: post
 title: "Deterministic Checks vs LLM-as-a-Judge for Agent Evals"
+seo_title: "Deterministic Checks vs LLM-as-a-Judge for Agent Evals"
 date: 2026-10-06 19:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 70
-description: "Check verifiable facts with code and use a calibrated model judge for questions that require reading and interpretation."
+description: "Agent evals: check verifiable facts with deterministic code, and use a calibrated LLM-as-a-judge only for questions that need reading and interpretation."
 image: /assets/images/og-default.png
 tags: [ai-agents, evaluation, llm-as-judge, testing, reliability, verification, aiden]
 permalink: /blog/deterministic-checks-vs-llm-judge/

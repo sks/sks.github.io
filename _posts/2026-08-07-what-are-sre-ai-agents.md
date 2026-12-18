@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "What Is an AI SRE? Uses, Limits and How to Evaluate One"
+seo_title: "AI SRE Agents: What They Do, Limits and How to Evaluate"
 date: 2026-08-07 14:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"

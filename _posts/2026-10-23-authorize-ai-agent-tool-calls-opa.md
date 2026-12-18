@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Authorize AI agent tool calls with OPA"
+seo_title: "Authorize AI Agent Tool Calls with OPA and Rego"
 date: 2026-10-23 10:00:00 -0700
 last_modified_at: 2026-10-19 12:00:00 -0700
 series: "Building an Enterprise AI Agent Platform in Go"

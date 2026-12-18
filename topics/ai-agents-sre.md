@@ -1,6 +1,7 @@
 ---
 layout: page
 title: "AI Agents for SRE: Triage, RCA and On-Call Reading List"
+seo_title: "AI SRE Agents: Triage, RCA and On-Call Reading List"
 permalink: /topics/ai-agents-sre/
 description: "Every post on AI agents for SRE work in one place: incident triage, RCA, on-call, observability, evals and evidence gates. Start with What Is an AI SRE?"
 hub: ai-agents-sre

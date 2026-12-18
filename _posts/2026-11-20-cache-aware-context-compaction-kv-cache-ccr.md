@@ -8,7 +8,7 @@ series: "Building an Enterprise AI Agent Platform in Go"
 series_order: 80
 mermaid: true
 math: true
-description: "Why mid-turn dynamic tool filtering and system-prompt memory injection silently bust LLM KV-caches, and how we cut agent token usage 2.6x in our Go agent runtime (built on trpc-agent-go) with byte-stable tool prefixes, ephemeral memory injection, and content-addressed ⟦ccr:sha256⟧ compaction handles."
+description: "How dynamic tool filtering and memory injection break LLM prompt and KV cache reuse, and how byte-stable prefixes and compaction cut agent tokens 2.6x."
 image: /assets/images/diagrams/go-agents/kv-cache-prefix-ccr-architecture.svg
 tags: [ai-agents, go, prompt-caching, context-engineering, runtime, trpc-agent-go, performance, tokenomics]
 permalink: /blog/cache-aware-context-compaction-kv-cache-ccr/

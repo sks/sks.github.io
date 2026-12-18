@@ -1,10 +1,11 @@
 ---
 layout: post
 title: "ClickHouse zero-copy replication is dead: the content-addressed design that replaced it"
+seo_title: "ClickHouse Zero-Copy Replication Is Dead: What Replaced It"
 date: 2026-11-11 09:00:00 -0800
 series: "ClickHouse on AWS: Self-Managed from First Principles"
 series_order: 21
-description: "Why upstream ClickHouse deprecated zero-copy replication (PR #82250 removed its tests after refcount drift deleted live objects), and the object model that replaced it: Altinity Antalya's CAS, with content-hashed blobs, manifests, ref logs, and reachability-based GC."
+description: "Why ClickHouse deprecated zero-copy replication after refcount drift deleted live objects, and the content-addressed (CAS) design from Altinity that replaced it."
 image: /assets/images/diagrams/clickhouse/zero-copy-replication-dead-vs-cas.svg
 mermaid: true
 tags: [clickhouse, s3, zero-copy, replication, mergetree, distributed-systems, cas, storage, altinity, object-storage]

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Chat Completions vs Responses API: Which for Agents?"
+seo_title: "OpenAI Chat Completions vs Responses API for Agents"
 date: 2026-09-09 22:00:00 -0700
 last_modified_at: 2026-12-04 10:00:00 -0800
 series: "Building an Enterprise AI Agent Platform in Go"

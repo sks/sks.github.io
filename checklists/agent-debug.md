@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Multi-step AI agent debugging checklist
+seo_title: "AI Agent Debugging Checklist for Multi-Step Agents"
 permalink: /checklists/agent-debug/
 description: "A reusable AI agent debugging checklist: freeze the task, inspect traces and tool evidence, change one host behavior, and replay the same run."
 faqs:

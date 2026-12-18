@@ -1,6 +1,7 @@
 ---
 layout: page
 title: "Production AI Agent Runtimes: Architecture and Debugging Guides"
+seo_title: "AI Agent Runtime Guides: Architecture, Debugging, Evals"
 permalink: /topics/ai-agent-runtime/
 description: "A reading map for AI agent runtimes: definitions, Go architecture, debugging, evaluation, observability, and production testing guides."
 hub: ai-agent-runtime

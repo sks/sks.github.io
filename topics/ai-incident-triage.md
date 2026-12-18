@@ -1,6 +1,7 @@
 ---
 layout: page
 title: "AI Incident Triage: Posts and Checklists for On-Call"
+seo_title: "AI Incident Triage for SREs: Guides and Checklists"
 permalink: /topics/ai-incident-triage/
 description: "AI incident triage for SREs: gather context, form hypotheses, and judge trustworthy RCA without demo theater. Start with the hypothesis ladder."
 hub: ai-incident-triage
