@@ -1,9 +1,10 @@
 ---
 layout: page
 title: "ClickHouse on AWS: Self-Managed from First Principles"
+seo_title: "ClickHouse on AWS: Self-Managed Guide from First Principles"
 nav_title: Series
 permalink: /series/clickhouse-on-aws/
-description: "Self-managed ClickHouse on AWS for engineers starting from first principles: MergeTree internals, engine choices, cluster topology, S3 storage, spot readers, operations, and cost — with the numbers and failure stories behind each choice."
+description: "Self-managed ClickHouse on AWS from first principles: MergeTree, engines, topology, S3 storage, spot readers, operations and cost, with real numbers."
 faqs:
   - question: "Who is this ClickHouse series for?"
     answer: "Engineers starting with ClickHouse on AWS — no prior ClickHouse knowledge assumed. Each post defines its terms, uses real numbers from a production log analytics cluster, and links the official docs it builds on."

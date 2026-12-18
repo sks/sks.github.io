@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "The Rise of the Agent Workspace"
+seo_title: "Coding Agent Workspaces: 7 Open-Source Projects Compared"
 date: 2026-12-10 09:00:00 -0800
 description: "Agent workspaces drive Claude Code, Codex, Gemini CLI and more side by side. A fair, sourced look at seven open-source projects as of December 2026."
 series: "Agent Workspaces"
